@@ -1,0 +1,101 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '../stores/auth'
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: () => import('../views/auth/LoginView.vue'),
+    meta: { requiresGuest: true }
+  },
+  {
+    path: '/',
+    component: () => import('../layouts/DashboardLayout.vue'),
+    meta: { requiresAuth: true },
+    children: [
+      {
+        path: '',
+        redirect: '/dashboard'
+      },
+      {
+        path: '/dashboard',
+        name: 'Dashboard',
+        component: () => import('../views/DashboardView.vue')
+      },
+      {
+        path: '/clients',
+        name: 'Clients',
+        component: () => import('../views/clients/ClientsView.vue')
+      },
+      {
+        path: '/clients/create',
+        name: 'CreateClient',
+        component: () => import('../views/clients/CreateClientView.vue')
+      },
+      {
+        path: '/clients/:id',
+        name: 'ClientDetail',
+        component: () => import('../views/clients/ClientDetailView.vue')
+      },
+      {
+        path: '/invoices',
+        name: 'Invoices',
+        component: () => import('../views/invoices/InvoicesView.vue')
+      },
+      {
+        path: '/invoices/create',
+        name: 'CreateInvoice',
+        component: () => import('../views/invoices/CreateInvoiceView.vue')
+      },
+      {
+        path: '/invoices/:id',
+        name: 'InvoiceDetail',
+        component: () => import('../views/invoices/InvoiceDetailView.vue')
+      },
+      {
+        path: '/expenses',
+        name: 'Expenses',
+        component: () => import('../views/expenses/ExpensesView.vue')
+      },
+      {
+        path: '/expenses/create',
+        name: 'CreateExpense',
+        component: () => import('../views/expenses/CreateExpenseView.vue')
+      },
+      {
+        path: '/expenses/:id',
+        name: 'ExpenseDetail',
+        component: () => import('../views/expenses/ExpenseDetailView.vue')
+      },
+      {
+        path: '/reports',
+        name: 'Reports',
+        component: () => import('../views/reports/ReportsView.vue')
+      },
+      {
+        path: '/settings',
+        name: 'Settings',
+        component: () => import('../views/SettingsView.vue')
+      }
+    ]
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes
+})
+
+router.beforeEach((to, from, next) => {
+  const authStore = useAuthStore()
+  
+  if (to.meta.requiresAuth && !authStore.isAuthenticated) {
+    next('/login')
+  } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
+    next('/')
+  } else {
+    next()
+  }
+})
+
+export default router
