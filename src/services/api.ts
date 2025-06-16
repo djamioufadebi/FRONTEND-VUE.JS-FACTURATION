@@ -1,25 +1,35 @@
-import axios from 'axios'
+import axios from 'axios';
 
-// Configuration de l'API - à adapter selon votre backend Laravel
+const baseURL = 'http://localhost:8000/api/v1/'; // Pour les endpoints API
+const sanctumBaseURL = 'http://localhost:8000/'; // Pour Sanctum CSRF
+
 export const api = axios.create({
-  baseURL: 'http://localhost:8000/api', // URL de votre API Laravel
+  baseURL,
   headers: {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
   },
-})
+  withCredentials: true,
+});
 
-// Intercepteur pour gérer les erreurs globalement
 api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      // Token expiré, rediriger vers la page de connexion
-      localStorage.removeItem('token')
-      window.location.href = '/login'
+      localStorage.removeItem('token');
+      window.location.href = '/login';
     }
-    return Promise.reject(error)
+    return Promise.reject(error);
   }
-)
+);
 
-export default api
+export const getCsrfCookie = async () => {
+  try {
+    await axios.get(`${sanctumBaseURL}sanctum/csrf-cookie`, { withCredentials: true });
+  } catch (error) {
+    console.error('Error fetching CSRF cookie:', error);
+    throw error;
+  }
+};
+
+export default api;

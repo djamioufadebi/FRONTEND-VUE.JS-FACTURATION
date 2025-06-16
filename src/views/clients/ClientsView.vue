@@ -83,7 +83,7 @@
               <td class="px-6 py-4 whitespace-nowrap">
                 <div class="flex items-center">
                   <div class="h-10 w-10 bg-primary-500 rounded-full flex items-center justify-center">
-                    <span class="text-white font-medium">{{ client.name.charAt(0) }}</span>
+                    <span class="text-white font-medium"><!-- {{ client.name.charAt(0) }} --></span>
                   </div>
                   <div class="ml-4">
                     <div class="text-sm font-medium text-gray-900">{{ client.name }}</div>
