@@ -1,16 +1,28 @@
 <template>
   <header
     class="bg-white shadow-md border-b border-gray-200 fixed top-0 left-0 w-full z-50 transition-all duration-300"
-    :class="{ 'pl-64': sidebarOpen }"
+    :class="{ 'pl-64': isOpen && !isCollapsed, 'pl-16': isOpen && isCollapsed }"
   >
     <div class="flex items-center justify-between px-6 py-4 max-w-7xl mx-auto">
-      <div>
-        <h2 class="text-xl font-semibold text-gray-900">{{ currentPageTitle }}</h2>
-        <p class="text-sm text-gray-600">{{ currentPageDescription }}</p>
+      <div class="flex items-center space-x-4">
+        <button
+          v-if="isMobile"
+          @click="toggleSidebar"
+          class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
+          aria-label="Ouvrir/fermer la sidebar"
+        >
+          <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
+          </svg>
+        </button>
+        <div>
+          <h2 class="text-xl font-semibold text-gray-900">{{ currentPageTitle }}</h2>
+          <p class="text-sm text-gray-600">{{ currentPageDescription }}</p>
+        </div>
       </div>
       <div class="flex items-center space-x-4">
         <button
-          class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
+          class="p-2 text-gray-400 hover:text-gray-500 hover:bg-gray-100 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
           aria-label="Notifications"
         >
           <BellIcon class="h-5 w-5" />
@@ -18,14 +30,11 @@
         <div class="relative">
           <button
             @click="toggleUserMenu"
-            class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500"
+            class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-primary-500"
             aria-label="Ouvrir le menu utilisateur"
             :aria-expanded="showUserMenu ? 'true' : 'false'"
           >
-            <div
-              class="h-8 w-8 bg-primary-600 rounded-full flex items-center justify-center"
-              :style="{ backgroundColor: sidebarOpen ? '#1e3c72' : '#2a5298' }"
-            >
+            <div class="h-8 w-8 bg-primary-600 rounded-full flex items-center justify-center">
               <span class="text-white text-sm font-medium">{{ userInitial }}</span>
             </div>
             <span class="text-sm font-medium text-gray-700 hidden md:inline">{{ userName }}</span>
@@ -61,7 +70,7 @@ import { ref, computed, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { BellIcon, ChevronDownIcon } from '@heroicons/vue/24/outline'
-import { useSidebarStore } from '../stores/sidebar' // Ajout pour gérer l'état de la sidebar
+import { useSidebarStore } from '../stores/sidebar'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -70,7 +79,13 @@ const showUserMenu = ref(false)
 
 const userName = computed(() => authStore.user?.name || 'Utilisateur')
 const userInitial = computed(() => authStore.user?.name?.charAt(0) || 'U')
-const sidebarOpen = computed(() => sidebarStore.isOpen)
+const isOpen = computed(() => sidebarStore.isOpen)
+const isCollapsed = computed(() => sidebarStore.isCollapsed)
+const isMobile = computed(() => window.innerWidth < 1024)
+
+const toggleSidebar = () => {
+  sidebarStore.toggle()
+}
 
 const toggleUserMenu = () => {
   showUserMenu.value = !showUserMenu.value
