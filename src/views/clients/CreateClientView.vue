@@ -1,139 +1,3 @@
-<!-- <template>
-  <div class="max-w-2xl">
-    <div class="mb-8">
-      <h1 class="text-2xl font-bold text-gray-900">Nouveau Client</h1>
-      <p class="text-gray-600">Ajoutez un nouveau client à votre liste</p>
-    </div>
-    
-    <form @submit.prevent="handleSubmit" class="space-y-6">
-      <div class="card">
-        <div class="card-header">
-          <h3 class="text-lg font-medium text-gray-900">Informations du client</h3>
-        </div>
-        
-        <div class="card-body space-y-4">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="name" class="form-label">Nom de l'entreprise *</label>
-              <input
-                id="name"
-                v-model="form.name"
-                type="text"
-                required
-                class="form-input"
-                :class="{ 'border-red-500': errors.name }"
-              />
-              <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name }}</p>
-            </div>
-            
-            <div>
-              <label for="email" class="form-label">Email *</label>
-              <input
-                id="email"
-                v-model="form.email"
-                type="email"
-                required
-                class="form-input"
-                :class="{ 'border-red-500': errors.email }"
-              />
-              <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</p>
-            </div>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="phone" class="form-label">Téléphone</label>
-              <input
-                id="phone"
-                v-model="form.phone"
-                type="tel"
-                class="form-input"
-                :class="{ 'border-red-500': errors.phone }"
-              />
-              <p v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone }}</p>
-            </div>
-          </div>
-          
-          <div>
-            <label for="address" class="form-label">Adresse</label>
-            <input
-              id="address"
-              v-model="form.address"
-              type="text"
-              class="form-input"
-              :class="{ 'border-red-500': errors.address }"
-            />
-            <p v-if="errors.address" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
-          </div>
-          
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label for="city" class="form-label">Ville</label>
-              <input
-                id="city"
-                v-model="form.city"
-                type="text"
-                class="form-input"
-                :class="{ 'border-red-500': errors.city }"
-              />
-              <p v-if="errors.city" class="mt-1 text-sm text-red-600">{{ errors.city }}</p>
-            </div>
-            
-            <div>
-              <label for="postal_code" class="form-label">Code postal</label>
-              <input
-                id="postal_code"
-                v-model="form.postal_code"
-                type="text"
-                class="form-input"
-                :class="{ 'border-red-500': errors.postal_code }"
-              />
-              <p v-if="errors.postal_code" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
-            </div>
-          </div>
-          
-          <div>
-            <label for="country" class="form-label">Pays</label>
-            <select
-              id="country"
-              v-model="form.country"
-              class="form-input"
-              :class="{ 'border-red-500': errors.country }"
-            >
-              <option value="">Sélectionner un pays</option>
-              <option value="Canada">Canada</option>
-              <option value="France">France</option>
-              <option value="Belgique">Belgique</option>
-              <option value="Suisse">Suisse</option>
-            </select>
-            <p v-if="errors.country" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
-          </div>
-        </div>
-      </div>
-      
-      <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p class="text-sm text-red-600">{{ clientStore.error }}</p>
-      </div>
-      
-      <div class="flex items-center justify-end space-x-4">
-        <router-link to="/clients" class="btn-secondary">
-          Annuler
-        </router-link>
-        <button
-          type="submit"
-          :disabled="clientStore.loading"
-          class="btn-primary"
-          :class="{ 'opacity-50 cursor-not-allowed': clientStore.loading }"
-        >
-          <span v-if="clientStore.loading">Création...</span>
-          <span v-else>Créer le client</span>
-        </button>
-      </div>
-    </form>
-  </div>
-</template>
- -->
-
 <template>
   <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <div class="mb-8">
@@ -235,20 +99,14 @@
             
             <div>
               <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
-              <select
+              <input
                 id="country"
                 v-model="form.country"
+                type="text"
                 class="mt-1 form-input w-full"
                 :class="{ 'border-red-500': errors.country }"
                 aria-label="Pays du client"
-              >
-                <option value="">Sélectionner un pays</option>
-                <option value="Canada">Canada</option>
-                <option value="France">France</option>
-                <option value="Belgique">Belgique</option>
-                <option value="Suisse">Suisse</option>
-                <option value="Benin">Bénin</option>
-              </select>
+              />
               <p v-if="errors.country" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
             </div>
           </div>
@@ -305,19 +163,16 @@
             
             <div>
               <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-              <select
+              <input
                 id="currency"
                 v-model="form.currency"
+                type="text"
+                placeholder="Ex: EUR, USD, XOF..."
                 class="mt-1 form-input w-full"
                 :class="{ 'border-red-500': errors.currency }"
-                aria-label="Devise du client"
-              >
-                <option value="">Sélectionner une devise</option>
-                <option value="EUR">EUR</option>
-                <option value="USD">USD</option>
-                <option value="GBP">GBP</option>
-                <option value="XOF">CFA</option>
-              </select>
+                aria-label="Devise du client (ex: EUR, USD, XOF)"
+              />
+              <p class="text-xs text-gray-500 mt-1">Entrez le code ISO de la devise (ex: EUR, USD, XOF...)</p>
               <p v-if="errors.currency" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
             </div>
             

@@ -173,7 +173,6 @@
 
     <!-- Charts -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Revenue vs Expenses Chart -->
       <div class="card">
         <div class="card-header">
           <h3 class="text-lg font-medium text-gray-900">Revenus vs Dépenses</h3>
@@ -182,8 +181,6 @@
           <canvas ref="revenueExpenseChart" width="400" height="200"></canvas>
         </div>
       </div>
-
-      <!-- Expenses by Category -->
       <div class="card">
         <div class="card-header">
           <h3 class="text-lg font-medium text-gray-900">Dépenses par catégorie</h3>
@@ -196,7 +193,6 @@
     
     <!-- Recent Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Recent Invoices -->
       <div class="card">
         <div class="card-header">
           <div class="flex items-center justify-between">
@@ -214,7 +210,6 @@
               Créer une facture
             </router-link>
           </div>
-          
           <div v-else class="space-y-4">
             <div v-for="invoice in recentInvoices" :key="invoice.id" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
               <div>
@@ -233,7 +228,6 @@
         </div>
       </div>
       
-      <!-- Recent Expenses -->
       <div class="card">
         <div class="card-header">
           <div class="flex items-center justify-between">
@@ -251,7 +245,6 @@
               Ajouter une dépense
             </router-link>
           </div>
-          
           <div v-else class="space-y-4">
             <div v-for="expense in recentExpenses" :key="expense.id" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
               <div>
@@ -275,15 +268,11 @@
     <div v-if="showQuickInvoiceModal" class="fixed inset-0 z-50 overflow-y-auto">
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showQuickInvoiceModal = false"></div>
-        
         <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
           <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
             <div class="sm:flex sm:items-start">
               <div class="w-full">
-                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">
-                  Facture rapide
-                </h3>
-                
+                <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Facture rapide</h3>
                 <form @submit.prevent="createQuickInvoice" class="space-y-4">
                   <div>
                     <label class="form-label">Client *</label>
@@ -294,7 +283,6 @@
                       </option>
                     </select>
                   </div>
-                  
                   <div>
                     <label class="form-label">Montant *</label>
                     <div class="relative">
@@ -310,7 +298,6 @@
                       />
                     </div>
                   </div>
-                  
                   <div>
                     <label class="form-label">Description *</label>
                     <textarea
@@ -321,7 +308,6 @@
                       placeholder="Description des services..."
                     ></textarea>
                   </div>
-                  
                   <div>
                     <label class="form-label">Date d'échéance *</label>
                     <input
@@ -386,8 +372,8 @@ const invoiceStore = useInvoiceStore()
 const expenseStore = useExpenseStore()
 const timesheetStore = useTimesheetStore()
 
-const revenueExpenseChart = ref<HTMLCanvasElement>()
-const expenseCategoryChart = ref<HTMLCanvasElement>()
+const revenueExpenseChart = ref<HTMLCanvasElement | null>(null)
+const expenseCategoryChart = ref<HTMLCanvasElement | null>(null)
 const showQuickInvoiceModal = ref(false)
 
 const quickInvoiceForm = reactive({
@@ -398,11 +384,11 @@ const quickInvoiceForm = reactive({
 })
 
 const recentInvoices = computed(() => 
-  invoiceStore.invoices.slice(0, 5)
+  invoiceStore.invoices.data.slice(0, 5).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 )
 
 const recentExpenses = computed(() => 
-  expenseStore.expenses.slice(0, 5)
+  expenseStore.expenses.slice(0, 5).sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())
 )
 
 const profit = computed(() => 
@@ -447,7 +433,6 @@ const createQuickInvoice = async () => {
 const initializeCharts = async () => {
   await nextTick()
   
-  // Revenue vs Expenses Chart
   if (revenueExpenseChart.value) {
     new Chart(revenueExpenseChart.value, {
       type: 'bar',
@@ -497,7 +482,6 @@ const initializeCharts = async () => {
     })
   }
 
-  // Expenses by Category Chart
   if (expenseCategoryChart.value && expenseStore.expensesByCategory.length > 0) {
     const categoryData = expenseStore.expensesByCategory
     
@@ -560,7 +544,6 @@ onMounted(async () => {
     expenseStore.fetchExpenses(),
     timesheetStore.fetchTimesheets()
   ])
-  
   initializeCharts()
 })
 </script>

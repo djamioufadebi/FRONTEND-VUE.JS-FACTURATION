@@ -33,7 +33,7 @@ export interface Invoice {
 }
 
 export const useInvoiceStore = defineStore('invoices', () => {
-  const invoices = ref<Invoice[]>([])
+  const invoices = ref<{ data: Invoice[]; meta: { total: number }; links?: any }>({ data: [], meta: { total: 0 } })
   const currentInvoice = ref<Invoice | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
@@ -43,20 +43,34 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const TVQ_RATE = 9.975 // Quebec PST
   const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE
 
-  const invoicesCount = computed(() => invoices.value.length)
-  const totalRevenue = computed(() => 
-    invoices.value.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + inv.total, 0)
+  const invoicesCount = computed(() => invoices.value.meta.total || invoices.value.data.length)
+  const totalRevenue = computed(() =>
+    invoices.value.data.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + inv.total, 0)
   )
-  const pendingAmount = computed(() => 
-    invoices.value.filter(inv => inv.status === 'sent').reduce((sum, inv) => sum + inv.total, 0)
+  const pendingAmount = computed(() =>
+    invoices.value.data.filter(inv => inv.status === 'sent').reduce((sum, inv) => sum + inv.total, 0)
   )
 
-  const fetchInvoices = async () => {
+  const fetchInvoices = async (filters: {
+    search?: string
+    status?: string
+    client_id?: number
+    date_from?: string
+    due_date?: string
+    user_id?: number
+  } = {}) => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get('/invoices')
-      invoices.value = response.data
+      const params = new URLSearchParams()
+      if (filters.search) params.append('search', filters.search)
+      if (filters.status) params.append('status', filters.status)
+      if (filters.client_id) params.append('client_id', filters.client_id.toString())
+      if (filters.date_from) params.append('date_from', filters.date_from)
+      if (filters.due_date) params.append('due_date', filters.due_date)
+      if (filters.user_id) params.append('user_id', filters.user_id.toString())
+      const response = await api.get('/invoices', { params })
+      invoices.value = response.data // { data: [], meta: {}, links: {} }
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des factures'
     } finally {
@@ -64,13 +78,18 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const fetchInvoice = async (id: number) => {
+  const fetchInvoice = async (id: number): Promise<Invoice | null> => {
     try {
       loading.value = true
       error.value = null
       const response = await api.get(`/invoices/${id}`)
-      currentInvoice.value = response.data
-      return response.data
+      const invoiceData = response.data.data || response.data // Ajustez selon la structure API
+      if (invoiceData && typeof invoiceData === 'object' && 'id' in invoiceData) {
+        currentInvoice.value = invoiceData as Invoice
+        return currentInvoice.value
+      } else {
+        throw new Error('Données de la facture invalides')
+      }
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement de la facture'
       return null
@@ -79,26 +98,30 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const createInvoice = async (invoiceData: Partial<Invoice>) => {
+  const createInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
     try {
       loading.value = true
       error.value = null
-      
-      // Calculate taxes automatically
-      const subtotal = invoiceData.subtotal || 0
-      const taxAmount = subtotal * (TOTAL_TAX_RATE / 100)
-      const total = subtotal + taxAmount
-      
+
+      const subtotal = invoiceData.subtotal || invoiceData.items?.reduce((sum, item) => sum + item.total, 0) || 0
+      const { totalTaxAmount, total } = calculateTaxes(subtotal)
+
       const dataWithTaxes = {
         ...invoiceData,
+        subtotal,
         tax_rate: TOTAL_TAX_RATE,
-        tax_amount: taxAmount,
-        total: total
+        tax_amount: totalTaxAmount,
+        total,
       }
-      
+
       const response = await api.post('/invoices', dataWithTaxes)
-      invoices.value.push(response.data)
-      return response.data
+      const newInvoice = response.data.data || response.data
+      if (newInvoice && 'id' in newInvoice) {
+        invoices.value.data.push(newInvoice as Invoice)
+        invoices.value.meta.total += 1
+        return newInvoice as Invoice
+      }
+      return null
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la création de la facture'
       return null
@@ -107,31 +130,38 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const updateInvoice = async (id: number, invoiceData: Partial<Invoice>) => {
+  const updateInvoice = async (id: number, invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
     try {
       loading.value = true
       error.value = null
-      
-      // Recalculate taxes if subtotal changed
-      if (invoiceData.subtotal !== undefined) {
-        const subtotal = invoiceData.subtotal
-        const taxAmount = subtotal * (TOTAL_TAX_RATE / 100)
-        const total = subtotal + taxAmount
-        
-        invoiceData.tax_rate = TOTAL_TAX_RATE
-        invoiceData.tax_amount = taxAmount
-        invoiceData.total = total
+
+      let subtotal = invoiceData.subtotal || (currentInvoice.value?.subtotal || 0)
+      if (invoiceData.items) {
+        subtotal = invoiceData.items.reduce((sum, item) => sum + item.total, 0)
       }
-      
-      const response = await api.put(`/invoices/${id}`, invoiceData)
-      const index = invoices.value.findIndex(inv => inv.id === id)
-      if (index !== -1) {
-        invoices.value[index] = response.data
+      const { totalTaxAmount, total } = calculateTaxes(subtotal)
+
+      const dataWithTaxes = {
+        ...invoiceData,
+        subtotal,
+        tax_rate: TOTAL_TAX_RATE,
+        tax_amount: totalTaxAmount,
+        total,
       }
-      if (currentInvoice.value?.id === id) {
-        currentInvoice.value = response.data
+
+      const response = await api.put(`/invoices/${id}`, dataWithTaxes)
+      const updatedInvoice = response.data.data || response.data
+      if (updatedInvoice && 'id' in updatedInvoice) {
+        const index = invoices.value.data.findIndex(inv => inv.id === id)
+        if (index !== -1) {
+          invoices.value.data[index] = updatedInvoice as Invoice
+        }
+        if (currentInvoice.value?.id === id) {
+          currentInvoice.value = updatedInvoice as Invoice
+        }
+        return updatedInvoice as Invoice
       }
-      return response.data
+      return null
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la mise à jour de la facture'
       return null
@@ -140,12 +170,13 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const deleteInvoice = async (id: number) => {
+  const deleteInvoice = async (id: number): Promise<boolean> => {
     try {
       loading.value = true
       error.value = null
       await api.delete(`/invoices/${id}`)
-      invoices.value = invoices.value.filter(inv => inv.id !== id)
+      invoices.value.data = invoices.value.data.filter(inv => inv.id !== id)
+      invoices.value.meta.total -= 1
       if (currentInvoice.value?.id === id) {
         currentInvoice.value = null
       }
@@ -174,12 +205,10 @@ export const useInvoiceStore = defineStore('invoices', () => {
     try {
       loading.value = true
       error.value = null
-      
       const response = await api.post(`/invoices/${id}/send-email`, {
         recipients,
         message
       })
-      
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de l\'envoi par email'
@@ -194,13 +223,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     const tvqAmount = subtotal * (TVQ_RATE / 100)
     const totalTaxAmount = tpsAmount + tvqAmount
     const total = subtotal + totalTaxAmount
-    
-    return {
-      tps: tpsAmount,
-      tvq: tvqAmount,
-      totalTax: totalTaxAmount,
-      total: total
-    }
+    return { tps: tpsAmount, tvq: tvqAmount, totalTax: totalTaxAmount, total }
   }
 
   return {

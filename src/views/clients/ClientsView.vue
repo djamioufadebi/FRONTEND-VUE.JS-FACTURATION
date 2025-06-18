@@ -35,8 +35,8 @@ import { useClientStore } from '../../stores/clients'
 import type { Client } from '../../types'
 import { debounce } from 'lodash'
 import { PlusIcon } from '@heroicons/vue/24/outline'
-import ClientFilters from '../../components/ClientFilters.vue'
-import ClientTable from '../../components/ClientTable.vue'
+import ClientFilters from '../../components/clients/ClientFilters.vue'
+import ClientTable from '../../components/clients/ClientTable.vue'
 
 const clientStore = useClientStore()
 const searchQuery = ref('')

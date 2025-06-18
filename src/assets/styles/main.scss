@@ -1,0 +1,52 @@
+// Import des variables
+@import "variables";
+
+// Styles globaux
+body {
+  font-family: 'Segoe UI', Arial, sans-serif;
+  background-color: $gray-light;
+  margin: 0;
+  padding: 0;
+}
+
+// Styles centralisés pour les composants
+.btn {
+  @apply inline-flex items-center px-4 py-2 rounded-lg font-medium transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2;
+  &.primary {
+    @apply bg-primary-600 text-white hover:bg-primary-700 focus:ring-primary-500;
+  }
+  &.secondary {
+    @apply bg-white text-gray-700 border border-gray-300 hover:bg-gray-100 focus:ring-gray-500;
+  }
+}
+
+.input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+
+.table {
+  @apply w-full divide-y divide-gray-200;
+  thead {
+    @apply bg-gray-50;
+  }
+  th, td {
+    @apply px-4 py-2 text-sm;
+  }
+  @include responsive('sm') {
+    th, td {
+      @apply px-6 py-3;
+    }
+  }
+}
+
+.card {
+  @apply bg-white shadow rounded-lg p-4;
+  @include responsive('sm') {
+    @apply p-6;
+  }
+}
+
+// Importer Tailwind
+@import "tailwindcss/base";
+@import "tailwindcss/components";
+@import "tailwindcss/utilities";

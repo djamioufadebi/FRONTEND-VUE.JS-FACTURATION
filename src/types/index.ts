@@ -13,6 +13,7 @@ export interface Client {
   currency?: string
   country?: string
   status?: string
+  type?: string
   created_at?: string
   updated_at?: string
 }

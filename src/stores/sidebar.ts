@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 export const useSidebarStore = defineStore('sidebar', {
   state: () => ({
     isOpen: true, // Ouvert par défaut sur desktop
-    isCollapsed: true, // Non rétracté par défaut
+    isCollapsed: false, // Non rétracté par défaut
   }),
   actions: {
     setOpen(value: boolean) {

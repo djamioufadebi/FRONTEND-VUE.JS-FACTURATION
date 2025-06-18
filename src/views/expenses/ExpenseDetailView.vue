@@ -141,7 +141,7 @@
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { use ExpenseStore } from '../../stores/expenses'
+import { useExpenseStore } from '../../stores/expenses'
 import {
   PencilIcon,
   TrashIcon,
