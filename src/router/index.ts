@@ -1,5 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { createPinia } from 'pinia'
+
+// Créez une instance de Pinia
+const pinia = createPinia()
 
 const routes = [
   {
@@ -7,6 +11,12 @@ const routes = [
     name: 'Login',
     component: () => import('../views/auth/LoginView.vue'),
     meta: { requiresGuest: true }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: () => import('../views/auth/RegisterView.vue'),
+    meta: { requiresGuest: false }
   },
   {
     path: '/',
@@ -21,6 +31,31 @@ const routes = [
         path: '/dashboard',
         name: 'Dashboard',
         component: () => import('../views/DashboardView.vue')
+      },
+      {
+        path: '/users',
+        name: 'Users',
+        component: () => import('../views/users/UsersView.vue')
+      },
+      {
+        path: '/users/create',
+        name: 'CreateUser',
+        component: () => import('../views/users/CreateUserView.vue')
+      },
+      {
+        path: '/users/:id',
+        name: 'UserDetail',
+        component: () => import('../views/users/UserDetailView.vue')
+      },
+      {
+        path: '/timesheets',
+        name: 'Timesheets',
+        component: () => import('../views/timesheets/TimesheetsView.vue')
+      },
+      {
+        path: '/timesheets/:id',
+        name: 'TimesheetDetail',
+        component: () => import('../views/timesheets/TimesheetDetailView.vue')
       },
       {
         path: '/clients',
@@ -78,6 +113,11 @@ const routes = [
         component: () => import('../views/SettingsView.vue')
       }
     ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    name: 'NotFound',
+    component: () => import('../views/NotFound.vue')
   }
 ]
 

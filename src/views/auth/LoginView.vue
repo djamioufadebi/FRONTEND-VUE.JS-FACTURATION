@@ -1,64 +1,58 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
-    <div class="max-w-md w-full space-y-8">
-      <div>
-        <h1 class="text-center text-3xl font-bold text-primary-600 mb-2">PL</h1>
-        <h2 class="mt-6 text-center text-2xl font-bold text-gray-900">
-          Connexion à votre compte
-        </h2>
-        <p class="mt-2 text-center text-sm text-gray-600">
-          Accédez à votre plateforme de facturation
-        </p>
+  <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-blue-100 py-12 px-4 sm:px-6 lg:px-8 transition-all duration-300">
+    <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-2xl transform hover:scale-105 hover:shadow-3xl transition-all duration-300">
+      <div class="text-center">
+        <h1 class="text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-primary-600 to-blue-600 mb-4 animate-pulse">
+          Accelerate PL
+        </h1>
+        <h2 class="mt-2 text-2xl font-semibold text-gray-900">Connexion à votre compte</h2>
+        <p class="mt-1 text-sm text-gray-600">Accédez à votre plateforme de facturation</p>
       </div>
-      
+
       <form class="mt-8 space-y-6" @submit.prevent="handleLogin">
-        <div class="space-y-4">
+        <div class="space-y-6">
           <div>
-            <label for="email" class="form-label">
-              Adresse email
-            </label>
+            <label for="email" class="block text-sm font-medium text-gray-700">Adresse email</label>
             <input
               id="email"
               v-model="email"
               type="email"
               required
-              class="form-input"
+              class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
               :class="{ 'border-red-500': emailError }"
               placeholder="votre@email.com"
             />
             <p v-if="emailError" class="mt-1 text-sm text-red-600">{{ emailError }}</p>
           </div>
-          
+
           <div>
-            <label for="password" class="form-label">
-              Mot de passe
-            </label>
+            <label for="password" class="block text-sm font-medium text-gray-700">Mot de passe</label>
             <input
               id="password"
               v-model="password"
               type="password"
               required
-              class="form-input"
+              class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
               :class="{ 'border-red-500': passwordError }"
               placeholder="Votre mot de passe"
             />
             <p v-if="passwordError" class="mt-1 text-sm text-red-600">{{ passwordError }}</p>
           </div>
         </div>
-        
+
         <div v-if="error" class="bg-red-50 border border-red-200 rounded-lg p-4">
           <p class="text-sm text-red-600">{{ error }}</p>
         </div>
-        
-        <div>
+
+        <div class="flex items-center justify-between">
           <button
             type="submit"
             :disabled="authStore.loading"
-            class="w-full btn-primary"
+            class="w-full bg-gradient-to-r from-blue-600 to-primary-600 text-white px-6 py-3 rounded-lg shadow-md hover:from-blue-700 hover:to-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200 transform hover:-translate-y-1"
             :class="{ 'opacity-50 cursor-not-allowed': authStore.loading }"
           >
-            <span v-if="authStore.loading" class="inline-flex items-center">
-              <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <span v-if="authStore.loading" class="flex items-center justify-center">
+              <svg class="animate-spin -ml-1 mr-2 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
               </svg>
@@ -67,13 +61,22 @@
             <span v-else>Se connecter</span>
           </button>
         </div>
+
+        <div class="text-center">
+          <p class="text-sm text-gray-600">
+            Pas encore de compte ? 
+            <router-link to="/register" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
+              Inscrivez-vous ici
+            </router-link>
+          </p>
+        </div>
       </form>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 
@@ -125,4 +128,27 @@ const handleLogin = async () => {
     error.value = 'Email ou mot de passe incorrect'
   }
 }
+
+/* onMounted(async () => {
+  if (!authStore.isInitialized) {
+    await authStore.initialize()
+  }
+  if (authStore.isAuthenticated) {
+    router.push('/dashboard') 
+  }
+}) */
 </script>
+
+<style scoped>
+/* Ajout de styles spécifiques si nécessaire */
+.form-label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.form-input {
+  @apply w-full;
+}
+.btn-primary {
+  @apply w-full text-white font-semibold rounded-lg py-2 focus:outline-none;
+}
+</style>

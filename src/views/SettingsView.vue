@@ -17,7 +17,6 @@
             v-model="profileForm.name"
             type="text"
             class="form-input"
-            :value="authStore.user?.name"
             readonly
           />
         </div>
