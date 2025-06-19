@@ -11,13 +11,32 @@
               </h3>
               <div class="space-y-4">
                 <div>
-                  <label class="form-label">Destinataires (séparés par des virgules)</label>
-                  <textarea
+                  <label class="form-label">Type de destinataire</label>
+                  <select v-model="recipientType" class="form-input w-full">
+                    <option value="client">Client</option>
+                    <option value="accountant">Comptable</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="form-label">Destinataire(s)</label>
+                  <input
                     v-model="recipients"
-                    rows="3"
-                    class="form-input"
-                    :placeholder="defaultEmail || 'email@example.com'"
+                    type="email"
+                    class="form-input w-full"
+                    :readonly="isReadOnly"
+                    :placeholder="getPlaceholder"
+                    :class="{ 'border-red-500': accountantEmailError }"
                   />
+                  <p v-if="accountantEmailError" class="text-red-500 text-sm mt-1">
+                    L'email du comptable n'est pas défini. Veuillez le saisir ou l'enregistrer.
+                  </p>
+                  <button
+                    v-if="accountantEmailError && recipientType === 'accountant'"
+                    @click="saveAccountantEmail"
+                    class="mt-2 btn-secondary text-sm"
+                  >
+                    Enregistrer l'email
+                  </button>
                 </div>
                 <div>
                   <label class="form-label">Message personnalisé</label>
@@ -36,7 +55,7 @@
           <button
             type="button"
             @click="sendEmail"
-            :disabled="loading"
+            :disabled="loading || (recipientType === 'accountant' && !recipients && !accountantEmail)"
             class="btn-primary mr-3"
           >
             <span v-if="loading">Envoi...</span>
@@ -56,25 +75,78 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, ref, computed } from 'vue'
+import { defineProps, defineEmits, ref, computed, watch } from 'vue'
+import { useAuthStore } from '../../stores/auth'
+import { useInvoiceStore } from '../../stores/invoices'
 
-defineProps<{
+const props = defineProps<{
   show: boolean
   loading: boolean
-  defaultEmail?: string
+  defaultEmail?: string | null
 }>()
 
 const emit = defineEmits(['send-email', 'close'])
+const invoiceStore = useInvoiceStore()
+const authStore = useAuthStore()
 
-const recipients = ref('')
-const message = ref('')
+const recipientType = ref<'client' | 'accountant'>('client')
+const recipients = ref<string>('')
+const message = ref<string>('')
+const accountantEmailError = ref(false)
 
-const sendEmail = () => {
-  const recips = recipients.value.split(',').map(email => email.trim()).filter(email => email)
-  if (recips.length === 0) {
-    alert('Veuillez saisir au moins un destinataire')
+const accountantEmail = computed(() => authStore.user?.accountant_email || '')
+
+const isReadOnly = computed(() => {
+  return (recipientType.value === 'client' && props.defaultEmail) || (recipientType.value === 'accountant' && accountantEmail.value)
+})
+
+const getPlaceholder = computed(() => {
+  if (recipientType.value === 'client' && !props.defaultEmail) return 'Aucun email client disponible'
+  if (recipientType.value === 'accountant' && !accountantEmail.value) return 'Entrez l\'email du comptable'
+  return 'Entrez l\'email du destinataire'
+})
+
+watch(() => recipientType.value, () => {
+  if (recipientType.value === 'client' && props.defaultEmail) {
+    recipients.value = props.defaultEmail
+  } else if (recipientType.value === 'accountant' && accountantEmail.value) {
+    recipients.value = accountantEmail.value
+  } else {
+    recipients.value = ''
+    accountantEmailError.value = recipientType.value === 'accountant' && !accountantEmail.value
+  }
+})
+
+const saveAccountantEmail = async () => {
+  if (recipients.value && validateEmail(recipients.value)) {
+    await authStore.updateUser({ accountant_email: recipients.value })
+    accountantEmailError.value = false
+  } else {
+    accountantEmailError.value = true
+  }
+}
+
+const sendEmail = async () => {
+  if (!recipients.value || !validateEmail(recipients.value)) {
+    accountantEmailError.value = true
     return
   }
-  emit('send-email', { recipients: recips, message: message.value || undefined })
+  const success = await invoiceStore.sendEmail(
+    invoiceStore.currentInvoice?.id || 0,
+    recipientType.value,
+    recipients.value,
+    message.value
+  )
+  if (success) {
+    emit('close')
+    alert('Facture envoyée avec succès!')
+  } else if (invoiceStore.error) {
+    alert(invoiceStore.error)
+  }
+}
+
+const validateEmail = (email: string) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  return re.test(email)
 }
 </script>

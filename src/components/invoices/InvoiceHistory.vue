@@ -4,51 +4,86 @@
       <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
       <span class="ml-2 text-gray-600">Chargement...</span>
     </div>
-    <div v-else-if="history.length > 0" class="overflow-x-auto">
+    <div v-else-if="invoices.length > 0" class="overflow-x-auto">
       <table class="w-full text-sm">
         <thead class="bg-gray-50">
           <tr>
+            <th class="py-2 px-4 text-left font-semibold text-gray-900">Numéro</th>
+            <th class="py-2 px-4 text-left font-semibold text-gray-900">Client</th>
             <th class="py-2 px-4 text-left font-semibold text-gray-900">Date</th>
-            <th class="py-2 px-4 text-left font-semibold text-gray-900">Action</th>
-            <th class="py-2 px-4 text-left font-semibold text-gray-900">Utilisateur</th>
+            <th class="py-2 px-4 text-left font-semibold text-gray-900">Statut</th>
+            <th class="py-2 px-4 text-left font-semibold text-gray-900">Montant</th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="entry in history" :key="entry.id" class="border-t">
-            <td class="py-2 px-4 text-gray-900">{{ formatDate(entry.created_at) }}</td>
-            <td class="py-2 px-4 text-gray-900">{{ entry.action }}</td>
-            <td class="py-2 px-4 text-gray-900">{{ entry.user.name }}</td>
+          <tr v-for="invoice in invoices" :key="invoice.id" class="border-t">
+            <td class="py-2 px-4 text-gray-900">{{ invoice.invoice_number }}</td>
+            <td class="py-2 px-4 text-gray-900">{{ invoice.client.name }}</td>
+            <td class="py-2 px-4 text-gray-900">{{ formatDate(invoice.issue_date) }}</td>
+            <td class="py-2 px-4 text-gray-900">{{ invoice.status }}</td>
+            <td class="py-2 px-4 text-gray-900">{{ invoice.total }} €</td>
           </tr>
         </tbody>
       </table>
+      <pagination :links="pagination.links" @change-page="fetchInvoices" />
     </div>
-    <p v-else class="text-gray-500 text-center py-4">Aucun historique disponible.</p>
+    <p v-else-if="error" class="text-red-500 text-center py-4">{{ error }}</p>
+    <p v-else class="text-gray-500 text-center py-4">Aucune facture trouvée.</p>
   </div>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 import { useAuthStore } from '../../stores/auth'
+import Pagination from '../../components/ui/Pagination.vue'
 
 const props = defineProps<{
-  invoiceId: number
+  invoiceId?: number // Optionnel, car ce n'est plus un filtre spécifique
 }>()
 
-const history = ref<any[]>([])
+const invoices = ref<any[]>([])
+const pagination = ref<{ links: any[] }>({ links: [] })
 const loading = ref(false)
+const error = ref<string | null>(null)
+const filters = ref({
+  start_date: '',
+  end_date: '',
+  issue_date: '',
+  due_date: '',
+  client_id: '',
+  user_id: '',
+  status: '',
+  min_amount: '',
+  max_amount: '',
+  type: '',
+  per_page: '10',
+  sort_by: 'issue_date',
+  sort_order: 'desc',
+})
 
-const fetchHistory = async () => {
+const fetchInvoices = async (page: number = 1) => {
   loading.value = true
+  error.value = null
   try {
-    const response = await fetch(`/api/v1/history?invoice_id=${props.invoiceId}`, {
+    const params = new URLSearchParams()
+    Object.entries(filters.value).forEach(([key, value]) => {
+      if (value) params.append(key, value)
+    })
+    params.append('page', page.toString())
+
+    const response = await fetch(`/api/v1/invoices/history?${params.toString()}`, {
       headers: { Authorization: `Bearer ${useAuthStore().token}` },
     })
-    if (response.ok) {
-      const data = await response.json()
-      history.value = data.data || []
+    if (!response.ok) {
+      const text = await response.text()
+      throw new Error(`Erreur HTTP: ${response.status} - ${response.statusText} - ${text.substring(0, 100)}`)
     }
-  } catch (error) {
-    console.error('Erreur lors de la récupération de l’historique:', error)
+    const data = await response.json()
+    invoices.value = data.data
+    pagination.value.links = data.links || []
+  } catch (err: any) {
+    error.value = `Erreur lors de la récupération des factures: ${err.message}`
+    console.error('Détails de l\'erreur:', err)
   } finally {
     loading.value = false
   }
@@ -59,11 +94,9 @@ const formatDate = (dateString: string) => {
     day: 'numeric',
     month: 'long',
     year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
   })
 }
 
-watch(() => props.invoiceId, fetchHistory, { immediate: true })
-onMounted(fetchHistory)
+watch(() => filters.value, () => fetchInvoices(), { deep: true })
+onMounted(() => fetchInvoices())
 </script>

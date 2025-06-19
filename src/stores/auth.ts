@@ -7,6 +7,7 @@ export interface User {
   name: string
   email: string
   roles: string[] | null 
+  accountant_email: string | undefined
 }
 
 export const useAuthStore = defineStore('auth', () => {

@@ -79,7 +79,7 @@
                   <td class="px-6 py-6 whitespace-nowrap text-right">
                     <DropdownButton button-text="Actions" :items="[
                       { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
-                      { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice), colorClass: 'text-green-600' },
+                      { label: 'Télécharger PDF', action: () => downloadPDF(invoice.id), colorClass: 'text-green-600' },
                       { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
                     ]" />
                   </td>
@@ -97,7 +97,7 @@
                   </div>
                   <DropdownButton button-text="Actions" :items="[
                     { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
-                    { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice), colorClass: 'text-green-600' },
+                    { label: 'Télécharger PDF', action: () => downloadPDF(invoice.id), colorClass: 'text-green-600' },
                     { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
                   ]" />
                 </div>
@@ -125,6 +125,7 @@ import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 import DropdownButton from '../ui/DropdownButton.vue'
 import InvoiceFilters from './InvoiceFilters.vue'
 import type { Invoice } from '../../stores/invoices'
+import { useInvoiceStore } from '../../stores/invoices'
 
 const props = defineProps<{
   invoices: Invoice[]
@@ -141,6 +142,8 @@ const clientId = ref<number | null>(null)
 const dateFrom = ref<string | null>(null)
 const dueDate = ref<string | null>(null)
 const userId = ref<number | null>(null)
+
+const invoiceStore = useInvoiceStore()
 
 const filteredInvoices = computed(() => {
   let result = [...props.invoices]
@@ -181,6 +184,20 @@ const filteredInvoices = computed(() => {
   if (userId.value) result = result.filter(invoice => invoice.user_id === userId.value)
   return result
 })
+
+const downloadPDF = async (id: number) => {
+  const blob = await invoiceStore.downloadPDF(id)
+  if (blob) {
+    const url = window.URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `facture-${filteredInvoices.value.find(i => i.id === id)?.invoice_number || 'unknown'}.pdf`
+    link.click()
+    window.URL.revokeObjectURL(url)
+  } else if (invoiceStore.error) {
+    alert(invoiceStore.error)
+  }
+}
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {

@@ -6,7 +6,7 @@ export interface User {
   id: number
   name: string
   email: string
-  role: 'admin' | 'user' | 'accountant' | 'client'
+  roles: 'admin' | 'user' | 'accountant' | 'client'
   permissions: string[]
   avatar?: string
   phone?: string

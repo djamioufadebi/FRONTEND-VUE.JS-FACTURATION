@@ -5,15 +5,17 @@
       <p class="text-gray-600">{{ invoice.client?.name }}</p>
     </div>
     <div class="flex items-center space-x-4">
-      <span class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
-            :class="getStatusClass(invoice.status)">
+      <span
+        class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+        :class="getStatusClass(invoice.status)"
+      >
         {{ getStatusLabel(invoice.status) }}
       </span>
       <button @click="downloadPDF" class="btn-secondary">
-        <ArrowDownTrayIcon class="h-5 w-5 mr-2" /> Télécharger PDF
+        <ArrowDownTrayIcon class="h-5 w-5 mr-2" /> PDF
       </button>
       <button @click="showEmailModal" class="btn-primary">
-        <EnvelopeIcon class="h-5 w-5 mr-2" /> Envoyer par email
+        <EnvelopeIcon class="h-5 w-5 mr-2" />Envoyer
       </button>
     </div>
   </div>
