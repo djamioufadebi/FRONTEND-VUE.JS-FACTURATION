@@ -58,7 +58,11 @@
               <tbody class="bg-white divide-y divide-gray-200">
                 <tr v-for="invoice in filteredInvoices" :key="invoice.id" class="hover:bg-gray-50">
                   <td class="px-6 py-6 whitespace-nowrap">
-                    <div class="text-sm sm:text-base font-medium text-gray-900">{{ invoice.invoice_number }}</div>
+                    <router-link
+                      :to="`/invoices/${invoice.id}/show`"
+                      class="text-sm sm:text-base font-medium text-blue-600 hover:text-blue-800 hover:underline">
+                      {{ invoice.invoice_number }}
+                    </router-link>
                     <div class="text-sm sm:text-base text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</div>
                   </td>
                   <td class="px-6 py-6 whitespace-nowrap">
@@ -78,8 +82,9 @@
                   </td>
                   <td class="px-6 py-6 whitespace-nowrap text-right">
                     <DropdownButton button-text="Actions" :items="[
-                      { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
-                      { label: 'Télécharger PDF', action: () => downloadPDF(invoice.id), colorClass: 'text-green-600' },
+                      { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}/show` },
+                      { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
+                      { label: 'Générer PDF', action: () => downloadPDF(invoice.id), colorClass: 'text-green-600' },
                       { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
                     ]" />
                   </td>
@@ -92,11 +97,18 @@
               <div class="px-4">
                 <div class="flex justify-between items-center">
                   <div>
-                    <p class="text-sm font-medium text-gray-900">{{ invoice.invoice_number }}</p>
+                    <p class="text-sm font-medium text-gray-900">
+                      <router-link
+                        :to="`/invoices/${invoice.id}`"
+                        class="text-blue-600 hover:text-blue-800 hover:underline">
+                        {{ invoice.invoice_number }}
+                      </router-link>
+                    </p>
                     <p class="text-xs text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</p>
                   </div>
                   <DropdownButton button-text="Actions" :items="[
                     { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
+                    { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
                     { label: 'Télécharger PDF', action: () => downloadPDF(invoice.id), colorClass: 'text-green-600' },
                     { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
                   ]" />

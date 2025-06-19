@@ -68,6 +68,11 @@ const routes = [
         component: () => import('../views/clients/CreateClientView.vue')
       },
       {
+        path: '/clients/:id/edit',
+        name: 'EditClient',
+        component: () => import('../views/clients/EditClientView.vue')
+      },
+      {
         path: '/clients/:id',
         name: 'ClientDetail',
         component: () => import('../views/clients/ClientDetailView.vue')
@@ -83,8 +88,13 @@ const routes = [
         component: () => import('../views/invoices/CreateInvoiceView.vue')
       },
       {
-        path: '/invoices/:id',
+        path: '/invoices/:id/show',
         name: 'InvoiceDetail',
+        component: () => import('../views/invoices/InvoiceDetailView.vue')
+      },
+      {
+        path: '/invoices/:id/edit',
+        name: 'EditInvoice',
         component: () => import('../views/invoices/InvoiceDetailView.vue')
       },
       {

@@ -1,21 +1,27 @@
 <template>
-  <div class="flex items-center justify-between mb-6">
+  <div class="flex items-center justify-between mb-8">
     <div>
-      <h1 class="text-2xl font-bold text-gray-900">Facture {{ invoice.invoice_number }}</h1>
-      <p class="text-gray-600">{{ invoice.client?.name }}</p>
+      <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight">Facture {{ invoice.invoice_number }}</h1>
+      <p class="text-gray-500 text-lg mt-1">{{ invoice.client?.name }}</p>
     </div>
     <div class="flex items-center space-x-4">
       <span
-        class="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium"
+        class="inline-flex items-center px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm border"
         :class="getStatusClass(invoice.status)"
       >
         {{ getStatusLabel(invoice.status) }}
       </span>
-      <button @click="downloadPDF" class="btn-secondary">
-        <ArrowDownTrayIcon class="h-5 w-5 mr-2" /> PDF
+      <button
+        @click="downloadPDF"
+        class="inline-flex items-center px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+      >
+        <ArrowDownTrayIcon class="h-5 w-5 mr-2 text-blue-600" /> PDF
       </button>
-      <button @click="showEmailModal" class="btn-primary">
-        <EnvelopeIcon class="h-5 w-5 mr-2" />Envoyer
+      <button
+        @click="showEmailModal"
+        class="inline-flex items-center px-4 py-2 rounded-md bg-blue-600 text-white hover:bg-blue-700 transition font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+      >
+        <EnvelopeIcon class="h-5 w-5 mr-2 text-white" /> Envoyer
       </button>
     </div>
   </div>

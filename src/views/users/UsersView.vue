@@ -1,6 +1,5 @@
-<template>
+<!-- <template>
   <div class="space-y-6">
-    <!-- Header -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Gestion des utilisateurs</h1>
@@ -8,11 +7,10 @@
       </div>
       <router-link to="/users/create" class="btn-primary">
         <PlusIcon class="h-5 w-5 mr-2" />
-        Nouvel utilisateur
+        Nouveau
       </router-link>
     </div>
 
-    <!-- Stats Cards -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
       <div class="card">
         <div class="card-body">
@@ -71,7 +69,6 @@
       </div>
     </div>
     
-    <!-- Filters -->
     <div class="card">
       <div class="card-body">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -110,7 +107,6 @@
       </div>
     </div>
     
-    <!-- Users List -->
     <div class="card">
       <div class="card-header">
         <h3 class="text-lg font-medium text-gray-900">
@@ -175,8 +171,8 @@
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                      :class="getRoleClass(user.role)">
-                  {{ userStore.getRoleInfo(user.role)?.name }}
+                      :class="getRoleClass(user.roles)">
+                  {{ userStore.getRoleInfo(user.roles)?.name }}
                 </span>
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -220,9 +216,9 @@
       </div>
     </div>
   </div>
-</template>
+</template> -->
 
-<script setup lang="ts">
+<!-- <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useUserStore } from '../../stores/users'
 import type { User } from '../../stores/users'
@@ -253,7 +249,7 @@ const filteredUsers = computed(() => {
   }
   
   if (roleFilter.value) {
-    filtered = filtered.filter(user => user.role === roleFilter.value)
+    filtered = filtered.filter(user => user.roles === roleFilter.value)
   }
   
   if (statusFilter.value) {
@@ -266,11 +262,11 @@ const filteredUsers = computed(() => {
 })
 
 const adminCount = computed(() => 
-  userStore.users.filter(u => u.role === 'admin').length
+  userStore.users.filter(u => u.roles === 'admin').length
 )
 
 const accountantCount = computed(() => 
-  userStore.users.filter(u => u.role === 'accountant').length
+  userStore.users.filter(u => u.roles === 'accountant').length
 )
 
 const formatDate = (dateString: string) => {
@@ -314,4 +310,97 @@ const deleteUser = async (user: User) => {
 onMounted(() => {
   userStore.fetchUsers()
 })
+</script> -->
+
+<template>
+  <div class="space-y-6">
+    <UsersHeader />
+    <UsersStats />
+    <UsersFilters v-model:search-query="searchQuery" v-model:role-filter="roleFilter" v-model:status-filter="statusFilter" />
+    <UsersList v-if="!userStore.loading && filteredUsers.length > 0" :users="filteredUsers" @toggle-user-status="toggleUserStatus" @delete-user="deleteUser" />
+    <div v-if="userStore.loading" class="card-body">
+      <div class="flex items-center justify-center py-8">
+        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+        <span class="ml-2 text-gray-600">Chargement...</span>
+      </div>
+    </div>
+    <div v-else-if="filteredUsers.length === 0" class="card">
+      <div class="card-body">
+        <div class="text-center py-8">
+          <UsersIcon class="mx-auto h-12 w-12 text-gray-400" />
+          <p class="mt-2 text-lg text-gray-900">Aucun utilisateur trouvé</p>
+          <p class="text-gray-500">Ajoutez votre premier utilisateur</p>
+          <router-link to="/users/create" class="mt-4 btn-primary">
+            Ajouter un utilisateur
+          </router-link>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, computed, onMounted } from 'vue'
+import { useUserStore } from '../../stores/users'
+import UsersHeader from '../../components/users/UsersHeader.vue'
+import UsersStats from '../../components/users/UsersStats.vue'
+import UsersFilters from '../../components/users/UsersFilters.vue'
+import UsersList from '../../components/users/UsersList.vue'
+import type { User } from '../../stores/users'
+
+const userStore = useUserStore()
+
+const searchQuery = ref('')
+const roleFilter = ref('')
+const statusFilter = ref('')
+
+const filteredUsers = computed(() => {
+  let filtered = userStore.users // Utiliser directement le tableau
+
+  if (searchQuery.value) {
+    const query = searchQuery.value.toLowerCase()
+    filtered = filtered.filter(user =>
+      user.name.toLowerCase().includes(query) ||
+      user.email.toLowerCase().includes(query)
+    )
+  }
+  
+  if (roleFilter.value) {
+    filtered = filtered.filter(user => user.roles === roleFilter.value)
+  }
+  
+  if (statusFilter.value) {
+    filtered = filtered.filter(user => 
+      statusFilter.value === 'active' ? user.is_active : !user.is_active
+    )
+  }
+  
+  return filtered
+})
+
+const adminCount = computed(() => 
+  userStore.users.filter(u => u.roles === 'admin').length
+)
+
+const accountantCount = computed(() => 
+  userStore.users.filter(u => u.roles === 'accountant').length
+)
+
+const toggleUserStatus = async (user: User) => {
+  const action = user.is_active ? 'désactiver' : 'activer'
+  if (confirm(`Êtes-vous sûr de vouloir ${action} l'utilisateur "${user.name}" ?`)) {
+    await userStore.updateUser(user.id, { is_active: !user.is_active })
+  }
+}
+
+const deleteUser = async (user: User) => {
+  if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${user.name}" ? Cette action est irréversible.`)) {
+    await userStore.deleteUser(user.id)
+  }
+}
+
+onMounted(() => {
+  userStore.fetchUsers()
+})
 </script>
+
