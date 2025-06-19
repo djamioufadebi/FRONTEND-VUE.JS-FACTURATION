@@ -17,7 +17,7 @@
         <p class="mt-2 text-lg sm:text-xl text-gray-900">Aucune facture trouvée</p>
         <p class="text-gray-500">Créez votre première facture pour commencer</p>
         <router-link to="/invoices/create" class="mt-4 btn-primary">
-          Créer une facture
+          Ajouter
         </router-link>
       </div>
     </div>

@@ -5,8 +5,8 @@
       <p class="text-gray-600">Gérez vos factures et suivez vos paiements</p>
     </div>
     <router-link to="/invoices/create" class="btn-primary">
-      <PlusIcon class="h-5 w-5 sm:h-6 sm:w-6 mr-1 sm:mr-2" />
-      Nouvelle 
+      <PlusIcon class="h-5 w- sm:h-6 sm:w-6 mr-1 sm:mr-2" />
+      Ajouter 
     </router-link>
   </div>
 </template>
