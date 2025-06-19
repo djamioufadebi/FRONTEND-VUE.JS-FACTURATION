@@ -2,7 +2,7 @@
   <div class="card">
     <div class="card-header">
       <h3 class="text-lg sm:text-xl font-medium text-gray-900">
-        Liste des factures ({{ invoices.length }})
+        Liste des factures ({{ filteredInvoices.length }})
       </h3>
     </div>
     <div class="card-body">
@@ -120,7 +120,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps, defineEmits, watch, ref } from 'vue'
+import { ref, computed, defineProps, defineEmits, watch } from 'vue'
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 import DropdownButton from '../ui/DropdownButton.vue'
 import InvoiceFilters from './InvoiceFilters.vue'
@@ -132,8 +132,6 @@ const props = defineProps<{
 }>()
 
 const emit = defineEmits(['download-pdf', 'delete-invoice'])
-
-const loading = computed(() => props.loading)
 
 // Filtres
 const searchQuery = ref('')
@@ -183,14 +181,6 @@ const filteredInvoices = computed(() => {
   if (userId.value) result = result.filter(invoice => invoice.user_id === userId.value)
   return result
 })
-
-watch(
-  [searchQuery, statusFilter, periodFilter, clientId, dateFrom, dueDate, userId],
-  () => {
-    // Les filtres sont appliqués via le computed filteredInvoices
-  },
-  { deep: true }
-)
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {

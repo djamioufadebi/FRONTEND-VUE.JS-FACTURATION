@@ -1,20 +1,12 @@
 <template>
   <div class="space-y-6 p-4 sm:p-6">
     <InvoiceHeader />
-    <InvoiceFilters
-      v-model:search-query="searchQuery"
-      v-model:status-filter="statusFilter"
-      v-model:period-filter="periodFilter"
-      v-model:client-id="clientId"
-      v-model:date-from="dateFrom"
-      v-model:due-date="dueDate"
-      v-model:user-id="userId"
-    />
     <InvoiceList :invoices="filteredInvoices" :loading="invoiceStore.loading" @download-pdf="downloadPDF" @delete-invoice="deleteInvoice" />
   </div>
 </template>
 
 <script setup lang="ts">
+
 import { ref, computed, onMounted, watch } from 'vue'
 import { useInvoiceStore } from '../../stores/invoices'
 import type { Invoice } from '../../stores/invoices'
@@ -169,4 +161,4 @@ onMounted(() => {
     user_id: userId.value ?? undefined
   })
 })
-</script>
+</script> 

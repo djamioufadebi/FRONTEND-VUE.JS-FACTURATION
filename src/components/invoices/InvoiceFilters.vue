@@ -1,6 +1,7 @@
 <template>
   <div class="card">
     <div class="card-body">
+      <!-- Filtres principaux -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div>
           <label class="form-label">Rechercher</label>
@@ -36,6 +37,7 @@
         </div>
       </div>
 
+      <!-- Filtres avancés -->
       <div class="border-t border-gray-200 pt-4">
         <button
           @click="isAdvancedOpen = !isAdvancedOpen"
@@ -66,7 +68,7 @@
           </div>
           <div v-if="isAdmin">
             <label class="form-label">Utilisateur</label>
-            <select v-model="userId" class="form-input">
+            <select v-model="userId" class="form-input" :disabled="!isAdmin">
               <option value="">Tous les utilisateurs</option>
               <option v-for="user in users" :key="user.id" :value="user.id">
                 {{ user.name }}
@@ -80,19 +82,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, defineEmits, computed, watch, onMounted } from 'vue'
+import { ref, defineProps, defineEmits, computed, onMounted, watch } from 'vue'
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import { useAuthStore } from '../../stores/auth'
 import { debounce } from 'lodash'
 
 const props = defineProps<{
-    searchQuery: string
-    statusFilter: string
-    periodFilter: string
-    clientId: number | null
-    dateFrom: string | null
-    dueDate: string | null
-    userId: number | null
+  searchQuery: string
+  statusFilter: string
+  periodFilter: string
+  clientId: number | null
+  dateFrom: string | null
+  dueDate: string | null
+  userId: number | null
 }>()
 
 const emit = defineEmits(['update:search-query', 'update:status-filter', 'update:period-filter', 'update:client-id', 'update:date-from', 'update:due-date', 'update:user-id'])
@@ -108,12 +110,12 @@ const userId = ref(props.userId)
 const authStore = useAuthStore()
 const isAdmin = computed(() => authStore.user?.role === 'admin')
 const isLargeScreen = ref(window.innerWidth >= 768)
-
 const isAdvancedOpen = ref(false)
 
 onMounted(() => {
   const handleResize = () => (isLargeScreen.value = window.innerWidth >= 768)
   window.addEventListener('resize', handleResize)
+  fetchData()
 })
 
 const debounceSearch = debounce((e: Event) => {
@@ -133,7 +135,35 @@ watch(
   { deep: true }
 )
 
-// Données simulées (à remplacer par une API)
-  const clients = ref([{ id: 1, name: 'Client 1' }, { id: 2, name: 'Client 2' }])
-  const users = ref([{ id: 1, name: 'User 1' }, { id: 2, name: 'User 2' }])
+// Données dynamiques
+const clients = ref<{ id: number; name: string }[]>([])
+const users = ref<{ id: number; name: string }[]>([])
+
+const fetchData = async () => {
+  try {
+    const clientResponse = await fetch('/api/v1/clients', {
+      headers: { Authorization: `Bearer ${authStore.token}` }
+    })
+    if (clientResponse.ok) {
+      const data = await clientResponse.json()
+      clients.value = Array.isArray(data) ? data : data.data || [] // Ajustement pour gérer la pagination
+    }
+
+    if (isAdmin.value) {
+      const userResponse = await fetch('/api/v1/users', {
+        headers: { Authorization: `Bearer ${authStore.token}` }
+      })
+      if (userResponse.ok) {
+        const data = await userResponse.json()
+        users.value = Array.isArray(data) ? data : data.data || [] // Ajustement pour gérer la pagination
+      }
+    }
+  } catch (error) {
+    console.error('Erreur lors du chargement des données:', error)
+  }
+}
 </script>
+
+<style scoped>
+/* Styles spécifiques si nécessaires */
+</style>
