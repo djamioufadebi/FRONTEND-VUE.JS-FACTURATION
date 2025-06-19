@@ -11,6 +11,7 @@ export interface InvoiceItem {
 }
 
 export interface Invoice {
+  total_ttc: number
   id: number
   invoice_number: string
   client_id: number
@@ -104,7 +105,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
       error.value = null
 
       const subtotal = invoiceData.subtotal || invoiceData.items?.reduce((sum, item) => sum + item.total, 0) || 0
-      const { totalTaxAmount, total } = calculateTaxes(subtotal)
+      const { totalTax, total } = calculateTaxes(subtotal)
 
       const dataWithTaxes = {
         ...invoiceData,

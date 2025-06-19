@@ -5,99 +5,125 @@
         Liste des factures ({{ invoices.length }})
       </h3>
     </div>
-    <div v-if="loading" class="card-body">
-      <div class="flex items-center justify-center py-8">
-        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-        <span class="ml-2 text-gray-600">Chargement...</span>
+    <div class="card-body">
+      <InvoiceFilters
+        v-model:search-query="searchQuery"
+        v-model:status-filter="statusFilter"
+        v-model:period-filter="periodFilter"
+        v-model:client-id="clientId"
+        v-model:date-from="dateFrom"
+        v-model:due-date="dueDate"
+        v-model:user-id="userId"
+      />
+      <div v-if="loading" class="card-body">
+        <div class="flex items-center justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+          <span class="ml-2 text-gray-600">Chargement...</span>
+        </div>
       </div>
-    </div>
-    <div v-else-if="invoices.length === 0" class="card-body">
-      <div class="text-center py-8">
-        <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
-        <p class="mt-2 text-lg sm:text-xl text-gray-900">Aucune facture trouvée</p>
-        <p class="text-gray-500">Créez votre première facture pour commencer</p>
-        <router-link to="/invoices/create" class="mt-4 btn-primary">
-          Ajouter
-        </router-link>
+      <div v-else-if="filteredInvoices.length === 0" class="card-body">
+        <div class="text-center py-8">
+          <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
+          <p class="mt-2 text-lg sm:text-xl text-gray-900">Aucune facture trouvée</p>
+          <p class="text-gray-500">Ajustez vos filtres ou créez une facture</p>
+          <router-link to="/invoices/create" class="mt-4 btn-primary">Ajouter</router-link>
+        </div>
       </div>
-    </div>
-    <div v-else class="overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Facture
-            </th>
-            <th class="px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Client
-            </th>
-            <th class="px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Date
-            </th>
-            <th class="px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Montant
-            </th>
-            <th class="px-6 py-3 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Statut
-            </th>
-            <th class="px-6 py-3 text-right text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
-              Actions
-            </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="invoice in invoices" :key="invoice.id" class="hover:bg-gray-50">
-            <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm sm:text-base font-medium text-gray-900">{{ invoice.invoice_number }}</div>
-              <div class="text-sm sm:text-base text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</div>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm sm:text-base text-gray-900">{{ invoice.client?.name }}</div>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-sm sm:text-base text-gray-500">
-              {{ formatDate(invoice.issue_date) }}
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm sm:text-base font-medium text-gray-900">{{ formatCurrency(invoice.total_ttc || 0) }}</div>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-medium"
-                    :class="getStatusClass(invoice.status)">
-                {{ getStatusLabel(invoice.status) }}
-              </span>
-            </td>
-            <td class="px-6 py-4 whitespace-nowrap text-right text-sm sm:text-base font-medium">
-              <div class="flex items-center justify-end space-x-2 sm:space-x-4">
-                <router-link 
-                  :to="`/invoices/${invoice.id}`"
-                  class="text-primary-600 hover:text-primary-900"
-                >
-                  Voir
-                </router-link>
-                <button
-                  @click="$emit('download-pdf', invoice)"
-                  class="text-green-600 hover:text-green-900"
-                >
-                  PDF
-                </button>
-                <button
-                  @click="$emit('delete-invoice', invoice)"
-                  class="text-red-600 hover:text-red-900"
-                >
-                  Supprimer
-                </button>
+      <div v-else class="overflow-x-auto">
+        <div class="min-w-full divide-y divide-gray-200">
+          <div class="hidden sm:block">
+            <table class="min-w-full divide-y divide-gray-200">
+              <thead class="bg-gray-50">
+                <tr>
+                  <th scope="col" class="px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Facture
+                  </th>
+                  <th scope="col" class="px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Client
+                  </th>
+                  <th scope="col" class="px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Date
+                  </th>
+                  <th scope="col" class="px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Montant
+                  </th>
+                  <th scope="col" class="px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Statut
+                  </th>
+                  <th scope="col" class="px-6 py-4 text-right text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="bg-white divide-y divide-gray-200">
+                <tr v-for="invoice in filteredInvoices" :key="invoice.id" class="hover:bg-gray-50">
+                  <td class="px-6 py-6 whitespace-nowrap">
+                    <div class="text-sm sm:text-base font-medium text-gray-900">{{ invoice.invoice_number }}</div>
+                    <div class="text-sm sm:text-base text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</div>
+                  </td>
+                  <td class="px-6 py-6 whitespace-nowrap">
+                    <div class="text-sm sm:text-base text-gray-900">{{ invoice.client?.name }}</div>
+                  </td>
+                  <td class="px-6 py-6 whitespace-nowrap text-sm sm:text-base text-gray-500">
+                    {{ formatDate(invoice.issue_date) }}
+                  </td>
+                  <td class="px-6 py-6 whitespace-nowrap">
+                    <div class="text-sm sm:text-base font-medium text-gray-900">{{ formatCurrency(invoice.total_ttc || 0) }}</div>
+                  </td>
+                  <td class="px-6 py-6 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-medium"
+                          :class="getStatusClass(invoice.status)">
+                      {{ getStatusLabel(invoice.status) }}
+                    </span>
+                  </td>
+                  <td class="px-6 py-6 whitespace-nowrap text-right">
+                    <DropdownButton button-text="Actions" :items="[
+                      { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
+                      { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice), colorClass: 'text-green-600' },
+                      { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
+                    ]" />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="sm:hidden">
+            <div v-for="invoice in filteredInvoices" :key="invoice.id" class="border-b border-gray-200 py-6">
+              <div class="px-4">
+                <div class="flex justify-between items-center">
+                  <div>
+                    <p class="text-sm font-medium text-gray-900">{{ invoice.invoice_number }}</p>
+                    <p class="text-xs text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</p>
+                  </div>
+                  <DropdownButton button-text="Actions" :items="[
+                    { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}` },
+                    { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice), colorClass: 'text-green-600' },
+                    { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
+                  ]" />
+                </div>
+                <div class="mt-3 space-y-2">
+                  <p class="text-sm text-gray-900">Client: {{ invoice.client?.name }}</p>
+                  <p class="text-sm text-gray-500">Date: {{ formatDate(invoice.issue_date) }}</p>
+                  <p class="text-sm font-medium text-gray-900">Montant: {{ formatCurrency(invoice.total_ttc || 0) }}</p>
+                  <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
+                        :class="getStatusClass(invoice.status)">
+                    {{ getStatusLabel(invoice.status) }}
+                  </span>
+                </div>
               </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps, defineEmits } from 'vue'
+import { computed, defineProps, defineEmits, watch, ref } from 'vue'
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
+import DropdownButton from '../ui/DropdownButton.vue'
+import InvoiceFilters from './InvoiceFilters.vue'
 import type { Invoice } from '../../stores/invoices'
 
 const props = defineProps<{
@@ -108,6 +134,63 @@ const props = defineProps<{
 const emit = defineEmits(['download-pdf', 'delete-invoice'])
 
 const loading = computed(() => props.loading)
+
+// Filtres
+const searchQuery = ref('')
+const statusFilter = ref('')
+const periodFilter = ref('')
+const clientId = ref<number | null>(null)
+const dateFrom = ref<string | null>(null)
+const dueDate = ref<string | null>(null)
+const userId = ref<number | null>(null)
+
+const filteredInvoices = computed(() => {
+  let result = [...props.invoices]
+  if (searchQuery.value) {
+    result = result.filter(invoice =>
+      invoice.invoice_number.toLowerCase().includes(searchQuery.value.toLowerCase()) ||
+      (invoice.client?.name?.toLowerCase().includes(searchQuery.value.toLowerCase()) ?? false)
+    )
+  }
+  if (statusFilter.value) result = result.filter(invoice => invoice.status === statusFilter.value)
+  if (periodFilter.value) {
+    const now = new Date()
+    switch (periodFilter.value) {
+      case 'this_month':
+        result = result.filter(invoice => {
+          const issueDate = new Date(invoice.issue_date)
+          return issueDate.getMonth() === now.getMonth() && issueDate.getFullYear() === now.getFullYear()
+        })
+        break
+      case 'last_month':
+        result = result.filter(invoice => {
+          const issueDate = new Date(invoice.issue_date)
+          const lastMonth = new Date(now.setMonth(now.getMonth() - 1))
+          return issueDate.getMonth() === lastMonth.getMonth() && issueDate.getFullYear() === lastMonth.getFullYear()
+        })
+        break
+      case 'this_year':
+        result = result.filter(invoice => {
+          const issueDate = new Date(invoice.issue_date)
+          return issueDate.getFullYear() === now.getFullYear()
+        })
+        break
+    }
+  }
+  if (clientId.value) result = result.filter(invoice => invoice.client_id === clientId.value)
+  if (dateFrom.value) result = result.filter(invoice => new Date(invoice.issue_date) >= new Date(dateFrom.value!))
+  if (dueDate.value) result = result.filter(invoice => new Date(invoice.due_date) <= new Date(dueDate.value!))
+  if (userId.value) result = result.filter(invoice => invoice.user_id === userId.value)
+  return result
+})
+
+watch(
+  [searchQuery, statusFilter, periodFilter, clientId, dateFrom, dueDate, userId],
+  () => {
+    // Les filtres sont appliqués via le computed filteredInvoices
+  },
+  { deep: true }
+)
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {

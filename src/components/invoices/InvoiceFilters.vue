@@ -1,7 +1,7 @@
 <template>
   <div class="card">
     <div class="card-body">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div>
           <label class="form-label">Rechercher</label>
           <div class="relative">
@@ -9,8 +9,9 @@
             <input
               v-model="searchQuery"
               type="text"
-              placeholder="Numéro de facture, client..."
+              placeholder="Numéro, client..."
               class="pl-10 form-input"
+              @input="debounceSearch"
             />
           </div>
         </div>
@@ -33,31 +34,45 @@
             <option value="this_year">Cette année</option>
           </select>
         </div>
-        <div>
-          <label class="form-label">Client</label>
-          <select v-model="clientId" class="form-input">
-            <option value="">Tous les clients</option>
-            <option v-for="client in clients" :key="client.id" :value="client.id">
-              {{ client.name }}
-            </option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Date de début</label>
-          <input v-model="dateFrom" type="date" class="form-input" />
-        </div>
-        <div>
-          <label class="form-label">Date d'échéance</label>
-          <input v-model="dueDate" type="date" class="form-input" />
-        </div>
-        <div>
-          <label class="form-label">Utilisateur</label>
-          <select v-model="userId" class="form-input" :disabled="!isAdmin">
-            <option value="">Tous les utilisateurs</option>
-            <option v-for="user in users" :key="user.id" :value="user.id">
-              {{ user.name }}
-            </option>
-          </select>
+      </div>
+
+      <div class="border-t border-gray-200 pt-4">
+        <button
+          @click="isAdvancedOpen = !isAdvancedOpen"
+          class="md:hidden w-full text-left text-sm font-medium text-primary-600 mb-4 flex items-center"
+        >
+          Filtres avancés
+          <svg :class="['ml-2 h-5 w-5', isAdvancedOpen ? 'rotate-180' : '']" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+          </svg>
+        </button>
+        <div :class="['grid grid-cols-1 md:grid-cols-4 gap-4', { hidden: !isAdvancedOpen && !isLargeScreen }]">
+          <div>
+            <label class="form-label">Client</label>
+            <select v-model="clientId" class="form-input">
+              <option value="">Tous les clients</option>
+              <option v-for="client in clients" :key="client.id" :value="client.id">
+                {{ client.name }}
+              </option>
+            </select>
+          </div>
+          <div>
+            <label class="form-label">Date de début</label>
+            <input v-model="dateFrom" type="date" class="form-input" />
+          </div>
+          <div>
+            <label class="form-label">Date d'échéance</label>
+            <input v-model="dueDate" type="date" class="form-input" />
+          </div>
+          <div v-if="isAdmin">
+            <label class="form-label">Utilisateur</label>
+            <select v-model="userId" class="form-input">
+              <option value="">Tous les utilisateurs</option>
+              <option v-for="user in users" :key="user.id" :value="user.id">
+                {{ user.name }}
+              </option>
+            </select>
+          </div>
         </div>
       </div>
     </div>
@@ -65,18 +80,19 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineProps, defineEmits, computed, watch } from 'vue'
+import { ref, defineProps, defineEmits, computed, watch, onMounted } from 'vue'
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
 import { useAuthStore } from '../../stores/auth'
+import { debounce } from 'lodash'
 
 const props = defineProps<{
-  searchQuery: string
-  statusFilter: string
-  periodFilter: string
-  clientId: number | null
-  dateFrom: string | null
-  dueDate: string | null
-  userId: number | null
+    searchQuery: string
+    statusFilter: string
+    periodFilter: string
+    clientId: number | null
+    dateFrom: string | null
+    dueDate: string | null
+    userId: number | null
 }>()
 
 const emit = defineEmits(['update:search-query', 'update:status-filter', 'update:period-filter', 'update:client-id', 'update:date-from', 'update:due-date', 'update:user-id'])
@@ -91,39 +107,33 @@ const userId = ref(props.userId)
 
 const authStore = useAuthStore()
 const isAdmin = computed(() => authStore.user?.role === 'admin')
+const isLargeScreen = ref(window.innerWidth >= 768)
 
-// Simuler des données (remplacez par un store ou une API)
-const clients = ref([{ id: 1, name: 'Client 1' }, { id: 2, name: 'Client 2' }])
-const users = ref([{ id: 1, name: 'User 1' }, { id: 2, name: 'User 2' }])
+const isAdvancedOpen = ref(false)
+
+onMounted(() => {
+  const handleResize = () => (isLargeScreen.value = window.innerWidth >= 768)
+  window.addEventListener('resize', handleResize)
+})
+
+const debounceSearch = debounce((e: Event) => {
+  emit('update:search-query', (e.target as HTMLInputElement).value)
+}, 300)
 
 watch(
-  [searchQuery, statusFilter, periodFilter, clientId, dateFrom, dueDate, userId],
-  (
-    [
-      newSearch,
-      newStatus,
-      newPeriod,
-      newClient,
-      newDateFrom,
-      newDueDate,
-      newUser
-    ]: [
-      string,
-      string,
-      string,
-      number | null,
-      string | null,
-      string | null,
-      number | null
-    ]
-  ) => {
-    emit('update:search-query', newSearch)
+  [statusFilter, periodFilter, clientId, dateFrom, dueDate, userId],
+  ([newStatus, newPeriod, newClient, newDateFrom, newDueDate, newUser]) => {
     emit('update:status-filter', newStatus)
     emit('update:period-filter', newPeriod)
     emit('update:client-id', newClient)
     emit('update:date-from', newDateFrom)
     emit('update:due-date', newDueDate)
     emit('update:user-id', newUser)
-  }
+  },
+  { deep: true }
 )
+
+// Données simulées (à remplacer par une API)
+  const clients = ref([{ id: 1, name: 'Client 1' }, { id: 2, name: 'Client 2' }])
+  const users = ref([{ id: 1, name: 'User 1' }, { id: 2, name: 'User 2' }])
 </script>
