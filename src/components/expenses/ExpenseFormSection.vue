@@ -6,7 +6,7 @@
         <label for="description" class="block text-sm font-medium text-gray-700">Description</label>
         <input
           id="description"
-          v-model.debounce="formData.description"
+          v-model.debounce="expenseStore.formData.description"
           type="text"
           class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm"
           :class="{ 'border-red-500': errors.description }"
@@ -19,10 +19,9 @@
       <div>
         <label for="amount" class="block text-sm font-medium text-gray-700">Montant *</label>
         <div class="mt-2 relative rounded-lg shadow-sm">
-          <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-gray-500">$</span>
           <input
             id="amount"
-            v-model.number.debounce="formData.amount"
+            v-model.number.debounce="expenseStore.formData.amount"
             type="number"
             min="0.01"
             step="0.01"
@@ -36,11 +35,12 @@
         </div>
         <p v-if="errors.amount" class="mt-1 text-sm text-red-600">{{ errors.amount }}</p>
       </div>
+
       <div>
         <label for="invoice_date" class="block text-sm font-medium text-gray-700">Date *</label>
         <input
           id="invoice_date"
-          v-model.debounce="formData.invoice_date"
+          v-model.debounce="expenseStore.formData.invoice_date"
           type="date"
           required
           max="today"
@@ -51,28 +51,27 @@
         />
         <p v-if="errors.invoice_date" class="mt-1 text-sm text-red-600">{{ errors.invoice_date }}</p>
       </div>
+
       <div>
         <label for="category" class="block text-sm font-medium text-gray-700">Catégorie *</label>
-        <select
+        <input
           id="category"
-          v-model="formData.category"
+          v-model="expenseStore.formData.category"
+          type="text"
           required
-          class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm appearance-none bg-white"
+          class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm"
           :class="{ 'border-red-500': errors.category }"
+          placeholder="Ex. Transport, Fournitures, etc."
           :disabled="isProcessing"
-        >
-          <option value="">Sélectionner une catégorie</option>
-          <option v-for="category in expenseStore.categories" :key="category.id" :value="category.id">
-            {{ category.name }}
-          </option>
-        </select>
+          @input="validateField('category', $event.target.value)"
+        />
         <p v-if="errors.category" class="mt-1 text-sm text-red-600">{{ errors.category }}</p>
       </div>
       <div>
         <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
         <select
           id="currency"
-          v-model="formData.currency"
+          v-model="expenseStore.formData.currency"
           class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm appearance-none bg-white"
           :class="{ 'border-red-500': errors.currency }"
           :disabled="isProcessing"
@@ -88,7 +87,7 @@
         <label for="supplier" class="block text-sm font-medium text-gray-700">Fournisseur</label>
         <input
           id="supplier"
-          v-model.debounce="formData.supplier"
+          v-model.debounce="expenseStore.formData.supplier"
           type="text"
           class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm"
           :class="{ 'border-red-500': errors.supplier }"
@@ -98,11 +97,11 @@
         />
         <p v-if="errors.supplier" class="mt-1 text-sm text-red-600">{{ errors.supplier }}</p>
       </div>
-      <div>
+      <!-- <div>
         <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
         <select
           id="status"
-          v-model="formData.status"
+          v-model="expenseStore.formData.status"
           class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm appearance-none bg-white"
           :class="{ 'border-red-500': errors.status }"
           :disabled="isProcessing"
@@ -113,12 +112,12 @@
           </option>
         </select>
         <p v-if="errors.status" class="mt-1 text-sm text-red-600">{{ errors.status }}</p>
-      </div>
+      </div> -->
       <div class="lg:col-span-2">
         <label for="notes" class="block text-sm font-medium text-gray-700">Notes</label>
         <textarea
           id="notes"
-          v-model.debounce="formData.notes"
+          v-model.debounce="expenseStore.formData.notes"
           rows="4"
           class="mt-2 block w-full px-5 py-3 rounded-lg border border-gray-300 shadow-sm focus:border-blue-500 focus:ring-2 focus:ring-blue-200 text-sm"
           :class="{ 'border-red-500': errors.notes }"
@@ -143,20 +142,8 @@ const expenseStore = useExpenseStore()
 
 const errors = ref<{ [key: string]: string }>({})
 
-// Déclaration de formData pour le formulaire de dépense
-const formData = ref({
-  description: '',
-  amount: null as number | null,
-  invoice_date: '',
-  category: '',
-  currency: '',
-  supplier: '',
-  status: '',
-  notes: ''
-})
-
 const statuses = ['draft', 'pending', 'approved', 'paid', 'rejected'] as const
-const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'CHF'] 
+const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'CHF']
 
 const getStatusLabel = (status: string) => {
   const labels = {
@@ -196,7 +183,7 @@ const validateField = (field: string, value: string) => {
   }
 }
 
-// Synchronisation avec les erreurs du store si nécessaire
+// Synchronisation avec les erreurs du store
 watch(() => expenseStore.error, (newError) => {
   if (newError) errors.value.general = newError
 })

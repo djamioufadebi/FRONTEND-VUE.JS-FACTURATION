@@ -130,6 +130,7 @@ const removePicture = () => {
 }
 
 onMounted(() => {
+  console.log(expenseStore.formData)
   if (route.query.description) expenseStore.formData.description = route.query.description as string
   if (route.query.amount) expenseStore.formData.amount = parseFloat(route.query.amount as string)
   if (route.query.supplier) expenseStore.formData.supplier = route.query.supplier as string

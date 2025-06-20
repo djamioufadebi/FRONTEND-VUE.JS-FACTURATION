@@ -16,7 +16,7 @@
                 </h3>
                 <div class="space-y-4">
                   <div>
-                    <label class="form-label">Télécharger une image</label>
+                    <label class="form-label">importer image/fichier (png, jpg, jpeg, pdf)</label>
                     <input
                       type="file"
                       accept="image/*"

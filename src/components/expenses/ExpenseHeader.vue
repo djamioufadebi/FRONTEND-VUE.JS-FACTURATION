@@ -10,14 +10,13 @@
         class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gray-100 text-gray-800 font-semibold hover:bg-gray-200 transition focus:outline-none focus:ring-2 focus:ring-gray-300 shadow-sm"
       >
         <PlusIcon class="h-5 w-5 mr-2 text-gray-600" />
-        Nouvelle Dépense
+        Ajouter
       </router-link>
       <button
         @click="showCameraModal = true"
-        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg"
-      >
+        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg">
         <CameraIcon class="h-5 w-5 mr-2 text-white" />
-        Scanner Facture
+        Scanner
       </button>
     </div>
   </div>

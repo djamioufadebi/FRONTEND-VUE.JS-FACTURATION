@@ -5,10 +5,9 @@
       type="submit"
       :disabled="isProcessing"
       class="btn-primary"
-      :class="{ 'opacity-50 cursor-not-allowed': isProcessing }"
-    >
+      :class="{ 'opacity-50 cursor-not-allowed': isProcessing }">
       <span v-if="isProcessing">Création...</span>
-      <span v-else>Créer la dépense</span>
+      <span v-else>Créer</span>
     </button>
   </div>
 </template>
