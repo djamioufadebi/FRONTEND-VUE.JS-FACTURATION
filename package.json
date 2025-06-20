@@ -11,6 +11,7 @@
   "dependencies": {
     "@headlessui/vue": "^1.7.16",
     "@heroicons/vue": "^2.0.18",
+    "@inertiajs/vue3": "^2.0.12",
     "axios": "^1.6.2",
     "chart.js": "^4.4.0",
     "datatables.net-dt": "^2.3.2",

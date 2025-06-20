@@ -4,6 +4,9 @@
       <h3 class="text-lg font-medium text-gray-900">
         Liste des utilisateurs ({{ users && Array.isArray(users) ? users.length : 0 }})
       </h3>
+      <div v-if="userStore.error" class="mt-2 text-red-600 text-sm">
+        {{ userStore.error }}
+      </div>
     </div>
     <div class="overflow-x-auto">
       <table class="min-w-full divide-y divide-gray-200">
@@ -55,8 +58,8 @@
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class="getRoleClass(user.roles)">
-                {{ userStore.getRoleInfo(user.roles)?.name || 'Rôle inconnu' }}
+                    :class="getRoleClass(computeRole(user))">
+                {{ userStore.getRoleInfo(computeRole(user))?.name || 'Rôle inconnu' }}
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
@@ -82,21 +85,29 @@
           </tr>
         </tbody>
       </table>
+      <div v-if="userStore.loading" class="flex items-center justify-center py-4">
+        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
+        <span class="ml-2 text-gray-600">Chargement...</span>
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineProps } from 'vue'
+import { defineProps, computed } from 'vue'
 import { useUserStore } from '../../stores/users'
 import type { User } from '../../stores/users'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
 
-defineProps<{
+const props = defineProps<{
   users: User[]
 }>()
 
 const userStore = useUserStore()
+
+const computeRole = (user: User) => {
+  return user.roles && Array.isArray(user.roles) && user.roles.length > 0 ? user.roles[0] : 'user'
+}
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {

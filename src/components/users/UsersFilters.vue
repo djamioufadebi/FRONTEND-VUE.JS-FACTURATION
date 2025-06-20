@@ -1,15 +1,15 @@
 <template>
   <div class="card">
     <div class="card-body">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div>
-          <label class="form-label">Rechercher</label>
+          <label class="form-label">Rechercher (Nom, Email, Comptable)</label>
           <div class="relative">
             <MagnifyingGlassIcon class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
             <input
               :value="searchQuery"
               type="text"
-              placeholder="Nom, email..."
+              placeholder="Nom, email, comptable..."
               class="pl-10 form-input"
               @input="$emit('update:search-query', $event.target.value)"
             />
@@ -42,6 +42,17 @@
             <option value="inactive">Inactifs</option>
           </select>
         </div>
+        
+        <div>
+          <label class="form-label">Détail Entreprise</label>
+          <input
+            :value="companyDetailFilter"
+            type="text"
+            placeholder="Nom de l'entreprise..."
+            class="form-input"
+            @input="$emit('update:company-detail-filter', $event.target.value)"
+          />
+        </div>
       </div>
     </div>
   </div>
@@ -55,9 +66,10 @@ defineProps<{
   searchQuery: string
   roleFilter: string
   statusFilter: string
+  companyDetailFilter: string
 }>()
 
-defineEmits(['update:search-query', 'update:role-filter', 'update:status-filter'])
+defineEmits(['update:search-query', 'update:role-filter', 'update:status-filter', 'update:company-detail-filter'])
 
 const userStore = useUserStore()
 </script>

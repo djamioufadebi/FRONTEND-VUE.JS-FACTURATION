@@ -6,20 +6,30 @@
   
   <div v-else-if="expense" class="space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between">
+    <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-2 border-b border-gray-200">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">{{ expense.description }}</h1>
-        <p class="text-gray-600">Détails de la dépense</p>
+      <h1 class="text-2xl font-bold text-gray-900">{{ expense.description }}</h1>
+      <p class="text-gray-600 text-sm mt-1">Détails de la dépense</p>
       </div>
-      <div class="flex items-center space-x-4">
-        <button @click="editMode = !editMode" class="btn-secondary">
-          <PencilIcon class="h-5 w-5 mr-2" />
-          {{ editMode ? 'Annuler' : 'Modifier' }}
-        </button>
-        <button @click="deleteExpense" class="btn-danger">
-          <TrashIcon class="h-5 w-5 mr-2" />
-          Supprimer
-        </button>
+      <div class="flex flex-row items-center gap-2 mt-2 md:mt-0">
+      <button
+        @click="editMode = !editMode"
+        :class="[
+        'inline-flex items-center px-4 py-2 rounded-md font-medium transition',
+        editMode ? 'bg-gray-100 text-primary-700 border border-primary-600 hover:bg-primary-50' : 'bg-primary-600 text-white hover:bg-primary-700',
+        'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
+        ]"
+      >
+        <PencilIcon class="h-5 w-5 mr-2" />
+        {{ editMode ? 'Annuler' : 'Modifier' }}
+      </button>
+      <button
+        @click="deleteExpense"
+        class="inline-flex items-center px-4 py-2 rounded-md font-medium bg-red-600 text-white hover:bg-red-700 transition focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+      >
+        <TrashIcon class="h-5 w-5 mr-2" />
+        Supprimer
+      </button>
       </div>
     </div>
     
