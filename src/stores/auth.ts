@@ -4,7 +4,8 @@ import { api, getCsrfCookie } from '../services/api'
 
 export interface User {
   id: number
-  name: string
+  first_name: string
+  last_name: string
   email: string
   roles: string[] | null 
   accountant_email: string | undefined
@@ -52,8 +53,8 @@ export const useAuthStore = defineStore('auth', () => {
       }
 
       api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`
-      const response = await api.get('/auth/me') // Endpoint pour l'utilisateur authentifié
-      user.value = response.data // Doit inclure id, name, email, roles
+      const response = await api.get('/auth/me') 
+      user.value = response.data 
       isInitialized.value = true
     } catch (err: any) {
       console.error('Erreur d\'initialisation de l\'auth:', err)

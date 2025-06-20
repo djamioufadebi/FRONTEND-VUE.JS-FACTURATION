@@ -19,6 +19,7 @@
     "lodash": "^4.17.21",
     "pinia": "^2.1.7",
     "select2": "^4.1.0-rc.0",
+    "tesseract.js": "^6.0.1",
     "toastify-js": "^1.12.0",
     "vue": "^3.4.38",
     "vue-chartjs": "^5.2.0",
