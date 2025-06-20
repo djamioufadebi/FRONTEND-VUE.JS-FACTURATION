@@ -247,6 +247,7 @@ export const useExpenseStore = defineStore('expenses', () => {
   const error = ref<string | null>(null)
   const ocrLoading = ref(false)
   const history = ref<ExpenseHistory[]>([])
+  
   const formData = ref({
     description: '',
     amount: 0,
@@ -384,6 +385,53 @@ export const useExpenseStore = defineStore('expenses', () => {
     try {
       ocrLoading.value = true
       error.value = null
+      const formDataToSend = new FormData()
+      formDataToSend.append('picture', imageFile)
+      const response = await api.post('/expenses/ocr', formDataToSend, {
+        headers: { 'Content-Type': 'multipart/form-data' }
+      })
+
+      console.log('OCR extrait:', response.data.data)
+
+      if (response.data.success) {
+        if (!formData.value) {
+          formData.value = {
+            description: '',
+            amount: 0,
+            category: '',
+            invoice_date: new Date().toISOString().split('T')[0],
+            currency: 'USD',
+            supplier: '',
+            status: '',
+            notes: '',
+            picture: null as File | null
+          }
+        }
+        // Mettre à jour formData avec les données OCR
+        formData.value.supplier = response.data.data.supplier || ''
+        formData.value.amount = response.data.data.amount || 0
+        formData.value.currency = response.data.data.currency || 'USD'
+        formData.value.invoice_date = response.data.data.invoice_date || new Date().toISOString().split('T')[0]
+        formData.value.description = response.data.data.description || ''
+        formData.value.picture = imageFile
+      } else {
+        error.value = response.data.message || 'Aucune donnée extraite.'
+      }
+
+      return response.data
+    } catch (err: any) {
+      console.error('Erreur API OCR:', err.response ? err.response.data : err.message)
+      error.value = err.response?.data?.message || 'Erreur lors de l\'analyse de la facture'
+      return null
+    } finally {
+      ocrLoading.value = false
+    }
+  }
+
+  /* const processReceiptOCR = async (imageFile: File) => {
+    try {
+      ocrLoading.value = true
+      error.value = null
       const formData = new FormData()
       formData.append('picture', imageFile) 
       const response = await api.post('/expenses/ocr', formData, {
@@ -391,7 +439,8 @@ export const useExpenseStore = defineStore('expenses', () => {
       })
 
       if (response.data.success) {
-        // Mettre à jour formData avec les données OCR
+        console.log('OCR extrait:', response.data.data)
+
         formData.value.supplier = response.data.data.supplier
         formData.value.amount = response.data.data.amount
         formData.value.currency = response.data.data.currency
@@ -404,12 +453,13 @@ export const useExpenseStore = defineStore('expenses', () => {
 
       return response.data
     } catch (err: any) {
+      console.error('Erreur API OCR:', err.response ? err.response.data : err.message)
       error.value = err.response?.data?.message || 'Erreur lors de l\'analyse de la facture'
       return null
     } finally {
       ocrLoading.value = false
     }
-  }
+  } */
   /* OCR SUR LE FRONT */
   /* const processReceiptOCRClient = async (imageFile: File) => {
   try {
@@ -460,7 +510,7 @@ const parseOcrResult = (text: string) => {
     expensesCount,
     totalExpenses,
     expensesByCategory,
-    formData, // Exposer formData pour l'utiliser dans les composants
+    formData, 
     fetchExpenses,
     fetchExpense,
     createExpense,
