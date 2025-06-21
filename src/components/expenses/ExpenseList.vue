@@ -143,6 +143,7 @@ defineProps<{
 }>()
 
 defineEmits(['update:show-camera-modal', 'update:show-receipt-modal', 'update:selected-receipt'])
+
 import { getImageRealUrl } from '../../services/api'
 </script>
 
