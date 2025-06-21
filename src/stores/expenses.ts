@@ -110,10 +110,9 @@ export const useExpenseStore = defineStore('expenses', () => {
     try {
       loading.value = true
       error.value = null
-      console.log('Fetching expense with ID:', id)
+      //console.log('Fetching expense with ID:', id)
       const response = await api.get(`/expenses/${id}`)
-      console.log('API Response:', response.data)
-
+      //console.log('API Response:', response.data)
       // Vérifier si la réponse contient un champ 'data'
       if (response.data.data) {
         currentExpense.value = {
@@ -137,7 +136,7 @@ export const useExpenseStore = defineStore('expenses', () => {
       } else {
         error.value = 'Données invalides reçues de l\'API'
         currentExpense.value = null
-        console.log('No data found in response')
+        //console.log('No data found in response')
       }
       return response.data.data
     } catch (err: any) {
@@ -147,7 +146,7 @@ export const useExpenseStore = defineStore('expenses', () => {
       return null
     } finally {
       loading.value = false
-      console.log('Loading state:', loading.value, 'Error:', error.value, 'Current Expense:', currentExpense.value)
+      //console.log('Loading state:', loading.value, 'Error:', error.value, 'Current Expense:', currentExpense.value)
     }
   }
 

@@ -3,7 +3,11 @@
     <ExpenseHeader v-model:show-camera-modal="showCameraModal" />
     <ExpenseStats />
     <ExpenseFilters />
-    <ExpenseList v-model:show-camera-modal="showCameraModal" />
+    <ExpenseList
+      v-model:show-camera-modal="showCameraModal"
+      v-model:show-receipt-modal="showReceiptModal"
+      v-model:selected-receipt="selectedReceipt"
+    />
     <div v-if="showCameraModal" class="fixed inset-0 z-50 overflow-y-auto">
       <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showCameraModal = false"></div>
@@ -16,7 +20,7 @@
                 </h3>
                 <div class="space-y-4">
                   <div>
-                    <label class="form-label">importer image/fichier (png, jpg, jpeg, pdf)</label>
+                    <label class="form-label">Importer image/fichier (png, jpg, jpeg, pdf)</label>
                     <input
                       type="file"
                       accept="image/*"
@@ -55,7 +59,7 @@
                   Reçu - {{ selectedReceipt.description }}
                 </h3>
                 <div class="text-center">
-                  <img :src="selectedReceipt.picture_path" alt="Reçu" class="max-w-full h-auto rounded-lg shadow-md" />
+                  <img :src="selectedReceipt.url" alt="Reçu" class="max-w-full h-auto rounded-lg shadow-md" />
                 </div>
               </div>
             </div>
@@ -85,9 +89,26 @@ import ExpenseFilters from '../../components/expenses/ExpenseFilters.vue'
 import ExpenseList from '../../components/expenses/ExpenseList.vue'
 
 const expenseStore = useExpenseStore()
-const { showCameraModal, showReceiptModal, selectedReceipt, handleFileUpload } = useExpenseView()
+const { handleFileUpload } = useExpenseView()
+
+const showCameraModal = ref(false)
+const showReceiptModal = ref(false)
+const selectedReceipt = ref<{ url: string; description: string } | null>(null)
+
+const viewReceipt = (expense: any) => {
+  if (expense.picture_path) {
+    selectedReceipt.value = {
+      url: getImageRealUrl(expense.picture_path),
+      description: expense.description || 'Reçu'
+    }
+    showReceiptModal.value = true
+  }
+}
 
 onMounted(() => {
   expenseStore.fetchExpenses()
 })
+
+// Importation de getImageRealUrl (ajustez le chemin selon votre structure)
+import { getImageRealUrl } from '../../services/api'
 </script>

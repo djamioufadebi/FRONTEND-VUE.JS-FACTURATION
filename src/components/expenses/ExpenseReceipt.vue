@@ -9,7 +9,7 @@
         <div class="mt-4">
           <a :href="getImageUrl(expense.picture_path)" target="_blank" class="btn-secondary">
             <ArrowTopRightOnSquareIcon class="h-5 w-5 mr-2" />
-            Ouvrir en grand
+            Ouvrir
           </a>
         </div>
       </div>
@@ -25,7 +25,6 @@
 import { defineProps, computed } from 'vue'
 import { PhotoIcon, ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
 import {getImageRealUrl, ImageUrl} from '../../services/api'
-
 
 const props = defineProps<{
   expense: any

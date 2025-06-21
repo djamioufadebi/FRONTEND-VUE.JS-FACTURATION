@@ -6,7 +6,7 @@ const baseURL = 'http://localhost:8000/api/v1/'; // Pour les endpoints API
 export const ImageUrl = 'http://localhost:8000';
 const sanctumBaseURL = 'http://localhost:8000/'; // Pour Sanctum CSRF
 
-export const getImageRealUrl = (path: string) => `${ImageUrl}${path}`;
+export const getImageRealUrl = (path: string) => `${ImageUrl}${path}`; //
 
 
 

@@ -20,7 +20,7 @@
           <router-link :to="{ name: 'CreateExpense' }" class="btn-primary">
             Ajouter 
           </router-link>
-          <button @click="showCameraModal = true" class="btn-secondary">
+          <button @click="$emit('update:show-camera-modal', true)" class="btn-secondary">
             Scanner une facture
           </button>
         </div>
@@ -62,16 +62,15 @@
               </div>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class="expenseStore.getCategoryInfo(expense.category).color">
-                {{ expenseStore.getCategoryInfo(expense.category).name }}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                {{ expense.category }}
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
               {{ formatDate(expense.invoice_date) }}
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm font-medium text-gray-900">{{ formatCurrency(expense.amount) }} {{ expense.currency }}</div>
+              <div class="text-sm font-medium text-gray-900">{{ formatCurrency(expense.amount, expense.currency) }} {{ expense.currency }}</div>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -82,7 +81,7 @@
             <td class="px-6 py-4 whitespace-nowrap">
               <div v-if="expense.picture_path" class="flex items-center">
                 <PhotoIcon class="h-5 w-5 text-green-500 mr-2" />
-                <button @click="viewReceipt(expense)" class="text-sm text-primary-600 hover:text-primary-900">
+                <button @click="$emit('update:selected-receipt', { url: getImageRealUrl(expense.picture_path), description: expense.description || 'Reçu' }); $emit('update:show-receipt-modal', true)" class="text-sm text-primary-600 hover:text-primary-900">
                   Voir
                 </button>
               </div>
@@ -111,7 +110,7 @@ import { useExpenseView } from '../../composables/useExpenseView'
 import DropdownButton from '../../components/ui/DropdownButton.vue' 
 
 const expenseStore = useExpenseStore()
-const { showCameraModal, showReceiptModal, selectedReceipt, formatDate, formatCurrency, viewReceipt, deleteExpense } = useExpenseView()
+const { formatDate, formatCurrency, deleteExpense } = useExpenseView()
 
 const filteredExpenses = computed(() => expenseStore.expenses)
 
@@ -137,5 +136,13 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || 'Inconnu'
 }
 
-defineEmits(['update:show-camera-modal'])
+defineProps<{
+  showCameraModal: boolean
+  showReceiptModal: boolean
+  selectedReceipt: { url: string; description: string } | null
+}>()
+
+defineEmits(['update:show-camera-modal', 'update:show-receipt-modal', 'update:selected-receipt'])
+import { getImageRealUrl } from '../../services/api'
 </script>
+
