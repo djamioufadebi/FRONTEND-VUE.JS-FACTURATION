@@ -82,7 +82,7 @@
             <td class="px-6 py-4 whitespace-nowrap">
               <div v-if="expense.picture_path" class="flex items-center">
                 <PhotoIcon class="h-5 w-5 text-green-500 mr-2" />
-                <button @click="viewReceipt(expense)" class="text-sm text-primary-600 hover:text-primary-900">
+                <button @click="$emit('update:selected-receipt', { url: getImageRealUrl(expense.picture_path), description: expense.description || 'Reçu' }); $emit('update:show-receipt-modal', true)" class="text-sm text-primary-600 hover:text-primary-900">
                   Voir
                 </button>
               </div>
@@ -137,5 +137,13 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || 'Inconnu'
 }
 
-defineEmits(['update:show-camera-modal'])
+defineProps<{
+  showCameraModal: boolean
+  showReceiptModal: boolean
+  selectedReceipt: { url: string; description: string } | null
+}>()
+
+defineEmits(['update:show-camera-modal', 'update:show-receipt-modal', 'update:selected-receipt'])
+
+import { getImageRealUrl } from '../../services/api'
 </script>
