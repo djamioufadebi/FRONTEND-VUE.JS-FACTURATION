@@ -108,9 +108,14 @@ const routes = [
         component: () => import('../views/expenses/CreateExpenseView.vue')
       },
       {
-        path: '/expenses/:id',
+        path: '/expenses/:id/show',
         name: 'ExpenseDetail',
         component: () => import('../views/expenses/ExpenseDetailView.vue')
+      },
+      {
+        path: '/expenses/:id/edit',
+        name: 'ExpenseEdit',
+        component: () => import('../views/expenses/ExpenseEditView.vue')
       },
       {
         path: '/reports',

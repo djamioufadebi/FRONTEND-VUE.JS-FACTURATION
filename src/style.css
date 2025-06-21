@@ -81,3 +81,29 @@ body {
 .dt-layout-row:has(.dt-paging) {
   display: none !important;
 }
+
+/* CSS Personnalisés */
+
+/* .card {
+  @apply bg-white rounded-lg shadow-sm border border-gray-100;
+}
+.card-header {
+  @apply px-4 py-3 border-b border-gray-100;
+}
+.card-body {
+  @apply p-4;
+}
+.form-label {
+  @apply block text-sm font-medium text-gray-700;
+}
+.form-input {
+  @apply mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+.btn-primary {
+  @apply inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-md hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2;
+}
+.btn-secondary {
+  @apply inline-flex items-center px-4 py-2 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2;
+} */
+
+/* Fin */
