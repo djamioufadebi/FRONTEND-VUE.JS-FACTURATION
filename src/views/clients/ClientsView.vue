@@ -89,14 +89,6 @@ const deleteClient = async (client: Client) => {
   }
 }
 
-onMounted(() => {
-  console.log('Début du chargement des clients...')
-  clientStore.fetchClients().catch(error => {
-    console.error('Erreur lors du chargement des clients:', error)
-  }).finally(() => {
-    console.log('Chargement terminé. Clients:', clientStore.clients)
-  })
-})
 </script>
 
 <style scoped>

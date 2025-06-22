@@ -74,11 +74,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (filters?.end_date) params.append('end_date', filters.end_date)
       if (filters?.status) params.append('status', filters.status)
       
-      const response = await api.get(`/timesheets?${params.toString()}`) // Ajustement de l'URL
-      timesheets.value = Array.isArray(response.data.data) ? response.data.data : [] // Utilisation de data.data
+      const response = await api.get(`/timesheets?${params.toString()}`) 
+      timesheets.value = Array.isArray(response.data.data) ? response.data.data : []
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
-      console.error('API Error:', err.response ? err.response.data : err.message) // Débogage
+      console.error('API Error:', err.response ? err.response.data : err.message) 
       timesheets.value = []
     } finally {
       loading.value = false
@@ -87,18 +87,43 @@ export const useTimesheetStore = defineStore('timesheets', () => {
 
   const fetchTimesheet = async (id: number) => {
     try {
-      loading.value = true
-      error.value = null
-      const response = await api.get(`/timesheets/${id}`)
-      currentTimesheet.value = response.data.data // Ajustement pour data.data
-      return response.data.data
+      loading.value = true;
+      error.value = null;
+      const response = await api.get(`/timesheets/${id}`);
+      console.log('Réponse brute de l’API:', response.data);
+
+      // Vérification et transformation de la réponse
+      if (!response.data) {
+        throw new Error('Aucune donnée reçue de l’API');
+      }
+
+      // La réponse semble être une entrée unique ou une timesheet aplatie
+      const rawData = response.data;
+      const transformedTimesheet: Timesheet = {
+        id: rawData.id,
+        user_id: rawData.user_id,
+        week_start: rawData.date, // Utilisation de 'date' comme semaine de départ (à ajuster selon l’API)
+        week_end: '', // À calculer ou récupérer depuis l’API si disponible
+        status: rawData.status as 'draft' | 'submitted' | 'approved' | 'invoiced',
+        total_hours: parseFloat(rawData.total_hours || rawData.hours || '0'),
+        total_billable_hours: parseFloat(rawData.total_billable_hours || (rawData.is_billable ? rawData.hours : '0')),
+        total_amount: parseFloat(rawData.total_amount || '0'),
+        entries: [],
+        created_at: rawData.created_at,
+        updated_at: rawData.updated_at,
+      };
+
+      currentTimesheet.value = transformedTimesheet;
+      console.log('Timesheet transformé:', currentTimesheet.value);
+      return currentTimesheet.value;
     } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors du chargement de la feuille de temps'
-      return null
+      error.value = err.response?.data?.message || err.message || 'Erreur lors du chargement de la feuille de temps';
+      console.error('Erreur détaillée:', err.response ? err.response.data : err.message);
+      return null;
     } finally {
-      loading.value = false
+      loading.value = false;
     }
-  }
+  };
 
   const createTimesheet = async (weekStart: string) => {
     try {
