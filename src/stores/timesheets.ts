@@ -62,8 +62,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     const today = new Date()
     const startOfWeek = new Date(today.setDate(today.getDate() - today.getDay()))
     const weekStart = startOfWeek.toISOString().split('T')[0]
-    
-    return timesheets.value.find(t => t.week_start === weekStart)
+    return timesheets.value.find(t => t.week_start === weekStart) || null
   }
 
   const fetchTimesheets = async (filters?: { start_date?: string; end_date?: string; status?: string }) => {
@@ -75,10 +74,12 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (filters?.end_date) params.append('end_date', filters.end_date)
       if (filters?.status) params.append('status', filters.status)
       
-      const response = await api.get(`/timesheets?${params.toString()}`)
-      timesheets.value = response.data
+      const response = await api.get(`/timesheets?${params.toString()}`) // Ajustement de l'URL
+      timesheets.value = Array.isArray(response.data.data) ? response.data.data : [] // Utilisation de data.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
+      console.error('API Error:', err.response ? err.response.data : err.message) // Débogage
+      timesheets.value = []
     } finally {
       loading.value = false
     }
@@ -89,8 +90,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.get(`/timesheets/${id}`)
-      currentTimesheet.value = response.data
-      return response.data
+      currentTimesheet.value = response.data.data // Ajustement pour data.data
+      return response.data.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement de la feuille de temps'
       return null
@@ -104,8 +105,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.post('/timesheets', { week_start: weekStart })
-      timesheets.value.push(response.data)
-      return response.data
+      timesheets.value.push(response.data.data)
+      return response.data.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la création de la feuille de temps'
       return null
@@ -121,12 +122,12 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       const response = await api.put(`/timesheets/${id}`, timesheetData)
       const index = timesheets.value.findIndex(t => t.id === id)
       if (index !== -1) {
-        timesheets.value[index] = response.data
+        timesheets.value[index] = response.data.data
       }
       if (currentTimesheet.value?.id === id) {
-        currentTimesheet.value = response.data
+        currentTimesheet.value = response.data.data
       }
-      return response.data
+      return response.data.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la mise à jour de la feuille de temps'
       return null
@@ -140,14 +141,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.post(`/timesheets/${timesheetId}/entries`, entry)
-      
-      // Update local timesheet
       const timesheet = timesheets.value.find(t => t.id === timesheetId)
       if (timesheet) {
         timesheet.entries.push(response.data)
         recalculateTimesheet(timesheet)
       }
-      
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de l\'ajout de l\'entrée'
@@ -162,8 +160,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.put(`/timesheets/${timesheetId}/entries/${entryId}`, entry)
-      
-      // Update local timesheet
       const timesheet = timesheets.value.find(t => t.id === timesheetId)
       if (timesheet) {
         const entryIndex = timesheet.entries.findIndex(e => e.id === entryId)
@@ -172,7 +168,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
           recalculateTimesheet(timesheet)
         }
       }
-      
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la mise à jour de l\'entrée'
@@ -187,14 +182,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       await api.delete(`/timesheets/${timesheetId}/entries/${entryId}`)
-      
-      // Update local timesheet
       const timesheet = timesheets.value.find(t => t.id === timesheetId)
       if (timesheet) {
         timesheet.entries = timesheet.entries.filter(e => e.id !== entryId)
         recalculateTimesheet(timesheet)
       }
-      
       return true
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la suppression de l\'entrée'
@@ -209,14 +201,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.post(`/timesheets/${currentTimesheetId}/copy-previous`)
-      
-      // Update local timesheet
       const index = timesheets.value.findIndex(t => t.id === currentTimesheetId)
       if (index !== -1) {
-        timesheets.value[index] = response.data
+        timesheets.value[index] = response.data.data
       }
-      
-      return response.data
+      return response.data.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la copie de la semaine précédente'
       return null
@@ -232,8 +221,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       const response = await api.post(`/timesheets/${timesheetId}/generate-invoice`, {
         client_id: clientId
       })
-      
-      // Mark entries as invoiced
       const timesheet = timesheets.value.find(t => t.id === timesheetId)
       if (timesheet) {
         timesheet.entries.forEach(entry => {
@@ -244,7 +231,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         })
         timesheet.status = 'invoiced'
       }
-      
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture'
@@ -271,13 +257,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   const getWeekDates = (weekStart: string) => {
     const start = new Date(weekStart)
     const dates = []
-    
     for (let i = 0; i < 7; i++) {
       const date = new Date(start)
       date.setDate(start.getDate() + i)
       dates.push(date.toISOString().split('T')[0])
     }
-    
     return dates
   }
 
@@ -295,7 +279,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     const start = new Date(weekStart)
     const end = new Date(start)
     end.setDate(start.getDate() + 6)
-    
     return `${start.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short' })} - ${end.toLocaleDateString('fr-CA', { day: 'numeric', month: 'short', year: 'numeric' })}`
   }
 
