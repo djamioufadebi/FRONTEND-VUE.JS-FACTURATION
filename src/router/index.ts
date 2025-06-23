@@ -53,6 +53,11 @@ const routes = [
         component: () => import('../views/timesheets/TimesheetsView.vue')
       },
       {
+        path: '/timesheets/create',
+        name: 'createTimesheet',
+        component: () => import('../views/timesheets/CreateTimesheetView.vue')
+      },
+      {
         path: '/timesheets/:id',
         name: 'TimesheetDetail',
         component: () => import('../views/timesheets/TimesheetDetailView.vue')
