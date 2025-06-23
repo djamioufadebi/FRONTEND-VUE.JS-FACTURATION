@@ -378,23 +378,24 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   const error = ref<string | null>(null)
 
   // Calculs réactifs
+
   const totalHoursThisWeek = computed(() => {
     const thisWeek = getCurrentWeekTimesheet()
-    return thisWeek?.total_hours || 0
+    return thisWeek ? thisWeek.total_hours : 0
   })
 
   const totalBillableHoursThisWeek = computed(() => {
     const thisWeek = getCurrentWeekTimesheet()
-    return thisWeek?.total_billable_hours || 0
+    return thisWeek ? thisWeek.total_billable_hours : 0
   })
 
   const totalAmountThisWeek = computed(() => {
     const thisWeek = getCurrentWeekTimesheet()
-    return thisWeek?.total_amount || 0
+    return thisWeek ? thisWeek.total_amount : 0
   })
 
-  // Récupère la timesheet de la semaine en cours
   const getCurrentWeekTimesheet = () => {
+    if (!timesheets.value || timesheets.value.length === 0) return null
     const today = new Date()
     const startOfWeek = new Date(today.setDate(today.getDate() - today.getDay()))
     const weekStart = startOfWeek.toISOString().split('T')[0]
@@ -484,7 +485,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         date: timesheetData.date,
         entries: timesheetData.entries.map(entry => ({
           ...entry,
-          hourly_rate: entry.hourly_rate || 50.0, // Valeur par défaut
+          hourly_rate: entry.hourly_rate || 50.0,
           total: entry.hours * (entry.hourly_rate || 50.0)
         }))
       }
@@ -606,7 +607,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = true
       error.value = null
       const response = await api.post('/timesheets/copy', { from_date: fromDate, to_date: toDate })
-      const newTimesheet = response.data.data[0] // Supposant une liste de timesheets
+      const newTimesheet = response.data.data[0] 
       timesheets.value.push(newTimesheet)
       if (currentTimesheet.value?.id === currentTimesheetId) {
         currentTimesheet.value = newTimesheet
@@ -619,7 +620,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = false
     }
   }
-
   // Génère une facture à partir d'une timesheet
   const generateInvoiceFromTimesheet = async (timesheetId: number, clientId?: number) => {
     try {
