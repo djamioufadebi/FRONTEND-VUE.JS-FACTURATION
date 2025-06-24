@@ -1,15 +1,15 @@
-
 <template>
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
     <h1 class="text-3xl font-bold text-gray-900 tracking-tight mb-6">Créer une Feuille de Temps</h1>
 
     <form @submit.prevent="saveTimesheet" class="bg-white shadow-sm rounded-lg p-6">
       <TimesheetForm v-model:timesheet="timesheet" :clients="clients" />
+      <pre class="mt-4 text-sm text-gray-600">{{ JSON.stringify(timesheet, null, 2) }}</pre>
 
       <div class="mt-8 space-y-6">
         <h2 class="text-lg font-medium text-gray-900">Détails des Entrées</h2>
         <div v-for="(entry, index) in timesheet.entries" :key="index" class="border-t pt-4">
-          <TimesheetEntryForm :index="index" :entry="entry" @remove-entry="removeEntry" />
+          <TimesheetEntryForm :index="index" :entry="entry" @update:entry="($event) => updateEntry(index, $event)" />
         </div>
         <button @click="addEntry" type="button" class="btn-primary w-full sm:w-auto">Ajouter une Entrée</button>
       </div>
@@ -27,7 +27,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, onMounted, computed } from 'vue'
+import { ref, reactive, onMounted, computed, watch, nextTick } from 'vue'
 import { useRouter } from 'vue-router'
 import { useClientStore } from '../../stores/clients'
 import { useTimesheetStore } from '../../stores/timesheets'
@@ -57,17 +57,47 @@ const timesheet = reactive({
   entries: [{ date: '', project_name: '', description: '', hours: 0, hourly_rate: 50.0, total: 0, is_billable: true, status: 'draft', start_time: '', end_time: '' }]
 })
 
+watch(() => ({ ...timesheet }), (newVal) => {
+  console.log('Timesheet mis à jour dans CreateTimesheetView:', newVal)
+}, { deep: true })
+
 const addEntry = () => {
   timesheet.entries.push({ date: '', project_name: '', description: '', hours: 0, hourly_rate: 50.0, total: 0, is_billable: true, status: 'draft', start_time: '', end_time: '' })
+  console.log('Nouvelle entrée ajoutée, timesheet.entries:', timesheet.entries)
 }
 
 const removeEntry = (index: number) => {
   timesheet.entries.splice(index, 1)
+  console.log('Entrée supprimée, timesheet.entries:', timesheet.entries)
+}
+
+const updateEntry = (index: number, newEntry: any) => {
+  console.log(`Mise à jour de l'entrée ${index} avec:`, newEntry)
+  if (typeof newEntry === 'object' && newEntry !== null) {
+    Object.assign(timesheet.entries[index], newEntry)
+  } else {
+    console.warn('Mise à jour ignorée: newEntry n\'est pas un objet', newEntry)
+  }
 }
 
 const saveTimesheet = async () => {
-  if (!timesheet.client_id || !timesheet.date || timesheet.entries.length === 0) {
-    error.value = 'Veuillez remplir les champs obligatoires (Client, Date, et au moins une entrée).'
+  await nextTick() // Assure que toutes les mises à jour sont appliquées
+  console.log('Timesheet avant validation (avant parsing):', timesheet)
+  console.log('Timesheet avant validation (après parsing):', JSON.parse(JSON.stringify(timesheet)))
+
+  if (!timesheet.client_id || timesheet.client_id === '') {
+    error.value = 'Veuillez sélectionner un client.'
+    console.log('Validation échouée: client_id est', timesheet.client_id)
+    return
+  }
+  if (!timesheet.date || timesheet.date === '') {
+    error.value = 'Veuillez sélectionner une date.'
+    console.log('Validation échouée: date est', timesheet.date)
+    return
+  }
+  if (timesheet.entries.length === 0 || !timesheet.entries.some(entry => entry.hours > 0 || entry.date)) {
+    error.value = 'Veuillez ajouter au moins une entrée avec des heures ou une date valide.'
+    console.log('Validation échouée: entrées invalides', timesheet.entries)
     return
   }
 
@@ -86,7 +116,7 @@ const saveTimesheet = async () => {
     is_billable: timesheet.is_billable,
     entries: timesheet.entries.map(entry => ({
       client_id: parseInt(timesheet.client_id),
-      date: entry.date,
+      date: entry.date || timesheet.date,
       project_name: entry.project_name,
       description: entry.description,
       hours: entry.hours,
@@ -98,9 +128,11 @@ const saveTimesheet = async () => {
       end_time: entry.end_time
     }))
   }
+  console.log('Payload envoyé à l\'API:', payload)
 
   try {
     const newTimesheet = await timesheetStore.createTimesheet(payload)
+    console.log('Réponse de l\'API:', newTimesheet)
     if (newTimesheet) {
       router.push('/timesheets')
     } else {
@@ -108,7 +140,7 @@ const saveTimesheet = async () => {
     }
   } catch (err: any) {
     error.value = err.response?.data?.message || 'Une erreur est survenue lors de l\'enregistrement.'
-    console.error('Erreur détaillée:', err)
+    console.error('Erreur détaillée:', err.response?.data || err)
   }
 }
 
@@ -122,15 +154,6 @@ const copyPreviousWeek = async () => {
 
 onMounted(async () => {
   await clientStore.fetchClients()
+  console.log('Clients chargés:', clients.value)
 })
 </script>
-
-<style scoped>
-.btn-primary {
-  @apply inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500;
-}
-.btn-secondary {
-  @apply inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500;
-}
-</style>
-

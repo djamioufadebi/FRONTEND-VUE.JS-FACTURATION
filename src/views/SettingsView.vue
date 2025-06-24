@@ -4,7 +4,7 @@
       <h1 class="text-2xl font-bold text-gray-900">Paramètres</h1>
       <p class="text-gray-600">Configurez votre compte et vos préférences</p>
     </div>
-    
+
     <!-- Profile Settings -->
     <div class="card">
       <div class="card-header">
@@ -20,8 +20,8 @@
             readonly
           />
         </div>
-        
-        <div>
+
+       <!--  <div>
           <label class="form-label">Email</label>
           <input
             v-model="profileForm.email"
@@ -30,8 +30,8 @@
             :value="authStore.user?.email"
             readonly
           />
-        </div>
-        
+        </div> -->
+
         <div>
           <button class="btn-primary" disabled>
             Sauvegarder les modifications
@@ -42,7 +42,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- Company Settings -->
     <div class="card">
       <div class="card-header">
@@ -58,7 +58,7 @@
             placeholder="Votre entreprise"
           />
         </div>
-        
+
         <div>
           <label class="form-label">Adresse</label>
           <textarea
@@ -68,7 +68,7 @@
             placeholder="Adresse complète de votre entreprise"
           ></textarea>
         </div>
-        
+
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="form-label">Téléphone</label>
@@ -79,7 +79,7 @@
               placeholder="+1 (555) 123-4567"
             />
           </div>
-          
+
           <div>
             <label class="form-label">Email</label>
             <input
@@ -90,7 +90,7 @@
             />
           </div>
         </div>
-        
+
         <div>
           <button class="btn-primary" disabled>
             Sauvegarder les informations
@@ -101,7 +101,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- Tax Settings -->
     <div class="card">
       <div class="card-header">
@@ -119,7 +119,7 @@
               class="form-input"
             />
           </div>
-          
+
           <div>
             <label class="form-label">TVQ (%)</label>
             <input
@@ -131,14 +131,14 @@
             />
           </div>
         </div>
-        
+
         <div>
           <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
             <span class="text-sm font-medium text-gray-700">Taux total:</span>
             <span class="text-sm font-bold text-gray-900">{{ totalTaxRate }}%</span>
           </div>
         </div>
-        
+
         <div>
           <button class="btn-primary" disabled>
             Sauvegarder les taux
@@ -149,7 +149,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- Notification Settings -->
     <div class="card">
       <div class="card-header">
@@ -168,7 +168,7 @@
               disabled
             />
           </div>
-          
+
           <div class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-700">
               Rappels de factures échues
@@ -180,7 +180,7 @@
               disabled
             />
           </div>
-          
+
           <div class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-700">
               Rapports mensuels
@@ -193,7 +193,7 @@
             />
           </div>
         </div>
-        
+
         <div>
           <button class="btn-primary" disabled>
             Sauvegarder les préférences
@@ -204,7 +204,7 @@
         </div>
       </div>
     </div>
-    
+
     <!-- Danger Zone -->
     <div class="card border-red-200">
       <div class="card-header bg-red-50">
@@ -214,17 +214,17 @@
         <p class="text-sm text-gray-600 mb-4">
           Les actions suivantes sont irréversibles. Procédez avec prudence.
         </p>
-        
+
         <div class="space-y-3">
           <button class="btn-danger" disabled>
             Supprimer toutes les données
           </button>
-          
+
           <button class="btn-danger" disabled>
             Supprimer le compte
           </button>
         </div>
-        
+
         <p class="text-sm text-gray-500 mt-2">
           Actions de suppression seront disponibles dans une prochaine version
         </p>
