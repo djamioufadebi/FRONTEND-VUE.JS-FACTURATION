@@ -182,48 +182,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         }
     };
 
-    // Dans timesheets.ts
-    /* const createTimesheet = async (timesheetData: {
-    client_id: number;
-    date: string;
-    hours: number;
-    description?: string;
-    global_comment?: string;
-    status?: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected';
-    project_name?: string;
-    start_time?: string;
-    end_time?: string;
-    week_start?: string;
-    week_end?: string;
-    is_billable?: boolean;
-    entries: Omit<TimesheetEntry, 'id' | 'timesheet_id'>[];
-    }) => {
-    try {
-        loading.value = true;
-        error.value = null;
-        const payload = {
-        ...timesheetData,
-        entries: timesheetData.entries.map(entry => ({
-            ...entry,
-            hourly_rate: entry.hourly_rate || 50.0,
-            total: entry.total || (entry.hours * (entry.hourly_rate || 50.0))
-        }))
-        };
-        console.log('Payload envoyé au store:', payload);
-        const response = await api.post('/timesheets', payload);
-        const newTimesheet = response.data.data;
-        timesheets.value.push(newTimesheet);
-        console.log('Réponse de l\'API dans le store:', newTimesheet);
-        return newTimesheet;
-    } catch (err: any) {
-        error.value = err.response?.data?.message || 'Erreur lors de la création de la feuille de temps';
-        console.error('Erreur API dans le store:', err.response?.data || err);
-        return null;
-    } finally {
-        loading.value = false;
-    }
-    }; */
-    // Met à jour une timesheet
     const updateTimesheet = async (id: number, timesheetData: Partial<Timesheet>) => {
         try {
         loading.value = true

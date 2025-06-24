@@ -10,7 +10,7 @@
       :timesheet="timesheet"
       :loading="timesheetStore.loading"
       @copy-previous-week="copyPreviousWeek"
-      :format-week-range="formatWeekRange" 
+      :format-week-range="formatWeekRange"
       @generate-invoice="generateInvoice"
     />
     <TimesheetOverview :timesheet="timesheet" :format-currency="formatCurrency" :get-status-class="getStatusClass" :get-status-label="getStatusLabel" />
@@ -249,7 +249,7 @@ onMounted(async () => {
   await Promise.all([
     timesheetStore.fetchTimesheet(timesheetId),
     clientStore.fetchClients(),
-    userStore.fetchUser(1) 
+    userStore.fetchUser(1)
   ])
   console.log('Après fetch, timesheet:', timesheetStore.currentTimesheet)
    console.log('Props dans TimesheetHeaderDetail:', $props)
