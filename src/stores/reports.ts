@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
-
 export interface ReportFilters {
   start_date?: string
   end_date?: string
@@ -9,7 +8,6 @@ export interface ReportFilters {
   category?: string
   status?: string
 }
-
 export interface ReportData {
   invoices: {
     total: number
@@ -49,7 +47,7 @@ export const useReportStore = defineStore('reports', () => {
     return true
   }
 
-    // Génération du rapport
+  // Génération du rapport
   const generateReport = async (filters: ReportFilters) => {
     if (!validateFilters(filters)) return null
 
@@ -57,7 +55,8 @@ export const useReportStore = defineStore('reports', () => {
       loading.value = true
       error.value = null
       const response = await api.get('/reports', { params: filters })
-      reportData.value = response.data
+      console.log('API Response:', response.data) // Ajout pour débogage
+      reportData.value = response.data.data // Ajusté pour accéder à la clé 'data'
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport'
@@ -67,24 +66,6 @@ export const useReportStore = defineStore('reports', () => {
       loading.value = false
     }
   }
-  // Génération du rapport
-  /* const generateReport = async (filters: ReportFilters) => {
-    if (!validateFilters(filters)) return null
-
-    try {
-      loading.value = true
-      error.value = null
-      const response = await api.get('/reports', { params: filters })
-      reportData.value = response.data
-      return response.data
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport'
-      reportData.value = null
-      return null
-    } finally {
-      loading.value = false
-    }
-  } */
 
   // Export en PDF
   const exportReportPDF = async (filters: ReportFilters) => {

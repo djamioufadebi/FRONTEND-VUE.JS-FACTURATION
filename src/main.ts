@@ -14,12 +14,13 @@ const pinia = createPinia()
 app.use(pinia)
 app.use(router)
 // Example: Debounce a generic function (you can replace 'fn' with your actual handler)
-app.directive('debounce', debounce(function (el: HTMLElement, binding: any) {
+//app.directive('debounce', debounce(function (el: HTMLElement, binding: any) {
   // Your directive logic here
-el.addEventListener('input', (event: Event) => {
-    binding.value(event);
-});
-}, 300)) // Délai de 300ms
+///el.addEventListener('input', (event: Event) => {
+//    binding.value(event);
+//});
+//}
+//, //300))
 
 app.component('ClockIcon', ClockIcon);
 
