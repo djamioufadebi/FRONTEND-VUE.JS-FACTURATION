@@ -8,7 +8,7 @@
 
     <div v-if="expenseStore.error" class="text-center py-8">
       <p class="text-red-600">{{ expenseStore.error }}</p>
-      <router-link to="/expenses" class="mt-4 btn-primary">Retour</router-link>
+      <router-link :to="{name: 'Expenses'}" class="mt-4 btn-primary">Retour</router-link>
     </div>
 
     <div v-else-if="expense" class="space-y-6">
@@ -25,9 +25,7 @@
               'inline-flex items-center px-4 py-2 rounded-md font-medium transition',
               editMode ? 'bg-gray-100 text-primary-700 border border-primary-600 hover:bg-primary-50' : 'bg-primary-600 text-white hover:bg-primary-700',
               'focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2'
-            ]"
-          >
-            <PencilIcon class="h-5 w-5 mr-2" />
+            ]">
             {{ editMode ? 'Annuler' : 'Modifier' }}
           </button>
           <button
@@ -56,7 +54,6 @@
 import { ref, reactive, onMounted, computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useExpenseStore } from '../../stores/expenses'
-import { PencilIcon, TrashIcon } from '@heroicons/vue/24/outline'
 import ExpenseInfo from '../../components/expenses/ExpenseInfo.vue'
 import ExpenseReceipt from '../../components/expenses/ExpenseReceipt.vue'
 
@@ -68,7 +65,7 @@ const editMode = ref(false)
 const editForm = reactive({
   description: '',
   amount: 0,
-  invoice_date: '', 
+  invoice_date: '',
   category: '',
   supplier: '',
   notes: ''
@@ -76,27 +73,12 @@ const editForm = reactive({
 
 const expense = computed(() => expenseStore.currentExpense)
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('fr-CA', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  })
-}
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', {
-    style: 'currency',
-    currency: expense.value?.currency || 'CAD'
-  }).format(amount)
-}
-
 const handleUpdate = async () => {
   if (!expense.value) return
   const updated = await expenseStore.updateExpense(expense.value.id, editForm)
   if (updated) {
     editMode.value = false
-    await expenseStore.fetchExpense(expense.value.id) // Rafraîchir les données
+    await expenseStore.fetchExpense(expense.value.id)
   }
 }
 
@@ -117,7 +99,7 @@ onMounted(async () => {
     Object.assign(editForm, {
       description: expenseData.description,
       amount: parseFloat(expenseData.amount),
-      invoice_date: expenseData.invoice_date || new Date().toISOString().split('T')[0], // Valeur par défaut
+      invoice_date: expenseData.invoice_date || new Date().toISOString().split('T')[0],
       category: expenseData.category,
       supplier: expenseData.supplier || '',
       notes: expenseData.notes || ''

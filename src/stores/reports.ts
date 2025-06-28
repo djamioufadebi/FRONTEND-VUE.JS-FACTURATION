@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref} from 'vue'
 import { api } from '../services/api'
 export interface ReportFilters {
   start_date?: string
@@ -121,7 +121,9 @@ export const useReportStore = defineStore('reports', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.post('/expense-report/send-email', {
+      /* /expense-report/send-email */
+      /* /reports/send-email */
+      const response = await api.post('/reports/send-email', {
         filters,
         recipients,
         format: type

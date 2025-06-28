@@ -22,7 +22,7 @@ export interface Timesheet {
   user_id: number
   client_id: number
   date: string
-  status: 'draft' | 'submitted' | 'approved' | 'invoiced'
+  status: 'draft' | 'submitted' | 'approved' | 'invoiced' | 'pending' | 'rejected';
   total_hours: number
   total_billable_hours: number
   total_amount: number
@@ -68,26 +68,27 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         return timesheets.value.find(t => t.date === weekStart) || null
     }
 
-    // Récupère toutes les timesheets avec filtres
-    const fetchTimesheets = async (filters?: { start_date?: string; end_date?: string; status?: string }) => {
+    const fetchTimesheets = async (filters?: { start_date?: string; end_date?: string; status?: string; page?: number; limit?: number }) => {
         try {
-        loading.value = true
-        error.value = null
-        const params = new URLSearchParams()
-        if (filters?.start_date) params.append('start_date', filters.start_date)
-        if (filters?.end_date) params.append('end_date', filters.end_date)
-        if (filters?.status) params.append('status', filters.status)
+            loading.value = true;
+            error.value = null;
+            const params = new URLSearchParams();
+            if (filters?.start_date) params.append('start_date', filters.start_date);
+            if (filters?.end_date) params.append('end_date', filters.end_date);
+            if (filters?.status) params.append('status', filters.status);
+            if (filters?.page) params.append('page', filters.page.toString());
+            if (filters?.limit) params.append('limit', filters.limit.toString());
 
-        const response = await api.get(`/timesheets?${params.toString()}`)
-        timesheets.value = Array.isArray(response.data.data) ? response.data.data : []
+            const response = await api.get(`/timesheets?${params.toString()}`);
+            timesheets.value = Array.isArray(response.data.data) ? response.data.data : [];
         } catch (err: any) {
-        error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
-        console.error('API Error:', err.response ? err.response.data : err.message)
-        timesheets.value = []
+            error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps';
+            console.error('API Error:', err.response ? err.response.data : err.message);
+            timesheets.value = [];
         } finally {
-        loading.value = false
+            loading.value = false;
         }
-    }
+    };
 
     // Récupère une timesheet spécifique
     const fetchTimesheet = async (id: number) => {
@@ -156,6 +157,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         is_billable?: boolean;
         entries: Omit<TimesheetEntry, 'id' | 'timesheet_id'>[];
         }) => {
+        if (timesheetData.hours < 0) throw new Error('Les heures ne peuvent pas être négatives.');
+        if (timesheetData.entries.some(e => e.hours < 0)) throw new Error('Les heures des entrées ne peuvent pas être négatives.');
         try {
             loading.value = true;
             error.value = null;
@@ -164,8 +167,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
             entries: timesheetData.entries.map(entry => ({
                 ...entry,
                 hourly_rate: entry.hourly_rate || 50.0,
-                total: entry.total || (entry.hours * (entry.hourly_rate || 50.0))
-            }))
+                total: entry.total || (entry.hours * (entry.hourly_rate || 50.0)),
+            })),
             };
             console.log('Payload reçu dans createTimesheet:', payload);
             const response = await api.post('/timesheets', payload);
@@ -203,32 +206,29 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         }
     }
 
-    // Ajoute une entrée
-    const addEntry = async (timesheetId: number, entry: Omit<TimesheetEntry, 'id'>) => {
-        try {
-        loading.value = true
-        error.value = null
-        const response = await api.post(`/timesheets/${timesheetId}/entries`, entry)
-        const timesheet = timesheets.value.find(t => t.id === timesheetId)
-
+    // Ajoutez un commentaire pour clarifier
+    const addEntry = async (timesheetId: number, entry: Omit<TimesheetEntry, 'id' | 'timesheet_id'>) => {
+    try {
+        loading.value = true;
+        error.value = null;
+        const response = await api.post(`/timesheets/${timesheetId}/entries`, { ...entry, timesheet_id: timesheetId });
+        const timesheet = timesheets.value.find(t => t.id === timesheetId);
         if (timesheet) {
-            timesheet.entries.push(response.data)
-            recalculateTimesheet(timesheet)
+        timesheet.entries.push(response.data);
+        recalculateTimesheet(timesheet);
         }
-
         if (currentTimesheet.value?.id === timesheetId) {
-            currentTimesheet.value?.entries.push(response.data)
-            recalculateTimesheet(currentTimesheet.value)
+        currentTimesheet.value?.entries.push(response.data);
+        recalculateTimesheet(currentTimesheet.value!);
         }
-
-        return response.data
-        } catch (err: any) {
-        error.value = err.response?.data?.message || 'Erreur lors de l\'ajout de l\'entrée'
-        return null
-        } finally {
-        loading.value = false
-        }
+        return response.data;
+    } catch (err: any) {
+        error.value = err.response?.data?.message || 'Erreur lors de l\'ajout de l\'entrée';
+        return null;
+    } finally {
+        loading.value = false;
     }
+    };
 
     // Met à jour une entrée
     const updateEntry = async (timesheetId: number, entryId: number, entry: Partial<TimesheetEntry>) => {
@@ -407,4 +407,5 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         formatWeekRange,
         getCurrentWeekTimesheet
     }
+
 })

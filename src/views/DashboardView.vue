@@ -1,42 +1,40 @@
 <template>
   <div class="space-y-6 py-5 mt-8">
-    <DashboardQuickActions 
+    <DashboardQuickActions
     :total-hours-this-week="timesheetStore.totalHoursThisWeek" @show-quick-invoice="showQuickInvoiceModal = true" />
 
-    <DashboardStats 
-    :clients-count="clientStore.clientsCount" 
-    :invoices-count="invoiceStore.invoicesCount" 
-    :total-revenue="invoiceStore.totalRevenue" 
-    :total-expenses="expenseStore.totalExpenses" 
+    <DashboardStats
+    :clients-count="clientStore.clientsCount"
+    :invoices-count="invoiceStore.invoicesCount"
+    :total-revenue="invoiceStore.totalRevenue"
+    :total-expenses="expenseStore.totalExpenses"
     :format-currency="formatCurrency" />
-    
-    
-    <DashboardSummary 
-    :total-hours-this-week="timesheetStore.totalHoursThisWeek" :total-billable-hours-this-week="timesheetStore.totalBillableHoursThisWeek" :total-amount-this-week="timesheetStore.totalAmountThisWeek" 
-    :total-revenue="invoiceStore.totalRevenue" 
-    :total-expenses="expenseStore.totalExpenses" 
-    :profit="profit" 
+
+
+    <DashboardSummary
+    :total-hours-this-week="timesheetStore.totalHoursThisWeek" :total-billable-hours-this-week="timesheetStore.totalBillableHoursThisWeek" :total-amount-this-week="timesheetStore.totalAmountThisWeek"
+    :total-revenue="invoiceStore.totalRevenue"
+    :total-expenses="expenseStore.totalExpenses"
+    :profit="profit"
     :format-currency="formatCurrency" />
 
     <DashboardCharts :initialize-charts="initializeCharts" />
 
-    <DashboardRecentActivity 
-    :recent-invoices="recentInvoices" 
-    :recent-expenses="recentExpenses" 
-    :format-currency="formatCurrency" 
-    :get-status-class="getStatusClass" 
-    :get-status-label="getStatusLabel" 
+    <DashboardRecentActivity
+    :recent-invoices="recentInvoices"
+    :recent-expenses="recentExpenses"
+    :format-currency="formatCurrency"
+    :get-status-class="getStatusClass"
+    :get-status-label="getStatusLabel"
     :get-category-info="expenseStore.getCategoryInfo" />
-    
-    <DashboardQuickInvoiceModal 
-      v-if="clientStore.clients.length > 0" 
-      :show="showQuickInvoiceModal" 
-      :clients="clientStore.clients" 
-      :loading="timesheetStore.loading" 
-      @create="createQuickInvoice" 
+
+    <DashboardQuickInvoiceModal
+      v-if="clientStore.clients.length > 0"
+      :show="showQuickInvoiceModal"
+      :clients="clientStore.clients"
+      :loading="timesheetStore.loading"
+      @create="createQuickInvoice"
       @close="showQuickInvoiceModal = false" />
-
-
   </div>
 </template>
 

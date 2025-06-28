@@ -1,9 +1,8 @@
 <template>
   <div class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
     <CreateExpenseHeader />
-    <div
-      class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl"
-    >
+    <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl">
+
       <div class="p-8">
         <ModeSelector v-model:mode="mode" />
         <form @submit.prevent="handleSubmit" class="space-y-8">
@@ -82,17 +81,6 @@ const validateForm = () => {
     errors.value.notes = 'Les notes ne doivent pas dépasser 1000 caractères.'
   }
   return Object.keys(errors.value).length === 0
-}
-
-const getStatusLabel = (status: string) => {
-  const labels = {
-    draft: 'Brouillon',
-    pending: 'En attente',
-    approved: 'Approuvé',
-    paid: 'Payé',
-    rejected: 'Rejeté'
-  }
-  return labels[status as keyof typeof labels] || 'Inconnu'
 }
 
 const validateAmount = (event: Event) => {

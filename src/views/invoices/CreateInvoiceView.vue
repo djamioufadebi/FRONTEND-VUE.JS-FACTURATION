@@ -16,7 +16,7 @@
       </div>
 
       <div class="flex items-center justify-end space-x-4">
-        <router-link to="/invoices" class="btn-secondary">Annuler</router-link>
+        <router-link :to="{name : 'Invoices'}" class="btn-secondary">Annuler</router-link>
         <button
           type="submit"
           :disabled="invoiceStore.loading || form.items.length === 0"
@@ -46,9 +46,7 @@ const invoiceStore = useInvoiceStore()
 const clientStore = useClientStore()
 
 const form = reactive({
-
   invoice_number: `INV-${Date.now()}`,
-  /* invoice_date: new Date().toISOString().split('T')[0], */
   client_id: '',
   issue_date: new Date().toISOString().split('T')[0],
   due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -63,7 +61,7 @@ const taxAmount = computed(() => invoiceStore.calculateTaxes(subtotal.value).tot
 const total = computed(() => subtotal.value + taxAmount.value)
 
 const updateTotals = () => {
-  form.items.forEach((item, index) => {
+  form.items.forEach((item) => {
     item.total = item.quantity * item.unit_price
   })
 }
@@ -85,23 +83,22 @@ const validateForm = () => {
 }
 
 const handleSubmit = async () => {
-  if (!validateForm()) return
-
-  const invoiceData = {
-    ...form,
-    subtotal: subtotal.value,
-    tax_amount: taxAmount.value,
-    total: total.value,
-    status: 'draft' as const,
-    lines: form.items.map(item => ({
-      description: item.description,
-      quantity: item.quantity,
-      unit_price: item.unit_price,
-    })),
-  }
-
-  const invoice = await invoiceStore.createInvoice(invoiceData)
-  if (invoice) router.push('/invoices')
+    if (!validateForm()) return
+        const invoiceData = {
+            invoice_number: form.invoice_number,
+            client_id: parseInt(form.client_id),
+            issue_date: form.issue_date,
+            due_date: form.due_date,
+            notes: form.notes,
+            lines: form.items.map(item => ({
+            description: item.description,
+            quantity: item.quantity,
+            unit_price: item.unit_price,
+            total: item.quantity * item.unit_price,
+        })),
+    };
+    const invoice = await invoiceStore.createInvoice(invoiceData)
+    if (invoice) router.push('/invoices')
 }
 
 onMounted(async () => {
@@ -114,9 +111,7 @@ onMounted(async () => {
 const addItem = () => {
   form.items.push({ description: '', quantity: 1, unit_price: 0, total: 0 })
 }
-
-const removeItem = (index: number) => {
-  form.items.splice(index, 1)
-}
 </script>
+
+
 

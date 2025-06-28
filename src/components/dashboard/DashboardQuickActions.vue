@@ -1,6 +1,6 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
-    <router-link to="/timesheets" class="card hover:shadow-md transition-shadow cursor-pointer">
+    <router-link :to="{name : 'Timesheets'}" class="card hover:shadow-md transition-shadow cursor-pointer">
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
@@ -8,7 +8,8 @@
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Temps cette semaine</p>
-            <p class="text-lg font-bold text-gray-900">{{ totalHoursThisWeek }}h</p>
+            <p class="text-lg font-bold text-gray-900">00h</p>
+            <!-- {{ totalHoursThisWeek }} -->
           </div>
         </div>
       </div>
@@ -26,7 +27,7 @@
         </div>
       </div>
     </button>
-    <router-link to="/expenses/create" class="card hover:shadow-md transition-shadow cursor-pointer">
+    <router-link :to="{name : 'CreateExpense'}" class="card hover:shadow-md transition-shadow cursor-pointer">
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
@@ -34,12 +35,12 @@
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Nouvelle dépense</p>
-            <p class="text-sm text-gray-500">Ajouter maintenant</p>
+            <p class="text-sm text-gray-500">Ajouter </p>
           </div>
         </div>
       </div>
     </router-link>
-    <router-link to="/clients/create" class="card hover:shadow-md transition-shadow cursor-pointer">
+    <router-link :to="{name : 'CreateClient'}" class="card hover:shadow-md transition-shadow cursor-pointer">
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-purple-100 rounded-lg flex items-center justify-center mr-3">
@@ -47,7 +48,7 @@
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Nouveau client</p>
-            <p class="text-sm text-gray-500">Ajouter maintenant</p>
+            <p class="text-sm text-gray-500">Ajouter </p>
           </div>
         </div>
       </div>
@@ -56,18 +57,13 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps, defineEmits } from 'vue'
-import { useTimesheetStore } from '../../stores/timesheets'
-import {
-  ClockIcon,
-  BoltIcon,
-  PlusIcon,
-  UserPlusIcon
-} from '@heroicons/vue/24/outline'
+import { defineEmits } from 'vue'
+/* defineProps, */
+/* import { useTimesheetStore } from '../../stores/timesheets' */
 
-const props = defineProps<{
+/* const props = defineProps<{
   totalHoursThisWeek: number
-}>()
+}>() */
 const emit = defineEmits(['show-quick-invoice'])
-const timesheetStore = useTimesheetStore()
+/* const timesheetStore = useTimesheetStore() */
 </script>

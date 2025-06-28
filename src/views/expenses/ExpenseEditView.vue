@@ -112,9 +112,9 @@ const handleSubmit = async () => {
   isProcessing.value = true
   const result = await expenseStore.updateExpense(form.value.id, {
     ...form.value,
-    amount: parseFloat(form.value.amount.toString()), // Assure la conversion
-    invoice_date: form.value.invoice_date || undefined, // Gère null
-    picture: form.value.picture // Inclut l'image si modifiée
+    amount: parseFloat(form.value.amount.toString()),
+    invoice_date: form.value.invoice_date || undefined,
+    picture: form.value.picture
   })
   if (result) {
     router.push({ path: '/expenses', query: { success: 'Dépense mise à jour avec succès' } })
@@ -175,7 +175,7 @@ onMounted(async () => {
         supplier: expenseData.supplier || '',
         status: expenseData.status,
         notes: expenseData.notes || '',
-        picture: null // L'image existante est gérée via picture_path
+        picture: null
       }
       picturePreview.value = expenseData.picture_path || null
     }

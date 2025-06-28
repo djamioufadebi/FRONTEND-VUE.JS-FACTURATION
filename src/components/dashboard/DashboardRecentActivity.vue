@@ -4,16 +4,15 @@
       <div class="card-header">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900">Factures récentes</h3>
-          <router-link to="/invoices" class="text-sm text-primary-600 hover:text-primary-500">
+          <router-link to="Invoices" class="text-sm text-primary-600 hover:text-primary-500">
             Voir tout
           </router-link>
         </div>
       </div>
       <div class="card-body">
         <div v-if="recentInvoices.length === 0" class="text-center py-8">
-          <DocumentTextIcon class="mx-auto h-12 w-12 text-gray-400" />
           <p class="mt-2 text-sm text-gray-500">Aucune facture récente</p>
-          <router-link to="/invoices/create" class="mt-2 inline-flex items-center text-sm text-primary-600 hover:text-primary-500">
+          <router-link :to="{ name: 'CreateInvoice' }" class="mt-2 inline-flex items-center text-sm text-primary-600 hover:text-primary-500">
             Créer une facture
           </router-link>
         </div>
@@ -24,7 +23,7 @@
               <p class="text-sm text-gray-500">{{ invoice.client?.name }}</p>
             </div>
             <div class="text-right">
-              <p class="font-medium text-gray-900">{{ formatCurrency(invoice.total) }}</p>
+              <p class="font-medium text-gray-900">{{ formatCurrency(invoice.total_ttc) }}</p>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                     :class="getStatusClass(invoice.status)">
                 {{ getStatusLabel(invoice.status) }}
@@ -38,16 +37,15 @@
       <div class="card-header">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900">Dépenses récentes</h3>
-          <router-link to="/expenses" class="text-sm text-primary-600 hover:text-primary-500">
+          <router-link :to="{ name: 'CreateExpense' }" class="text-sm text-primary-600 hover:text-primary-500">
             Voir tout
           </router-link>
         </div>
       </div>
       <div class="card-body">
         <div v-if="recentExpenses.length === 0" class="text-center py-8">
-          <CurrencyDollarIcon class="mx-auto h-12 w-12 text-gray-400" />
           <p class="mt-2 text-sm text-gray-500">Aucune dépense récente</p>
-          <router-link to="/expenses/create" class="mt-2 inline-flex items-center text-sm text-primary-600 hover:text-primary-500">
+          <router-link :to="{name : 'CreateExpense'}" class="mt-2 inline-flex items-center text-sm text-primary-600 hover:text-primary-500">
             Ajouter une dépense
           </router-link>
         </div>
@@ -59,9 +57,8 @@
             </div>
             <div class="text-right">
               <p class="font-medium text-gray-900">{{ formatCurrency(expense.amount) }}</p>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class="getCategoryInfo(expense.category).color">
-                {{ getCategoryInfo(expense.category).name }}
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                {{ expense.category }}
               </span>
             </div>
           </div>
@@ -72,13 +69,8 @@
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps } from 'vue'
-import { useExpenseStore } from '../../stores/expenses'
-import {
-  DocumentTextIcon,
-  CurrencyDollarIcon
-} from '@heroicons/vue/24/outline'
-
+import { defineProps } from 'vue'
+/* import { useExpenseStore } from '../../stores/expenses' */
 const props = defineProps<{
   recentInvoices: any[]
   recentExpenses: any[]
@@ -88,6 +80,6 @@ const props = defineProps<{
   getCategoryInfo: (category: string) => { name: string; color: string }
 }>()
 
-const expenseStore = useExpenseStore()
-const { getCategoryInfo } = expenseStore
+/* const expenseStore = useExpenseStore()
+const { getCategoryInfo } = expenseStore  */
 </script>

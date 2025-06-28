@@ -37,7 +37,7 @@ import { useInvoiceStore } from '../../stores/invoices'
 import InvoiceDetails from '../../components/invoices/InvoiceDetails.vue'
 import InvoiceItems from '../../components/invoices/InvoiceItems.vue'
 import InvoiceSummary from '../../components/invoices/InvoiceSummary.vue'
-import type { InvoiceItem, Invoice } from '../../stores/invoices'
+import type { InvoiceItem } from '../../stores/invoices'
 
 const route = useRoute()
 const router = useRouter()
@@ -51,7 +51,7 @@ const form = reactive({
   due_date: '',
   notes: '',
   items: [] as InvoiceItem[],
-  status: 'draft' as 'draft' | 'sent' | 'paid' | 'overdue', 
+  status: 'draft' as 'draft' | 'sent' | 'paid' | 'overdue',
 })
 
 const errors = ref<{ [key: string]: string }>({})
@@ -61,10 +61,10 @@ const taxAmount = computed(() => invoiceStore.calculateTaxes(subtotal.value).tot
 const total = computed(() => subtotal.value + taxAmount.value)
 
 const updateTotals = () => {
-  form.items.forEach((item, index) => {
-    item.total = item.quantity * item.unit_price
-  })
-}
+  form.items.forEach((item) => {
+    item.total = item.quantity * item.unit_price;
+  });
+};
 
 const validateForm = () => {
   errors.value = {}
@@ -87,30 +87,23 @@ const handleSubmit = async () => {
   if (!validateForm()) return
 
   const invoiceData = {
-    invoice_number: form.invoice_number,
-    client_id: parseInt(form.client_id),
-    issue_date: form.issue_date,
-    due_date: form.due_date,
-    notes: form.notes,
-    status: form.status, 
-    lines: form.items.map(item => ({
-      description: item.description,
-      quantity: item.quantity,
-      unit_price: item.unit_price,
-      id: item.id, // Inclure l'ID si la ligne existe déjà
-    })),
-  }
+  invoice_number: form.invoice_number,
+  client_id: parseInt(form.client_id),
+  issue_date: form.issue_date,
+  due_date: form.due_date,
+  notes: form.notes,
+  status: form.status,
+  lines: form.items.map(item => ({
+    description: item.description,
+    quantity: item.quantity,
+    unit_price: item.unit_price,
+    id: item.id,
+    total: item.quantity * item.unit_price,
+  })),
+};
 
   const success = await invoiceStore.updateInvoice(invoiceId, invoiceData)
   if (success) router.push(`/invoices/${invoiceId}`)
-}
-
-const addItem = () => {
-  form.items.push({ description: '', quantity: 1, unit_price: 0, total: 0 })
-}
-
-const removeItem = (index: number) => {
-  form.items.splice(index, 1)
 }
 
 onMounted(async () => {
@@ -121,16 +114,16 @@ onMounted(async () => {
     form.issue_date = invoice.issue_date
     form.due_date = invoice.due_date
     form.notes = invoice.notes || ''
-    form.status = invoice.status // Pré-remplir le statut
+    form.status = invoice.status
     form.items = invoice.lines.map(line => ({
-      id: line.id, // Inclure l'ID pour les mises à jour partielles
+      id: line.id,
       description: line.description,
       quantity: line.quantity,
       unit_price: line.unit_price,
       total: line.quantity * line.unit_price,
     }))
   } else {
-    router.push('/invoices') // Redirige si la facture n’est pas trouvée
+    router.push('/invoices')
   }
 })
 </script>

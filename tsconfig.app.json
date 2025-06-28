@@ -18,7 +18,16 @@
     "strict": true,
     "noUnusedLocals": true,
     "noUnusedParameters": true,
-    "noFallthroughCasesInSwitch": true
+    "noFallthroughCasesInSwitch": true,
+
+    /* Paths and Types */
+    "baseUrl": ".", // Base pour les chemins relatifs
+    "paths": {
+      "@/*": ["src/*"]
+    },
+    "types": ["vite/client", "vue"] // Inclut les types de Vue et Vite
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"]
+  "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue"],
+  "exclude": ["node_modules"]
+
 }

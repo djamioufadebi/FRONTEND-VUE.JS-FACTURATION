@@ -10,7 +10,7 @@
     />
     <TimesheetFilters />
     <TimesheetList
-      :filtered-timesheets="timesheetStore.timesheets" 
+      :filtered-timesheets="timesheetStore.timesheets"
       :loading="timesheetStore.loading"
       :format-currency="formatCurrency"
       :format-week-range="timesheetStore.formatWeekRange"
@@ -32,30 +32,22 @@
 <script setup lang="ts">
 import { ref, computed, onMounted, reactive } from 'vue'
 import { useRouter } from 'vue-router'
-import { Timesheet, useTimesheetStore } from '../../stores/timesheets'
+import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
 import TimesheetHeader from '../../components/timesheets/TimesheetHeader.vue'
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
 import TimesheetFilters from '../../components/timesheets/TimesheetFilters.vue'
 import TimesheetList from '../../components/timesheets/TimesheetList.vue'
 import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
-import {
-  PlusIcon,
-  ClockIcon,
-  CurrencyDollarIcon,
-  DocumentTextIcon,
-  ChartBarIcon,
-  BoltIcon
-} from '@heroicons/vue/24/outline'
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
 const clientStore = useClientStore()
 
-const periodFilter = ref('current')
+/* const periodFilter = ref('current')
 const statusFilter = ref('')
 const customStartDate = ref('')
-const customEndDate = ref('')
+const customEndDate = ref('') */
 const showQuickInvoiceModal = ref(false)
 
 const quickInvoiceForm = reactive({
@@ -107,15 +99,6 @@ const createNewTimesheet = async () => {
     router.push(`/timesheets/${timesheet.id}`)
   }
 }
-
-/* const generateInvoice = async (timesheet: Timesheet) => {
-  if (confirm('Générer une facture pour cette feuille de temps ?')) {
-    const invoice = await timesheetStore.generateInvoiceFromTimesheet(timesheet.id)
-    if (invoice) {
-      router.push(`/invoices/${invoice.id}`)
-    }
-  }
-} */
 
 const createQuickInvoice = async () => {
   const invoice = await timesheetStore.createQuickInvoice(quickInvoiceForm)

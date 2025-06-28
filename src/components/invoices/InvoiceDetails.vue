@@ -79,7 +79,10 @@ import { toRef } from 'vue'
 const clientStore = useClientStore()
 const props = defineProps<{
   form: {
-    invoice_date: any; invoice_number: string; client_id: string; issue_date: string; due_date: string 
+    invoice_number: string;
+    client_id: string;
+    issue_date: string;
+    due_date: string
 }
   errors: { [key: string]: string }
 }>()

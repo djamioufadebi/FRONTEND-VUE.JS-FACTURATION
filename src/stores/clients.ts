@@ -57,7 +57,7 @@ export const useClientStore = defineStore('clients', () => {
           type: client.type || null,
           postal_code: client.postal_code || null,
           country: client.country || null,
-          currency: client.currency || null, 
+          currency: client.currency || null,
           created_at: client.created_at || new Date().toISOString(),
           updated_at: client.updated_at || new Date().toISOString(),
         }))
@@ -77,7 +77,6 @@ export const useClientStore = defineStore('clients', () => {
       loading.value = true
       error.value = null
       const response = await api.get(`/clients/${id}`)
-      // Vérifiez si response.data contient un objet encapsulé
       const clientData = response.data.data || response.data // Ajustez selon la structure de votre API
       if (clientData && typeof clientData === 'object' && 'id' in clientData) {
         currentClient.value = {

@@ -1,4 +1,3 @@
-// src/stores/navigation.ts
 import { defineStore } from 'pinia'
 import { HomeIcon, ClockIcon, UsersIcon, DocumentTextIcon, CurrencyDollarIcon, ChartBarIcon, CogIcon, UserGroupIcon } from '@heroicons/vue/24/outline'
 

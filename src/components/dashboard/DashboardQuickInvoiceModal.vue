@@ -20,7 +20,6 @@
                 <div>
                   <label class="form-label">Montant *</label>
                   <div class="relative">
-                    <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
                     <input
                       v-model.number="quickInvoiceForm.amount"
                       type="number"
@@ -60,8 +59,7 @@
             type="button"
             @click="$emit('create', quickInvoiceForm)"
             :disabled="loading"
-            class="btn-primary mr-3"
-          >
+            class="btn-primary mr-3">
             <span v-if="loading">Création...</span>
             <span v-else>Créer la facture</span>
           </button>
@@ -80,7 +78,7 @@
 
 <script setup lang="ts">
 import { reactive, defineProps, defineEmits } from 'vue'
-import { useTimesheetStore } from '../../stores/timesheets'
+/* import { useTimesheetStore } from '../../stores/timesheets' */
 
 const props = defineProps<{
   show: boolean
@@ -89,7 +87,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits(['create', 'close'])
 
-const timesheetStore = useTimesheetStore()
+/* const timesheetStore = useTimesheetStore() */
 
 const quickInvoiceForm = reactive({
   client_id: '',

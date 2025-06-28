@@ -11,9 +11,7 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { useInvoiceStore } from '../../stores/invoices'
 import type { Invoice } from '../../stores/invoices'
 import InvoiceHeader from '../../components/invoices/InvoiceHeader.vue'
-import InvoiceFilters from '../../components/invoices/InvoiceFilters.vue'
 import InvoiceList from '../../components/invoices/InvoiceList.vue'
-import { PlusIcon } from '@heroicons/vue/24/outline'
 
 const invoiceStore = useInvoiceStore()
 
@@ -83,41 +81,6 @@ const filteredInvoices = computed(() => {
   )
 })
 
-const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleDateString('fr-CA', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  })
-}
-
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', {
-    style: 'currency',
-    currency: 'CAD'
-  }).format(amount)
-}
-
-const getStatusClass = (status: string) => {
-  const classes = {
-    draft: 'bg-gray-100 text-gray-800',
-    sent: 'bg-blue-100 text-blue-800',
-    paid: 'bg-green-100 text-green-800',
-    overdue: 'bg-red-100 text-red-800'
-  }
-  return classes[status as keyof typeof classes] || classes.draft
-}
-
-const getStatusLabel = (status: string) => {
-  const labels = {
-    draft: 'Brouillon',
-    sent: 'Envoyée',
-    paid: 'Payée',
-    overdue: 'Échue'
-  }
-  return labels[status as keyof typeof labels] || status
-}
-
 const downloadPDF = async (invoice: Invoice) => {
   const pdfBlob = await invoiceStore.generatePDF(invoice.id)
   if (pdfBlob) {
@@ -161,4 +124,4 @@ onMounted(() => {
     user_id: userId.value ?? undefined
   })
 })
-</script> 
+</script>

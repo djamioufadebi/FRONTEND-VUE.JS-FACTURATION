@@ -5,32 +5,41 @@
       <p class="text-gray-600">Configurez votre compte et vos préférences</p>
     </div>
 
-    <!-- Profile Settings -->
     <div class="card">
       <div class="card-header">
         <h3 class="text-lg font-medium text-gray-900">Profil utilisateur</h3>
       </div>
       <div class="card-body space-y-4">
         <div>
-          <label class="form-label">Nom complet</label>
+          <label class="form-label">Nom</label>
           <input
-            v-model="profileForm.name"
+            v-model="profileForm.first_name"
             type="text"
             class="form-input"
             readonly
           />
         </div>
 
-       <!--  <div>
+         <div>
+          <label class="form-label">Prénom (s)</label>
+          <input
+            v-model="profileForm.last_name"
+            type="text"
+            class="form-input"
+            readonly
+          />
+        </div>
+
+       <div>
           <label class="form-label">Email</label>
           <input
             v-model="profileForm.email"
             type="email"
             class="form-input"
-            :value="authStore.user?.email"
             readonly
           />
-        </div> -->
+        </div>
+        <!-- :value="authStore.user?.email" -->
 
         <div>
           <button class="btn-primary" disabled>
@@ -52,7 +61,7 @@
         <div>
           <label class="form-label">Nom de l'entreprise</label>
           <input
-            v-model="companyForm.name"
+            v-model="companyForm.company_name"
             type="text"
             class="form-input"
             placeholder="Votre entreprise"
@@ -234,35 +243,39 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed } from 'vue'
-import { useAuthStore } from '../stores/auth'
-
-const authStore = useAuthStore()
+import { reactive, computed } from 'vue';
 
 const profileForm = reactive({
-  name: '',
-  email: ''
-})
+  first_name: '',
+  last_name: '',
+  email: '',
+});
 
 const companyForm = reactive({
-  name: '',
+  company_name: '',
   address: '',
   phone: '',
-  email: ''
-})
+  email: '',
+  gst_number : '',
+  qst_number : '',
+  billing_email : '',
+  founded_at : '',
+  employee_count : '',
+  industry : ''
+});
 
 const taxForm = reactive({
   tps: 5.0,
-  tvq: 9.975
-})
+  tvq: 9.975,
+});
 
 const notificationForm = reactive({
   email: true,
   overdue_reminders: true,
-  monthly_reports: false
-})
+  monthly_reports: false,
+});
 
 const totalTaxRate = computed(() => {
-  return (taxForm.tps + taxForm.tvq).toFixed(3)
-})
+  return (taxForm.tps + taxForm.tvq).toFixed(3);
+});
 </script>
