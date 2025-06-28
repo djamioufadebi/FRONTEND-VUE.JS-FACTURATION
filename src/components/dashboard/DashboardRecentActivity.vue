@@ -80,6 +80,8 @@ const props = defineProps<{
   getCategoryInfo: (category: string) => { name: string; color: string }
 }>()
 
+void props.recentInvoices;
+
 /* const expenseStore = useExpenseStore()
 const { getCategoryInfo } = expenseStore  */
 </script>

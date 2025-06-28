@@ -22,7 +22,7 @@
           <dt class="text-sm font-medium text-gray-500">Permissions</dt>
           <dd class="mt-1">
             <div class="flex flex-wrap gap-1">
-              <span v-for="permission in user.permissions" :key="permission" 
+              <span v-for="permission in user.permissions" :key="permission"
                     class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-blue-100 text-blue-800">
                 {{ permission }}
               </span>
@@ -39,7 +39,7 @@ import { defineProps } from 'vue'
 import { useUserStore } from '../../stores/users'
 import type { User } from '../../stores/users'
 
-const props = defineProps<{
+defineProps<{
   user: User
 }>()
 

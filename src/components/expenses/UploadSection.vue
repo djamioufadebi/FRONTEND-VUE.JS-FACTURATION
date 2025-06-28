@@ -52,8 +52,8 @@
 </template>
 
 <script setup lang="ts">
-import { ref, defineEmits, defineProps } from 'vue'
-import { PhotoIcon, XMarkIcon } from '@heroicons/vue/24/outline'
+import {  defineEmits, defineProps } from 'vue'
+import { PhotoIcon } from '@heroicons/vue/24/outline'
 import { useExpenseStore } from '../../stores/expenses'
 
 const emit = defineEmits(['remove-picture'])

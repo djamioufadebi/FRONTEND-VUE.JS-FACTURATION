@@ -132,7 +132,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, defineProps, defineEmits, watch } from 'vue'
+import { ref, computed, defineProps, defineEmits} from 'vue'
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 import DropdownButton from '../ui/DropdownButton.vue'
 import InvoiceFilters from './InvoiceFilters.vue'

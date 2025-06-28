@@ -54,8 +54,8 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-
-const props = defineProps<{
+/* const props = */
+ defineProps<{
   totalHoursThisWeek: number
   totalBillableHoursThisWeek: number
   totalAmountThisWeek: number

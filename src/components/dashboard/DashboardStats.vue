@@ -21,7 +21,7 @@
             <p class="text-2xl font-bold text-gray-900">{{ invoicesCount }}</p>
           </div>
           <div class="h-12 w-12 bg-success-100 rounded-lg flex items-center justify-center">
-            <DocumentTextIcon class="h-6 w-6 text-success-600" />
+            <!-- <DocumentTextIcon class="h-6 w-6 text-success-600" /> -->
           </div>
         </div>
       </div>
@@ -34,7 +34,7 @@
             <p class="text-2xl font-bold text-gray-900">{{ formatCurrency(totalRevenue) }}</p>
           </div>
           <div class="h-12 w-12 bg-warning-100 rounded-lg flex items-center justify-center">
-            <CurrencyDollarIcon class="h-6 w-6 text-warning-600" />
+            <!-- <CurrencyDollarIcon class="h-6 w-6 text-warning-600" /> -->
           </div>
         </div>
       </div>
@@ -47,7 +47,7 @@
             <p class="text-2xl font-bold text-red-600">{{ formatCurrency(totalExpenses) }}</p>
           </div>
           <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
-            <ArrowTrendingDownIcon class="h-6 w-6 text-red-600" />
+            <!-- <ArrowTrendingDownIcon class="h-6 w-6 text-red-600" /> -->
           </div>
         </div>
       </div>
@@ -56,24 +56,16 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps } from 'vue'
-import { useInvoiceStore } from '../../stores/invoices'
-import { useExpenseStore } from '../../stores/expenses'
-import {
-  UsersIcon,
-  DocumentTextIcon,
-  CurrencyDollarIcon,
-  ArrowTrendingDownIcon
-} from '@heroicons/vue/24/outline'
+import { defineProps } from 'vue';
+import { UsersIcon } from '@heroicons/vue/24/outline';
 
-const props = defineProps<{
-  clientsCount: number
-  invoicesCount: number
-  totalRevenue: number
-  totalExpenses: number
-  formatCurrency: (amount: number) => string
-}>()
-
-const invoiceStore = useInvoiceStore()
-const expenseStore = useExpenseStore()
+/* const props =  */
+defineProps<{
+  clientsCount: number;
+  invoicesCount: number;
+  totalRevenue: number;
+  totalExpenses: number;
+  formatCurrency: (amount: number) => string;
+}>();
+/* void props.clientsCount; */
 </script>

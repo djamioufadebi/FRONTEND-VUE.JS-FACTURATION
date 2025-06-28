@@ -91,7 +91,7 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue'
+import { defineProps } from 'vue'
 
 defineProps<{
   invoice: any

@@ -64,7 +64,7 @@
 
         <div class="text-center">
           <p class="text-sm text-gray-600">
-            Pas encore de compte ? 
+            Pas encore de compte ?
             <router-link to="/register" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
               Inscrivez-vous ici
             </router-link>
@@ -76,7 +76,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../../stores/auth'
 
@@ -93,35 +93,35 @@ const validateForm = () => {
   emailError.value = ''
   passwordError.value = ''
   error.value = ''
-  
+
   if (!email.value) {
     emailError.value = 'L\'email est requis'
     return false
   }
-  
+
   if (!email.value.includes('@')) {
     emailError.value = 'L\'email doit être valide'
     return false
   }
-  
+
   if (!password.value) {
     passwordError.value = 'Le mot de passe est requis'
     return false
   }
-  
+
   if (password.value.length < 6) {
     passwordError.value = 'Le mot de passe doit contenir au moins 6 caractères'
     return false
   }
-  
+
   return true
 }
 
 const handleLogin = async () => {
   if (!validateForm()) return
-  
+
   const success = await authStore.login(email.value, password.value)
-  
+
   if (success) {
     router.push('/')
   } else {
@@ -129,18 +129,9 @@ const handleLogin = async () => {
   }
 }
 
-/* onMounted(async () => {
-  if (!authStore.isInitialized) {
-    await authStore.initialize()
-  }
-  if (authStore.isAuthenticated) {
-    router.push('/dashboard') 
-  }
-}) */
 </script>
 
 <style scoped>
-/* Ajout de styles spécifiques si nécessaire */
 .form-label {
   display: block;
   margin-bottom: 0.5rem;

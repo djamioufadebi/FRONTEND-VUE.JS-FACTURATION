@@ -18,7 +18,7 @@
         <p class="text-gray-500">Commencez par ajouter votre première dépense</p>
         <div class="mt-4 flex items-center justify-center space-x-4">
           <router-link :to="{ name: 'CreateExpense' }" class="btn-primary">
-            Ajouter 
+            Ajouter
           </router-link>
           <button @click="$emit('update:show-camera-modal', true)" class="btn-secondary">
             Scanner une facture
@@ -67,10 +67,10 @@
               </span>
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-              {{ formatDate(expense.invoice_date) }}
+              {{formatDate(expense.invoice_date) }}
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
-              <div class="text-sm font-medium text-gray-900">{{ formatCurrency(expense.amount, expense.currency) }} {{ expense.currency }}</div>
+              <div class="text-sm font-medium text-gray-900">{{ formatCurrency(expense.amount, expense.currency) }}</div>
             </td>
             <td class="px-6 py-4 whitespace-nowrap">
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -102,12 +102,12 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed } from 'vue'
 import { useExpenseStore } from '../../stores/expenses'
-import type { Expense } from '../../stores/expenses'
-import { DocumentTextIcon, PhotoIcon } from '@heroicons/vue/24/outline'
+
+import {  PhotoIcon } from '@heroicons/vue/24/outline'
 import { useExpenseView } from '../../composables/useExpenseView'
-import DropdownButton from '../../components/ui/DropdownButton.vue' 
+import DropdownButton from '../../components/ui/DropdownButton.vue'
 
 const expenseStore = useExpenseStore()
 const { formatDate, formatCurrency, deleteExpense } = useExpenseView()

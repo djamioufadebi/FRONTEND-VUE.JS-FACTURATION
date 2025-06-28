@@ -23,10 +23,10 @@
 
 <script setup lang="ts">
 import { defineProps, computed } from 'vue'
-import { PhotoIcon, ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
-import {getImageRealUrl, ImageUrl} from '../../services/api'
-
-const props = defineProps<{
+import { PhotoIcon } from '@heroicons/vue/24/outline'
+/* import {getImageRealUrl, ImageUrl} from '../../services/api' */
+/* const props = */
+ defineProps<{
   expense: any
 }>()
 

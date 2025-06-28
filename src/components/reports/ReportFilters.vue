@@ -39,15 +39,13 @@
         <div class="flex items-center space-x-2">
             <!-- v-if="hasReport" -->
           <button @click="$emit('export-pdf')" class="btn-secondary">
-            <!-- <DocumentArrowDownIcon class="h-5 w-5 mr-2" /> -->
+
             Export PDF
           </button>
           <button @click="$emit('export-excel')" class="btn-secondary">
-            <!-- <TableCellsIcon class="h-5 w-5 mr-2" />  -->
             Export Excel
           </button>
           <button @click="$emit('show-email-modal')" class="btn-secondary">
-            <!-- <EnvelopeIcon class="h-5 w-5 mr-2" />  -->
             Envoyer par email
           </button>
         </div>
@@ -82,7 +80,7 @@ const props = withDefaults(defineProps<{
   hasReport: false
 })
 
-const { filters, loading, hasReport } = props
+ const { filters, loading } = props
 
 defineEmits(['generate-report', 'export-pdf', 'export-excel', 'show-email-modal'])
 </script>

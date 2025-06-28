@@ -41,7 +41,7 @@ const notes = ref(props.timesheet.notes || '')
 
 const saveNotes = () => {
   console.log('Notes sauvegardées:', notes.value)
-  // Implémentez l'appel API ici, ex. : timesheetStore.updateTimesheet(props.timesheet.id, { notes: notes.value })
+
 }
 
 </script>

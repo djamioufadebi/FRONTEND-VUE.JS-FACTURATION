@@ -36,8 +36,8 @@
 import { ref, onMounted, watch } from 'vue'
 import { useAuthStore } from '../../stores/auth'
 import Pagination from '../../components/ui/Pagination.vue'
-
-const props = defineProps<{
+/* const props = */
+ defineProps<{
   invoiceId?: number // Optionnel, car ce n'est plus un filtre spécifique
 }>()
 

@@ -30,10 +30,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { ref, computed} from 'vue'
 import { useClientStore } from '../../stores/clients'
 import type { Client } from '../../types'
-import { debounce } from 'lodash'
+/* import { debounce } from 'lodash' */
 import { PlusIcon } from '@heroicons/vue/24/outline'
 import ClientFilters from '../../components/clients/ClientFilters.vue'
 import ClientTable from '../../components/clients/ClientTable.vue'
@@ -44,9 +44,6 @@ const statusFilter = ref('')
 const dateFilter = ref('')
 const hourlyRateFilter = ref<number | null>(null)
 
-const debounceSearch = debounce(() => {
-  // À adapter si les filtres sont gérés côté serveur
-}, 300)
 
 const filteredClients = computed(() => {
   let clients = clientStore.clients || []

@@ -9,9 +9,9 @@
           <dt class="text-sm font-medium text-gray-500">Widgets actifs</dt>
           <dd class="mt-1">
             <div class="flex flex-wrap gap-1" v-if="user.dashboard_preferences && user.dashboard_preferences.widgets">
-              <span 
-                    v-for="widget in user.dashboard_preferences.widgets" 
-                    :key="widget" 
+              <span
+                    v-for="widget in user.dashboard_preferences.widgets"
+                    :key="widget"
                     class="inline-flex items-center px-2 py-1 rounded text-xs font-medium bg-green-100 text-green-800">
                 {{ getWidgetName(widget) }}
               </span>
@@ -42,7 +42,7 @@
 import { defineProps } from 'vue'
 import type { User } from '../../stores/users'
 
-const props = defineProps<{
+ defineProps<{
   user: User
 }>()
 

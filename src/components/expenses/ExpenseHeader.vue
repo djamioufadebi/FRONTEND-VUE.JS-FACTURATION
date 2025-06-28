@@ -23,13 +23,13 @@
 </template>
 
 <script setup lang="ts">
-import { defineComponent, ref } from 'vue'
-import { PlusIcon, CameraIcon } from '@heroicons/vue/24/outline'
-import { useExpenseStore } from '../../stores/expenses'
+import { ref } from 'vue'
+
+/* import { useExpenseStore } from '../../stores/expenses' */
 
 defineEmits(['update:show-camera-modal'])
 
-const expenseStore = useExpenseStore()
+/* const expenseStore = useExpenseStore() */
 const showCameraModal = ref(false)
 
 defineExpose({ showCameraModal })

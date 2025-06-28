@@ -19,14 +19,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
 import Sidebar from './Sidebar.vue'
 import Header from './Header.vue'
-import Footer from './Footer.vue'
 import { useSidebarStore } from '../stores/sidebar'
 
 const sidebarStore = useSidebarStore()
-const route = useRoute()
+/* const route = useRoute() */
 
 const isOpen = computed(() => sidebarStore.isOpen)
 const isCollapsed = computed(() => sidebarStore.isCollapsed)

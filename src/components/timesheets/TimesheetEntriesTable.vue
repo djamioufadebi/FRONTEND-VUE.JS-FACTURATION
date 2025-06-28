@@ -137,9 +137,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, defineProps, defineEmits } from 'vue'
-import { PlusIcon, PencilIcon, TrashIcon, CheckIcon, XMarkIcon } from '@heroicons/vue/24/outline'
-
+import {  defineProps, defineEmits } from 'vue'
+import { PlusIcon, PencilIcon, XMarkIcon, TrashIcon } from '@heroicons/vue/24/outline'
+/* , PencilIcon, XMarkIcon, TrashIcon  */
 defineProps<{
   timesheet: { entries?: any[]; client_id?: number }
   clients: any[]
@@ -179,7 +179,4 @@ const updateTotal = () => emit('update-total')
 const saveEntry = () => emit('save-entry')
 const deleteEntry = (index: number) => emit('delete-entry', index)
 
-/* onMounted(() => {
-  console.log('Props dans TimesheetEntriesTable:', $props)
-}) */
 </script>

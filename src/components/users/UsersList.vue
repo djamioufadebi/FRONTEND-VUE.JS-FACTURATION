@@ -94,12 +94,12 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue'
+import { defineProps} from 'vue'
 import { useUserStore } from '../../stores/users'
 import type { User } from '../../stores/users'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
 
-const props = defineProps<{
+ defineProps<{
   users: User[]
 }>()
 

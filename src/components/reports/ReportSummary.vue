@@ -8,7 +8,7 @@
             <p class="text-2xl font-bold text-green-600">{{ formatCurrency(reportData.summary.revenue) }}</p>
           </div>
           <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-            <ArrowTrendingUpIcon class="h-6 w-6 text-green-600" />
+
           </div>
         </div>
       </div>
@@ -21,7 +21,6 @@
             <p class="text-2xl font-bold text-red-600">{{ formatCurrency(reportData.summary.expenses) }}</p>
           </div>
           <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
-            <ArrowTrendingDownIcon class="h-6 w-6 text-red-600" />
           </div>
         </div>
       </div>
@@ -62,13 +61,32 @@
 </template>
 
 <script setup lang="ts">
-import { ArrowTrendingUpIcon, ArrowTrendingDownIcon, CurrencyDollarIcon, ChartBarIcon } from '@heroicons/vue/24/outline'
+import { CurrencyDollarIcon, ChartBarIcon } from '@heroicons/vue/24/outline';
+
+interface ReportData {
+  invoices: {
+    count: number;
+    total: number;
+    by_status: { [key: string]: { count: number; total: number } };
+    by_client: { client_name: string; count: number; total: number }[];
+  };
+  expenses: {
+    count: number;
+    total: number;
+    by_category: { [key: string]: { count: number; total: number } };
+  };
+  summary: {
+    revenue: number;
+    expenses: number;
+    profit: number;
+    profit_margin: number
+  };
+}
+
 defineProps<{
-  reportData: ReportData
-}>()
-const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+  reportData: ReportData;
+}>();
+
+const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount);
 </script>
 
-<style scoped>
-/* Styles hérités */
-</style>

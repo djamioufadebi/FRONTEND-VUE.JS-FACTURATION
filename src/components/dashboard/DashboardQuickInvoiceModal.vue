@@ -78,16 +78,14 @@
 
 <script setup lang="ts">
 import { reactive, defineProps, defineEmits } from 'vue'
-/* import { useTimesheetStore } from '../../stores/timesheets' */
 
-const props = defineProps<{
+ defineProps<{
   show: boolean
   clients: any[]
   loading: boolean
 }>()
 const emit = defineEmits(['create', 'close'])
 
-/* const timesheetStore = useTimesheetStore() */
 
 const quickInvoiceForm = reactive({
   client_id: '',

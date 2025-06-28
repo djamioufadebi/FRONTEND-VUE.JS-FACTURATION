@@ -45,10 +45,9 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { watch } from 'vue'
 import { debounce } from 'lodash'
 import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline'
-import type { ClientFilters } from '../../types'
 
 const emit = defineEmits(['update:filters'])
 

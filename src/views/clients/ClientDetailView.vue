@@ -21,16 +21,15 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute} from 'vue-router'
 import { useClientStore } from '../../stores/clients'
 import ClientHeader from '../../components/clients/ClientHeader.vue'
 import ClientInfo from '../../components/clients/ClientInfo.vue'
 import ClientStats from '../../components/clients/ClientStats.vue'
 import ClientInvoices from '../../components/clients/ClientInvoices.vue'
-import { formatDate } from '../../utils/date'
 
 const route = useRoute()
-const router = useRouter()
+/* const router = useRouter() */
 const clientStore = useClientStore()
 
 const editMode = ref(false)

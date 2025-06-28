@@ -1,9 +1,9 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { createPinia } from 'pinia'
+/* import { createPinia } from 'pinia' */
 
 // Créez une instance de Pinia
-const pinia = createPinia()
+/* const pinia = createPinia() */
 
 const routes = [
   {
