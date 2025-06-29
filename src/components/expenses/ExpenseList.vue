@@ -106,11 +106,15 @@ import { computed } from 'vue'
 import { useExpenseStore } from '../../stores/expenses'
 
 import {  PhotoIcon } from '@heroicons/vue/24/outline'
-import { useExpenseView } from '../../composables/useExpenseView'
+import {  DocumentTextIcon } from '@heroicons/vue/24/outline'
+
+ import { useExpenseView } from '../../composables/useExpenseView'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
 
 const expenseStore = useExpenseStore()
-const { formatDate, formatCurrency, deleteExpense } = useExpenseView()
+ const { deleteExpense } = useExpenseView()
+ const { formatCurrency } = useExpenseView()
+ const {formatDate} = useExpenseView()
 
 const filteredExpenses = computed(() => expenseStore.expenses)
 

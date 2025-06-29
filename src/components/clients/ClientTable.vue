@@ -119,16 +119,7 @@ defineProps<{
 
 defineEmits(['delete'])
 </script>
-
-<style scoped>
-.card {
-  @apply bg-white shadow rounded-lg;
-}
-.card-body {
-  @apply p-6;
-}
-</style>
- -->
+-->
 
 <template>
   <div v-if="loading" class="card-body">
@@ -198,40 +189,13 @@ defineEmits(['delete'])
           <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
             <div class="text-sm text-gray-500">{{ formatDate(client.created_at) }}</div>
           </td>
-          <td class="px-4 py-4 whitespace-nowrap text-right">
-            <Menu as="div" class="relative inline-block text-left">
-              <div>
-                <MenuButton class="inline-flex w-full justify-center gap-x-1.5 rounded-md bg-white px-3 py-2 text-sm font-semibold text-gray-900 shadow-sm ring-1 ring-inset ring-gray-300 hover:bg-gray-50">
-                  Actions
-                  <svg class="-mr-1 h-5 w-5 text-gray-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                    <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
-                  </svg>
-                </MenuButton>
-              </div>
-
-              <transition enter-active-class="transition ease-out duration-100" enter-from-class="transform opacity-0 scale-95" enter-to-class="transform opacity-100 scale-100" leave-active-class="transition ease-in duration-75" leave-from-class="transform opacity-100 scale-100" leave-to-class="transform opacity-0 scale-95">
-                <MenuItems class="absolute right-0 z-10 mt-2 w-56 origin-top-right rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none">
-                  <div class="py-1">
-                    <MenuItem v-slot="{ active = false }">
-                      <router-link :to="`/clients/${client.id}`" :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'block px-4 py-2 text-sm']">
-                        Voir
-                      </router-link>
-                    </MenuItem>
-                    <MenuItem v-slot="{ active = false }">
-                      <router-link :to="`/clients/${client.id}/edit`" :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'block px-4 py-2 text-sm']">
-                        Modifier
-                      </router-link>
-                    </MenuItem>
-                    <MenuItem v-slot="{ active = false }">
-                      <button @click="$emit('delete', client)" :class="[active ? 'bg-gray-100 text-gray-900' : 'text-gray-700', 'block w-full text-left px-4 py-2 text-sm text-red-600']">
-                        Supprimer
-                      </button>
-                    </MenuItem>
-                  </div>
-                </MenuItems>
-              </transition>
-            </Menu>
-          </td>
+          <td class="px-6 py-4 whitespace-nowrap text-right">
+            <DropdownButton button-text="Actions" :items="[
+                { label: 'Voir', type: 'router-link', to: `/clients/${client.id}/show`, colorClass: 'text-primary-600' },
+                { label: 'Modifier', type: 'router-link', to: `/clients/${client.id}/edit`, colorClass: 'text-yellow-600' },
+                { label: 'Supprimer', action: () => client && $emit('delete', client), colorClass: 'text-red-600' }
+              ]" />
+        </td>
         </tr>
       </tbody>
     </table>
@@ -242,6 +206,7 @@ defineEmits(['delete'])
 import { UsersIcon } from '@heroicons/vue/24/outline';
 import { formatDate } from '../../utils/date';
 import type { Client } from '../../types';
+import DropdownButton from '../../components/ui/DropdownButton.vue'
 
 defineProps<{
   filteredClients: Client[];

@@ -61,7 +61,8 @@
 </template>
 
 <script setup lang="ts">
-import { CurrencyDollarIcon, ChartBarIcon } from '@heroicons/vue/24/outline';
+import { CurrencyDollarIcon } from '@heroicons/vue/24/outline';
+import { ChartBarIcon } from '@heroicons/vue/24/outline';
 
 interface ReportData {
   invoices: {

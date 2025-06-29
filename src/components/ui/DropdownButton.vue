@@ -26,7 +26,10 @@
 </template>
 
 <script setup lang="ts">
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
+import { Menu } from '@headlessui/vue'
+import {  MenuButton } from '@headlessui/vue'
+import { MenuItem } from '@headlessui/vue'
+import { MenuItems } from '@headlessui/vue'
 
 defineProps<{
   buttonText: string

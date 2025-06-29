@@ -47,11 +47,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useExpenseStore } from '../../stores/expenses'
-import {
-  CurrencyDollarIcon,
-  DocumentTextIcon,
-  ChartBarIcon
-} from '@heroicons/vue/24/outline'
+import { CurrencyDollarIcon} from '@heroicons/vue/24/outline'
+import {  DocumentTextIcon} from '@heroicons/vue/24/outline'
+import { ChartBarIcon} from '@heroicons/vue/24/outline'
 
 const expenseStore = useExpenseStore()
 

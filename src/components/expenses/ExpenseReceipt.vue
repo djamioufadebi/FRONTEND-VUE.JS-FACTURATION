@@ -23,8 +23,10 @@
 
 <script setup lang="ts">
 import { defineProps, computed } from 'vue'
+import { ArrowTopRightOnSquareIcon } from '@heroicons/vue/24/outline'
 import { PhotoIcon } from '@heroicons/vue/24/outline'
-/* import {getImageRealUrl, ImageUrl} from '../../services/api' */
+ import { ImageUrl} from '../../services/api'
+
 /* const props = */
  defineProps<{
   expense: any
@@ -32,8 +34,8 @@ import { PhotoIcon } from '@heroicons/vue/24/outline'
 
 // Utiliser une variable d'environnement pour construire l'URL
 const getImageUrl = computed(() => {
-  const baseUrl =  'http://127.0.0.1:8000'
-  //const baseUrl =  ImageUrl
+  //const baseUrl =  'http://127.0.0.1:8000'
+  const baseUrl =  ImageUrl
   return (path: string) => `${baseUrl}${path}`
 })
 </script>

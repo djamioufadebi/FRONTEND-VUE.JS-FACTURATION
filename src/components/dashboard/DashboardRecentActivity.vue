@@ -82,6 +82,6 @@ const props = defineProps<{
 
 void props.recentInvoices;
 
-/* const expenseStore = useExpenseStore()
-const { getCategoryInfo } = expenseStore  */
+/* const expenseStore = useExpenseStore() */
+/* const { getCategoryInfo } = expenseStore   */
 </script>

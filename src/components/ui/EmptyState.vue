@@ -8,7 +8,6 @@
 </template>
 
 <script setup lang="ts">
-import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 
 defineProps<{
   title: string
@@ -17,8 +16,5 @@ defineProps<{
   iconClass?: string
 }>()
 
-defineDefaults({
-  icon: DocumentTextIcon,
-  iconClass: 'text-gray-400'
-})
+
 </script>

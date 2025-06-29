@@ -56,7 +56,10 @@
 </template>
 
 <script setup lang="ts">
-import { ClockIcon, CurrencyDollarIcon, DocumentTextIcon, ChartBarIcon } from '@heroicons/vue/24/outline'
+import { ClockIcon} from '@heroicons/vue/24/outline'
+import { CurrencyDollarIcon } from '@heroicons/vue/24/outline'
+import { DocumentTextIcon } from '@heroicons/vue/24/outline'
+import { ChartBarIcon } from '@heroicons/vue/24/outline'
 defineProps<{
   totalHours: number
   totalBillableHours: number

@@ -4,7 +4,7 @@
       <div class="flex items-center justify-between">
         <h3 class="text-lg sm:text-xl font-medium text-gray-900">Factures récentes</h3>
         <router-link :to="`/invoices/create?client=${client.id}`" class="btn-primary">
-          Nouvelle facture
+          Nouvelle
         </router-link>
       </div>
     </div>

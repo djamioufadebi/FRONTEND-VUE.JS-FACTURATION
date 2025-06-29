@@ -38,6 +38,7 @@ import { PlusIcon } from '@heroicons/vue/24/outline'
 import ClientFilters from '../../components/clients/ClientFilters.vue'
 import ClientTable from '../../components/clients/ClientTable.vue'
 
+
 const clientStore = useClientStore()
 const searchQuery = ref('')
 const statusFilter = ref('')

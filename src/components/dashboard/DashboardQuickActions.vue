@@ -9,7 +9,7 @@
           <div>
             <p class="text-sm font-medium text-gray-600">Temps cette semaine</p>
             <p class="text-lg font-bold text-gray-900">00h</p>
-            <!-- {{ totalHoursThisWeek }} -->
+             {{ totalHoursThisWeek }}
           </div>
         </div>
       </div>
@@ -59,11 +59,11 @@
 <script setup lang="ts">
 import { defineEmits } from 'vue'
 /* defineProps, */
-/* import { useTimesheetStore } from '../../stores/timesheets' */
+/*  import { useTimesheetStore } from '../../stores/timesheets' */
 
-/* const props = defineProps<{
+  defineProps<{
   totalHoursThisWeek: number
-}>() */
+}>()
 const emit = defineEmits(['show-quick-invoice'])
 /* const timesheetStore = useTimesheetStore() */
 </script>

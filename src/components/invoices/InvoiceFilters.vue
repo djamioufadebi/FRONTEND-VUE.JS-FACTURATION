@@ -108,7 +108,8 @@ const dueDate = ref(props.dueDate)
 const userId = ref(props.userId)
 
 const authStore = useAuthStore()
-const isAdmin = computed(() => authStore.user?.role === 'admin')
+
+const isAdmin = computed(() => authStore.user?.roles?.includes('admin') ?? false);
 const isLargeScreen = ref(window.innerWidth >= 768)
 const isAdvancedOpen = ref(false)
 

@@ -138,8 +138,11 @@
 
 <script setup lang="ts">
 import {  defineProps, defineEmits } from 'vue'
-import { PlusIcon, PencilIcon, XMarkIcon, TrashIcon } from '@heroicons/vue/24/outline'
-/* , PencilIcon, XMarkIcon, TrashIcon  */
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { PencilIcon } from '@heroicons/vue/24/outline'
+import {  XMarkIcon} from '@heroicons/vue/24/outline'
+import {  TrashIcon } from '@heroicons/vue/24/outline'
+
 defineProps<{
   timesheet: { entries?: any[]; client_id?: number }
   clients: any[]

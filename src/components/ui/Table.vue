@@ -5,7 +5,7 @@
       <div class="hidden sm:block">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
-            
+
             <tr>
               <th v-for="column in columns" :key="column.key" :scope="column.scope || 'col'" :class="['px-6 py-4 text-left text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider', column.headerClass]">
                 {{ column.label }}
@@ -33,7 +33,7 @@
           </div>
         </div>
       </div>
-    
+
     </div>
   </div>
 </template>

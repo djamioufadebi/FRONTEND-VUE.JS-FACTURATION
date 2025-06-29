@@ -229,7 +229,7 @@
             Supprimer toutes les données
           </button>
 
-          <button class="btn-danger" disabled>
+          <button class="btn-danger ml-3" disabled>
             Supprimer le compte
           </button>
         </div>

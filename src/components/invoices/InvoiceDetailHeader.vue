@@ -29,7 +29,8 @@
 
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue'
-import { ArrowDownTrayIcon, EnvelopeIcon } from '@heroicons/vue/24/outline'
+import { ArrowDownTrayIcon } from '@heroicons/vue/24/outline'
+import {  EnvelopeIcon } from '@heroicons/vue/24/outline'
 
 defineProps<{
   invoice: any

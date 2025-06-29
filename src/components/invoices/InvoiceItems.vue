@@ -5,7 +5,6 @@
         <h3 class="text-lg font-medium text-gray-900">Lignes de facture</h3>
         <button type="button" @click="addItem" class="btn-secondary">
           <PlusIcon class="h-5 w-5 mr-2" />
-          Ajouter une ligne
         </button>
       </div>
     </div>
@@ -77,7 +76,8 @@
 
 <script setup lang="ts">
 import { toRef } from 'vue'
-import { PlusIcon, TrashIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { TrashIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps<{
   form: { items: { description: string; quantity: number; unit_price: number; total: number }[] }

@@ -80,7 +80,9 @@ const props = withDefaults(defineProps<{
   hasReport: false
 })
 
- const { filters, loading } = props
+ const { filters } = props
+ const { loading } = props
+ //,
 
 defineEmits(['generate-report', 'export-pdf', 'export-excel', 'show-email-modal'])
 </script>

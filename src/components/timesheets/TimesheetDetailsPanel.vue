@@ -10,7 +10,7 @@
       </div>
       <div>
         <h4 class="text-sm font-medium text-gray-700">Client</h4>
-        <p class="text-sm text-gray-900">{{ getClientName(timesheet.client_id) }}</p>
+        <p class="text-sm text-gray-900">{{ timesheet.client_id ? getClientName(timesheet.client_id) : 'Aucun client associé' }}</p>
       </div>
       <div>
         <h4 class="text-sm font-medium text-gray-700">Historique</h4>
@@ -40,8 +40,13 @@ const props = defineProps<{
 const notes = ref(props.timesheet.notes || '')
 
 const saveNotes = () => {
-  console.log('Notes sauvegardées:', notes.value)
-
-}
+  if (!props.timesheet || typeof props.timesheet.notes === 'undefined') {
+    console.warn('Timesheet ou notes non définis');
+    return;
+  }
+  // Ajoutez ici l'appel API pour sauvegarder les notes (ex. : api.post('/timesheets/update', { id: timesheet.id, notes: notes.value }))
+  console.log('Notes sauvegardées:', notes.value);
+  // Ajoutez ici l'appel API pour sauvegarder les notes
+};
 
 </script>
