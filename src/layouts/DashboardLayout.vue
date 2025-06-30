@@ -3,7 +3,7 @@
     <Sidebar />
     <div class="flex-1 flex flex-col" :class="{ 'ml-0': !isOpen || isMobile, 'ml-64': isOpen && !isCollapsed, 'ml-16': isOpen && isCollapsed }">
       <Header :current-page-title="pageConfig[$route.path]?.title" :current-page-description="pageConfig[$route.path]?.description" />
-      <main class="flex-1 p-6 ml-3 mt-16 pb-16"> <!-- Ajusté pour éviter le chevauchement -->
+      <main class="flex-1 p-6 ml-3 mt-16 pb-06"> <!-- Ajusté pour éviter le chevauchement -->
         <router-view />
       </main>
         <!-- <Footer /> -->
