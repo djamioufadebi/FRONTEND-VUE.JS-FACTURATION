@@ -115,7 +115,7 @@
 
         <div class="text-center">
           <p class="text-xs text-gray-600">
-            Déjà un compte ? 
+            Déjà un compte ?
             <router-link to="/login" class="text-blue-600 hover:text-blue-800 font-medium transition-colors duration-200">
               Connectez-vous ici
             </router-link>
@@ -215,7 +215,7 @@ const handleRegister = async () => {
     if (form.value.logo) {
       formData.append('logo', form.value.logo)
     }
-    const response = await authStore.register(formData)
+    const response = await authStore.register(formData, router)
     if (response) {
       router.push('/login')
     } else {

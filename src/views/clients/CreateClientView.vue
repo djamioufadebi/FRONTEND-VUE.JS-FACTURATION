@@ -4,13 +4,13 @@
       <h1 class="text-2xl font-bold text-gray-900">Nouveau Client</h1>
       <p class="text-gray-600 mt-1">Ajoutez un nouveau client à votre liste avec tous les détails nécessaires</p>
     </div>
-    
+
     <form @submit.prevent="handleSubmit" class="space-y-6 bg-white shadow-md rounded-lg p-6 border border-gray-200">
       <div class="card">
         <div class="card-header border-b border-gray-200 pb-3">
           <h3 class="text-lg font-medium text-gray-900">Informations du client</h3>
         </div>
-        
+
         <div class="card-body space-y-6 pt-4">
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
@@ -26,7 +26,7 @@
               />
               <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name }}</p>
             </div>
-            
+
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
               <input
@@ -40,7 +40,7 @@
               />
               <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</p>
             </div>
-            
+
             <div>
               <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
               <input
@@ -54,7 +54,7 @@
               <p v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone }}</p>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
@@ -68,7 +68,7 @@
               />
               <p v-if="errors.address" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
             </div>
-            
+
             <div>
               <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
               <input
@@ -82,7 +82,7 @@
               <p v-if="errors.city" class="mt-1 text-sm text-red-600">{{ errors.city }}</p>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
@@ -96,7 +96,7 @@
               />
               <p v-if="errors.postal_code" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
             </div>
-            
+
             <div>
               <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
               <input
@@ -110,7 +110,7 @@
               <p v-if="errors.country" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
@@ -127,7 +127,7 @@
               </select>
               <p v-if="errors.status" class="mt-1 text-sm text-red-600">{{ errors.status }}</p>
             </div>
-            
+
             <div v-if="isAdmin">
               <label for="user_id" class="block text-sm font-medium text-gray-700">Utilisateur associé</label>
               <select
@@ -145,7 +145,7 @@
               <p v-if="errors.user_id" class="mt-1 text-sm text-red-600">{{ errors.user_id }}</p>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
@@ -160,7 +160,7 @@
               />
               <p v-if="errors.hourly_rate" class="mt-1 text-sm text-red-600">{{ errors.hourly_rate }}</p>
             </div>
-            
+
             <div>
               <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
               <input
@@ -175,7 +175,7 @@
               <p class="text-xs text-gray-500 mt-1">Entrez le code ISO de la devise (ex: EUR, USD, XOF...)</p>
               <p v-if="errors.currency" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
             </div>
-            
+
             <div>
               <label for="default_weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo par défaut</label>
               <input
@@ -189,7 +189,7 @@
               <p v-if="errors.default_weekly_working_hours" class="mt-1 text-sm text-red-600">{{ errors.default_weekly_working_hours }}</p>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo actuelles</label>
@@ -206,11 +206,11 @@
           </div>
         </div>
       </div>
-      
+
       <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
         <p class="text-sm text-red-600">{{ clientStore.error }}</p>
       </div>
-      
+
       <div class="flex items-center justify-end space-x-4">
         <router-link to="/clients" class="btn-secondary px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition-colors">
           Annuler
@@ -237,7 +237,7 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useClientStore } from '../../stores/clients'
-import { useAuthStore } from '../../stores/auth' 
+import { useAuthStore } from '../../stores/auth'
 import type { Client } from '../../stores/clients'
 
 const router = useRouter()
@@ -265,12 +265,13 @@ const authStore = useAuthStore()
   const users = ref<{ id: number; name: string }[]>([])
   const loading = ref(false)
 
-  // Calcul si l'utilisateur est admin avec une vérification robuste
+  // verifier si l'utilisateur est admin avec une vérification robuste
+
   const isAdmin = computed(() => {
-    const user = authStore.user
-    if (!user || !user.roles) return false
-    return Array.isArray(user.roles) ? user.roles.includes('admin') : false
-  })
+    console.log('Roles:', authStore.user?.roles);
+    return authStore.user?.roles?.some(role => role.name === 'admin') ?? false;
+  });
+
 
   // Récupération des utilisateurs (uniquement pour les admins)
   const fetchUsers = async () => {
@@ -355,10 +356,10 @@ const authStore = useAuthStore()
   // Chargement initial et initialisation de l'auth
   onMounted(() => {
     if (!authStore.isInitialized) {
-      authStore.initialize() 
+      authStore.initialize()
     }
     fetchUsers()
-  }) 
+  })
 /*   onMounted(async () => {
     if (!authStore.isInitialized) {
       await authStore.initialize()

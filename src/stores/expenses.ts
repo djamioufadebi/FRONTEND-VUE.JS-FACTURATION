@@ -16,6 +16,7 @@ export interface Expense {
   created_at: string
   updated_at: string
   user_id: number
+  picture?: string | null; // Chemin ou URL
   user?: {
     id: number
     first_name: string

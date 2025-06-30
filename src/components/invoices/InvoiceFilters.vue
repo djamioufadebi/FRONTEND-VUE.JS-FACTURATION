@@ -109,7 +109,10 @@ const userId = ref(props.userId)
 
 const authStore = useAuthStore()
 
-const isAdmin = computed(() => authStore.user?.roles?.includes('admin') ?? false);
+const isAdmin = computed(() => {
+    console.log('Roles:', authStore.user?.roles);
+    return authStore.user?.roles?.some(role => role.name === 'admin') ?? false;
+  });
 const isLargeScreen = ref(window.innerWidth >= 768)
 const isAdvancedOpen = ref(false)
 

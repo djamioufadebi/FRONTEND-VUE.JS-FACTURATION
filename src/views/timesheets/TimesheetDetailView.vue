@@ -10,8 +10,9 @@
       :loading="timesheetStore.loading"
       :format-week-range="formatWeekRange"
       @copy-previous-week="copyPreviousWeek"
-      @generate-invoice="generateInvoice"
+
     />
+    <!--   @generate-invoice="generateInvoice" -->
     <TimesheetOverview :timesheet="timesheet" :format-currency="formatCurrency" :get-status-class="getStatusClass" :get-status-label="getStatusLabel" />
     <TimesheetEntriesTable
       :timesheet="timesheet"
@@ -49,7 +50,7 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted, computed } from 'vue';
-import { useRoute, useRouter } from 'vue-router';
+import { useRoute } from 'vue-router';
 import { useTimesheetStore } from '../../stores/timesheets';
 import { useClientStore } from '../../stores/clients';
 import { useUserStore } from '../../stores/users';
@@ -59,7 +60,7 @@ import TimesheetEntriesTable from '../../components/timesheets/TimesheetEntriesT
 import TimesheetDetailsPanel from '../../components/timesheets/TimesheetDetailsPanel.vue';
 
 const route = useRoute();
-const router = useRouter();
+/* const router = useRouter(); */
 const timesheetStore = useTimesheetStore();
 const clientStore = useClientStore();
 const userStore = useUserStore();
@@ -93,12 +94,12 @@ const timesheet = computed(() => timesheetStore.currentTimesheet);
 
 /* const weekStart = computed(() => timesheet.value?.date || new Date().toISOString().split('T')[0]); */
 
-const quickInvoiceForm = reactive({
+/* const quickInvoiceForm = reactive({
   client_id: '',
   amount: 0,
   description: '',
   due_date: new Date().toISOString().split('T')[0],
-});
+}); */
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
@@ -245,7 +246,7 @@ const copyPreviousWeek = async () => {
   }
 };
 
-const generateInvoice = async () => {
+/* const generateInvoice = async () => {
   if (!timesheet.value) return;
   if (confirm('Générer une facture pour cette feuille de temps ?')) {
     quickInvoiceForm.client_id = timesheet.value.client_id.toString();
@@ -254,7 +255,7 @@ const generateInvoice = async () => {
     const invoice = await timesheetStore.createQuickInvoice({ ...quickInvoiceForm, client_id: parseInt(quickInvoiceForm.client_id) });
     if (invoice) router.push(`/invoices/${invoice.id}`);
   }
-};
+}; */
 
 onMounted(async () => {
   const timesheetId = parseInt(route.params.id as string, 10);

@@ -1,10 +1,6 @@
-import { createRouter, createWebHistory } from 'vue-router';
-import { createPinia } from 'pinia';
+import { createRouter, createWebHistory, NavigationGuardNext } from 'vue-router';
 import { useAuthStore } from '../stores/auth';
 import { RouteRecordRaw } from 'vue-router';
-
-// Créez une instance de Pinia
-const pinia = createPinia();
 
 const routes: RouteRecordRaw[] = [
   {
@@ -19,25 +15,18 @@ const routes: RouteRecordRaw[] = [
     component: () => import(/* webpackChunkName: "auth" */ '../views/auth/LoginView.vue'),
     meta: { requiresGuest: true }
   },
-  /* {
-    path: '/register',
-    name: 'Register',
-    component: () => import(/* webpackChunkName: "auth" */
-    // '../views/auth/RegisterView.vue'),
-   // meta: { requiresGuest: false }
-  //},
   {
     path: '/register',
     name: 'Register',
     component: () => import(/* webpackChunkName: "auth" */ '../views/auth/RegisterView.vue'),
-    meta: { requiresGuest: true } // Mis à jour
+    meta: { requiresGuest: true }
   },
   {
     path: '/',
     component: () => import(/* webpackChunkName: "dashboard" */ '../layouts/DashboardLayout.vue'),
     meta: { requiresAuth: true },
     children: [
-      { path: '', redirect: '/dashboard' }, // Redirige vers /dashboard dans le layout
+      { path: '', redirect: '/dashboard' },
       {
         path: 'dashboard',
         name: 'Dashboard',
@@ -157,43 +146,34 @@ const router = createRouter({
   routes
 });
 
-/*     router.beforeEach(async (to, from, next) => {
-        const authStore = useAuthStore();
-        try {
-        await authStore.initialize();
-        if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-            next({ path: '/login', query: { redirect: to.fullPath } });
-        } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
-            next('/dashboard');
-        } else {
-            next();
-        }
-        } catch (error) {
-        console.error('Erreur dans le guard:', error);
-        await authStore.logout();
-        next('/login');
-        }
-    }); */
+router.beforeEach((to, from, next: NavigationGuardNext) => {
+    const authStore = useAuthStore();
+    const isRedirecting = to.meta.isRedirecting || false;
+    console.log('Navigating to:', to.path, 'From:', from.path, 'Authenticated:', authStore.isAuthenticated, 'IsRedirecting:', isRedirecting);
 
-router.beforeEach(async (to, from, next) => {
-    const authStore = useAuthStore(pinia);
-    try {
-      await authStore.initialize(); // Remplace checkAuth pour une synchronisation complète
+    if (isRedirecting) {
+      console.warn('Redirection en cours, arrêt de la navigation');
+      next(false);
+      return;
+    }
+
+    authStore.initialize().then(() => {
       if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-        next('/login');
+        console.log('Redirection vers /login pour requiresAuth');
+        next({ path: '/login', query: { redirect: to.fullPath }, replace: true });
       } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
-        next('/login');
-      } else if (authStore.isAuthenticated && (from.path === '/login' || from.path === '/register')) {
-        next('/dashboard');
+        console.log('Redirection vers /dashboard pour requiresGuest');
+        next({ path: '/dashboard', replace: true });
       } else {
         next();
       }
-    } catch (error) {
+    }).catch((error) => {
       console.error('Erreur dans le guard:', error);
-      next('/login');
-    }
-});
-
-
+      authStore.logout(router).then(() => {
+        console.log('Redirection vers /login après erreur');
+        next({ path: '/login', query: { redirect: to.fullPath }, replace: true });
+      });
+    });
+  });
 
 export default router;

@@ -33,14 +33,14 @@
       :show="showQuickInvoiceModal"
       :clients="clientStore.clients"
       :loading="timesheetStore.loading"
-      @create="createQuickInvoice"
       @close="showQuickInvoiceModal = false" />
+      <!-- @create="createQuickInvoice" -->
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onMounted, ref, nextTick } from 'vue'
-import { useRouter } from 'vue-router'
+/* import { useRouter } from 'vue-router' */
 import { useClientStore } from '../stores/clients'
 import { useInvoiceStore } from '../stores/invoices'
 import { useExpenseStore } from '../stores/expenses'
@@ -52,7 +52,7 @@ import DashboardCharts from '../components/dashboard/DashboardCharts.vue'
 import DashboardRecentActivity from '../components/dashboard/DashboardRecentActivity.vue'
 import DashboardQuickInvoiceModal from '../components/dashboard/DashboardQuickInvoiceModal.vue'
 
-const router = useRouter()
+/* const router = useRouter() */
 const clientStore = useClientStore()
 const invoiceStore = useInvoiceStore()
 const expenseStore = useExpenseStore()
@@ -99,13 +99,13 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || status
 }
 
-const createQuickInvoice = async (formData: any) => {
+/* const createQuickInvoice = async (formData: any) => {
   const invoice = await timesheetStore.createQuickInvoice(formData)
   if (invoice) {
     showQuickInvoiceModal.value = false
     router.push(`/invoices/${invoice.id}`)
   }
-}
+} */
 
 const initializeCharts = async () => {
   await nextTick()

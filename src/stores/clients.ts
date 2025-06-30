@@ -149,26 +149,7 @@ export const useClientStore = defineStore('clients', () => {
     }
   }
 
-  /* const updateClient = async (id: number, clientData: Partial<Client>) => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await api.put(`/clients/${id}`, clientData)
-      const index = clients.value.findIndex(c => c.id === id)
-      if (index !== -1) {
-        clients.value[index] = response.data
-      }
-      if (currentClient.value?.id === id) {
-        currentClient.value = response.data
-      }
-      return response.data
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors de la mise à jour du client'
-      return null
-    } finally {
-      loading.value = false
-    }
-  } */
+
 
   const deleteClient = async (id: number) => {
     try {

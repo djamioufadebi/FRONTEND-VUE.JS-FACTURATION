@@ -11,7 +11,7 @@
         </div>
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-500">Montant total</span>
-          <span class="text-lg font-bold text-gray-900">0,00 $</span>
+          <span class="text-lg font-bold text-gray-900">0,00 </span>
         </div>
         <div class="flex items-center justify-between">
           <span class="text-sm font-medium text-gray-500">Dernière facture</span>

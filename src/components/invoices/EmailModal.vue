@@ -31,7 +31,7 @@
                       L'email du comptable n'est pas défini. Veuillez le saisir ou l'enregistrer.
                     </p>
                     <button
-                      v-if="accountantEmailError && recipientType.value === 'accountant'"
+                      v-if="accountantEmailError && recipientType === 'accountant'"
                       @click="saveAccountantEmail"
                       class="mt-2 btn-secondary text-sm"
                     >
@@ -55,7 +55,7 @@
             <button
               type="button"
               @click="sendEmail"
-              :disabled="loading || (recipientType.value === 'accountant' && !recipients.value && !accountantEmail.value)"
+              :disabled="loading || (recipientType=== 'accountant' && !recipients && !accountantEmail)"
               class="btn-primary mr-3"
             >
               <span v-if="loading">Envoi...</span>
@@ -74,80 +74,82 @@
     </div>
   </template>
 
-  <script setup lang="ts">
-  import { defineProps, defineEmits, ref, computed, watch } from 'vue';
-  import { useAuthStore } from '../../stores/auth';
-  import { useInvoiceStore } from '../../stores/invoices';
+<script setup lang="ts">
+import { defineProps, defineEmits, ref, computed, watch } from 'vue';
+import { useAuthStore } from '../../stores/auth';
+import { useInvoiceStore } from '../../stores/invoices';
 
-  const props = defineProps<{
-    show: boolean;
-    loading: boolean;
-    defaultEmail?: string | null;
-  }>();
+const props = defineProps<{
+  show: boolean;
+  loading: boolean;
+  defaultEmail?: string | null;
+}>();
 
-  const emit = defineEmits(['send-email', 'close']);
-  const invoiceStore = useInvoiceStore();
-  const authStore = useAuthStore();
+const emit = defineEmits(['send-email', 'close']);
+const invoiceStore = useInvoiceStore();
+const authStore = useAuthStore();
 
-  const recipientType = ref<'client' | 'accountant'>('client');
-  const recipients = ref<string>('');
-  const message = ref<string>('');
-  const accountantEmailError = ref(false);
+const recipientType = ref<'client' | 'accountant'>('client');
+const recipients = ref<string>('');
+const message = ref<string>('');
+const accountantEmailError = ref(false);
 
-  const accountantEmail = computed(() => authStore.user?.accountant_email || '');
+const accountantEmail = computed(() => {
+  console.log('Accountant Email:', authStore.user?.accountant_email); // Débogage
+  return authStore.user?.accountant_email || '';
+});
 
-  const isReadOnly = computed((): boolean => {
-    return (recipientType.value === 'client' && !!props.defaultEmail) || (recipientType.value === 'accountant' && !!accountantEmail.value);
-  });
+const isReadOnly = computed((): boolean => {
+  return (recipientType.value === 'client' && !!props.defaultEmail) || (recipientType.value === 'accountant' && !!accountantEmail.value);
+});
 
-  const getPlaceholder = computed(() => {
-    if (recipientType.value === 'client' && !props.defaultEmail) return 'Aucun email client disponible';
-    if (recipientType.value === 'accountant' && !accountantEmail.value) return 'Entrez l\'email du comptable';
-    return 'Entrez l\'email du destinataire';
-  });
+const getPlaceholder = computed(() => {
+  if (recipientType.value === 'client' && !props.defaultEmail) return 'Aucun email client disponible';
+  if (recipientType.value === 'accountant' && !accountantEmail.value) return 'Entrez l\'email du comptable';
+  return 'Entrez l\'email du destinataire';
+});
 
-  watch(() => recipientType.value, () => {
-    if (recipientType.value === 'client' && props.defaultEmail) {
-      recipients.value = props.defaultEmail;
-    } else if (recipientType.value === 'accountant' && accountantEmail.value) {
-      recipients.value = accountantEmail.value;
-    } else {
-      recipients.value = '';
-      accountantEmailError.value = recipientType.value === 'accountant' && !accountantEmail.value;
-    }
-  });
+watch(() => recipientType.value, () => {
+  if (recipientType.value === 'client' && props.defaultEmail) {
+    recipients.value = props.defaultEmail;
+  } else if (recipientType.value === 'accountant' && accountantEmail.value) {
+    recipients.value = accountantEmail.value;
+  } else {
+    recipients.value = '';
+    accountantEmailError.value = recipientType.value === 'accountant' && !accountantEmail.value;
+  }
+});
 
-  const saveAccountantEmail = async () => {
-    if (recipients.value && validateEmail(recipients.value)) {
-      await authStore.updateUser({ accountant_email: recipients.value });
-      accountantEmailError.value = false;
-    } else {
-      accountantEmailError.value = true;
-    }
-  };
+const saveAccountantEmail = async () => {
+  if (recipients.value && validateEmail(recipients.value)) {
+    await authStore.updateUser({ accountant_email: recipients.value });
+    accountantEmailError.value = false;
+  } else {
+    accountantEmailError.value = true;
+  }
+};
 
-  const sendEmail = async () => {
-    if (!recipients.value || !validateEmail(recipients.value)) {
-      accountantEmailError.value = true;
-      return;
-    }
-    const success = await invoiceStore.sendEmail(
-      invoiceStore.currentInvoice?.id || 0,
-      recipientType.value,
-      recipients.value,
-      message.value
-    );
-    if (success) {
-      emit('close');
-      alert('Facture envoyée avec succès!');
-    } else if (invoiceStore.error) {
-      alert(invoiceStore.error);
-    }
-  };
+const sendEmail = async () => {
+  if (!recipients.value || !validateEmail(recipients.value)) {
+    accountantEmailError.value = true;
+    return;
+  }
+  const success = await invoiceStore.sendEmail(
+    invoiceStore.currentInvoice?.id || 0,
+    recipientType.value,
+    recipients.value,
+    message.value
+  );
+  if (success) {
+    emit('close');
+    alert('Facture envoyée avec succès!');
+  } else if (invoiceStore.error) {
+    alert(invoiceStore.error);
+  }
+};
 
-  const validateEmail = (email: string) => {
-    const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    return re.test(email);
-  };
-  </script>
-
+const validateEmail = (email: string) => {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+};
+</script>

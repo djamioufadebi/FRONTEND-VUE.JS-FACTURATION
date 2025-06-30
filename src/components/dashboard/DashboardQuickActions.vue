@@ -58,6 +58,13 @@
 
 <script setup lang="ts">
 import { defineEmits } from 'vue'
+import { UserPlusIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { BoltIcon } from '@heroicons/vue/24/outline'
+import { ClockIcon } from '@heroicons/vue/24/outline'
+
+
+
 /* defineProps, */
 /*  import { useTimesheetStore } from '../../stores/timesheets' */
 

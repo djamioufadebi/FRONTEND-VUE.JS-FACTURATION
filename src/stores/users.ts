@@ -8,14 +8,14 @@ export interface User {
     last_name: string;
     email: string;
     accountant_email?: string;
-    roles?: Role[]; // Ajusté pour refléter la structure réelle
+    roles?: Role[];
     permissions: string[];
     is_active: boolean;
     dashboard_preferences?: {
-      widgets: string[];
-      theme: 'light' | 'dark';
-      language: 'fr' | 'en';
-    };
+        widgets: string[];
+        theme: 'light' | 'dark';
+        language: 'fr' | 'en';
+      };
     created_at: string;
     updated_at: string;
     phone?: string;
@@ -54,8 +54,10 @@ export const useUserStore = defineStore('users', () => {
       const response = await api.get('/users', { params: filters });
       users.value = Array.isArray(response.data) ? response.data.map((u: any) => ({
         ...u,
-        roles: u.roles?.map((r: any) => ({ id: r, name: r, description: '', permissions: [] })) || [],
+        roles: u.roles && Array.isArray(u.roles) ? u.roles : [],
       })) : response.data.data || [];
+      console.log('Fetched users with roles:', users.value);
+
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des utilisateurs';
     } finally {
@@ -63,28 +65,15 @@ export const useUserStore = defineStore('users', () => {
     }
   };
 
-  /* const fetchUsers = async (filters: Record<string, any> = {}) => {
-    if (loading.value) return // Évite les appels simultanés
-    try {
-      loading.value = true
-      error.value = null
-      console.log('Fetching users with filters:', filters) // Débogage
-      const response = await api.get('/users', { params: filters })
-      users.value = Array.isArray(response.data) ? response.data : response.data.data || []
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors du chargement des utilisateurs'
-    } finally {
-      loading.value = false
-    }
-  } */
-
   const fetchUser = async (id: number) => {
     try {
       loading.value = true
       error.value = null
       const response = await api.get(`/users/${id}`)
+
       currentUser.value = response.data
       console.log('Fetched user:', response.data)
+
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement de l\'utilisateur'
@@ -173,9 +162,12 @@ export const useUserStore = defineStore('users', () => {
     return targetUser.permissions.includes(permission)
   }
 
+  /* const getUserRoles = computed((): Role[] => {
+    console.log('User roles data:', user.value?.roles); // Débogage
+    return user.value?.roles || [];
+  }); */
+
   const getRoleInfo = (roleId: string) => {
-    console.log('Getting role name:', roles.value)
-    console.log('Getting role info for:', roleId)
     return roles.value.find(r => r.id === roleId);
   };
 

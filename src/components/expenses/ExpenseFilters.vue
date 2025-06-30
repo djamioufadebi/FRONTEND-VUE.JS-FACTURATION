@@ -142,8 +142,15 @@
     rejected: 'Rejeté'
   };
 
+  const isAdmin = computed(() => {
+    console.log('Roles:', authStore.user?.roles);
+    return authStore.user?.roles?.some(role => role.name === 'admin') ?? false;
+  });
+
+
   const currencies = ['USD', 'EUR', 'GBP'];
-  const isAdmin = computed(() => authStore.user?.roles?.includes('admin') ?? false);
+  // Dans ExpenseFilters.vue
+  //const isAdmin = computed(() => authStore.user?.roles?.includes('admin') ?? false);
 
   const applyFilters = () => {
     const filters: Record<string, any> = {
@@ -177,14 +184,7 @@
     applyFilters(); // Appliquer les filtres après réinitialisation
   };
 
- /*  watch(
-    [searchQuery, categoryFilter, statusFilter, supplierFilter, amountMin, amountMax, currencyFilter, startDate, endDate, userIdFilter],
-    () => {
-      applyFilters();
-    }
-    ,
-    { debounce: 300 }
-  ); */
+
   watch(
   [searchQuery, categoryFilter, statusFilter, supplierFilter, amountMin, amountMax, currencyFilter, startDate, endDate, userIdFilter],
   debounce(() => {

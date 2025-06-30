@@ -89,8 +89,8 @@
             </td>
             <td class="px-6 py-4 whitespace-nowrap text-right">
               <DropdownButton button-text="Actions" :items="[
-                { label: 'Voir', type: 'router-link', to: { name: 'ExpenseDetail', params: { id: expense.id } }, colorClass: 'text-primary-600' },
-                { label: 'Modifier', type: 'router-link', to: { name: 'ExpenseEdit', params: { id: expense.id } }, colorClass: 'text-yellow-600' },
+                { label: 'Voir', type: 'router-link', to: `/expenses/${expense.id}/show`, colorClass: 'text-primary-600' },
+                { label: 'Modifier', type: 'router-link', to: `/expenses/${expense.id}/edit`, colorClass: 'text-yellow-600' },
                 { label: 'Supprimer', action: () => deleteExpense(expense), colorClass: 'text-red-600' }
               ]" />
             </td>

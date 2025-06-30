@@ -250,10 +250,15 @@ const users = ref<{ id: number; name: string }[]>([])
 const loading = ref(false)
 
 const isAdmin = computed(() => {
+    console.log('Roles:', authStore.user?.roles);
+    return authStore.user?.roles?.some(role => role.name === 'admin') ?? false;
+  });
+
+/* const isAdmin = computed(() => {
     const user = authStore.user
     if (!user || !user.roles) return false
     return Array.isArray(user.roles) ? user.roles.includes('admin') : false
-})
+}) */
 
 const fetchUsers = async () => {
     if (isAdmin.value) {
@@ -329,7 +334,8 @@ const handleSubmit = async () => {
     loading.value = true
     try {
         const clientData = { ...form.value }
-        const result = await clientStore.updateClient(clientData)
+        const id = Number(route.params.id)
+        const result = await clientStore.updateClient(id, clientData)
         if (result) {
             router.push('/clients')
         }

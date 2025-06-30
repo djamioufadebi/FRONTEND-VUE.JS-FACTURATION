@@ -4,28 +4,40 @@
       <h1 class="text-2xl font-bold text-gray-900">Nouvel utilisateur</h1>
       <p class="text-gray-600">Créez un nouveau compte utilisateur</p>
     </div>
-    
+
     <form @submit.prevent="handleSubmit" class="space-y-6">
       <div class="card">
         <div class="card-header">
           <h3 class="text-lg font-medium text-gray-900">Informations personnelles</h3>
         </div>
-        
+
         <div class="card-body space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <label for="name" class="form-label">Nom complet *</label>
+              <label for="first_name" class="form-label">Nom </label>
               <input
-                id="name"
-                v-model="form.name"
+                id="first_name"
+                v-model="form.first_name"
                 type="text"
                 required
                 class="form-input"
-                :class="{ 'border-red-500': errors.name }"
+                :class="{ 'border-red-500': errors.first_name }"
               />
-              <p v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name }}</p>
+              <p v-if="errors.first_name" class="mt-1 text-sm text-red-600">{{ errors.first_name }}</p>
             </div>
-            
+            <div>
+              <label for="last_name" class="form-label">Prénom(s) *</label>
+              <input
+                id="last_name"
+                v-model="form.last_name"
+                type="text"
+                required
+                class="form-input"
+                :class="{ 'border-red-500': errors.last_name }"
+              />
+              <p v-if="errors.last_name" class="mt-1 text-sm text-red-600">{{ errors.last_name }}</p>
+            </div>
+
             <div>
               <label for="email" class="form-label">Email *</label>
               <input
@@ -38,10 +50,11 @@
               />
               <p v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</p>
             </div>
+
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
+            <!-- <div>
               <label for="phone" class="form-label">Téléphone</label>
               <input
                 id="phone"
@@ -49,8 +62,8 @@
                 type="tel"
                 class="form-input"
               />
-            </div>
-            
+            </div> -->
+
             <div>
               <label for="hourly_rate" class="form-label">Taux horaire (CAD)</label>
               <div class="relative">
@@ -69,12 +82,12 @@
           </div>
         </div>
       </div>
-      
+
       <div class="card">
         <div class="card-header">
           <h3 class="text-lg font-medium text-gray-900">Rôle et permissions</h3>
         </div>
-        
+
         <div class="card-body space-y-4">
           <div>
             <label for="role" class="form-label">Rôle *</label>
@@ -91,12 +104,12 @@
               </option>
             </select>
             <p v-if="errors.role" class="mt-1 text-sm text-red-600">{{ errors.role }}</p>
-            
+
             <div v-if="selectedRole" class="mt-2 p-3 bg-gray-50 rounded-lg">
               <p class="text-sm text-gray-700">{{ selectedRole.description }}</p>
             </div>
           </div>
-          
+
           <div class="flex items-center">
             <input
               id="is_active"
@@ -110,12 +123,12 @@
           </div>
         </div>
       </div>
-      
+
       <div class="card">
         <div class="card-header">
           <h3 class="text-lg font-medium text-gray-900">Préférences du tableau de bord</h3>
         </div>
-        
+
         <div class="card-body space-y-4">
           <div>
             <label class="form-label">Widgets à afficher</label>
@@ -131,7 +144,7 @@
               </label>
             </div>
           </div>
-          
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label for="theme" class="form-label">Thème</label>
@@ -140,7 +153,7 @@
                 <option value="dark">Sombre</option>
               </select>
             </div>
-            
+
             <div>
               <label for="language" class="form-label">Langue</label>
               <select id="language" v-model="form.dashboard_preferences.language" class="form-input">
@@ -151,11 +164,11 @@
           </div>
         </div>
       </div>
-      
+
       <div v-if="userStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
         <p class="text-sm text-red-600">{{ userStore.error }}</p>
       </div>
-      
+
       <div class="flex items-center justify-end space-x-4">
         <router-link to="/users" class="btn-secondary">
           Annuler
@@ -183,7 +196,8 @@ const router = useRouter()
 const userStore = useUserStore()
 
 const form = reactive({
-  name: '',
+  first_name: '',
+  last_name: '',
   email: '',
   phone: '',
   role: '',
@@ -213,34 +227,37 @@ const selectedRole = computed(() => {
 
 const validateForm = () => {
   errors.value = {}
-  
-  if (!form.name.trim()) {
+
+  if (!form.first_name.trim()) {
     errors.value.name = 'Le nom est requis'
   }
-  
+  if (!form.last_name.trim()) {
+    errors.value.name = 'Le nom est requis'
+  }
+
   if (!form.email.trim()) {
     errors.value.email = 'L\'email est requis'
   } else if (!form.email.includes('@')) {
     errors.value.email = 'L\'email doit être valide'
   }
-  
+
   if (!form.role) {
     errors.value.role = 'Le rôle est requis'
   }
-  
+
   return Object.keys(errors.value).length === 0
 }
 
 const handleSubmit = async () => {
   if (!validateForm()) return
-  
+
   const userData = {
     ...form,
     permissions: selectedRole.value?.permissions || []
   }
-  
+
   const user = await userStore.createUser(userData)
-  
+
   if (user) {
     router.push('/users')
   }

@@ -7,16 +7,16 @@
         <div class="space-y-4">
           <div>
             <dt class="text-sm font-medium text-gray-500">Rôle</dt>
-            <dd class="mt-1">
+           <!--  <dd class="mt-1">
               <span :class="getRoleClass(primaryRoleId)" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
                 {{ userStore.getRoleInfo(primaryRoleId)?.name || 'Inconnu' }}
               </span>
-            </dd>
+            </dd> -->
           </div>
-          <div>
+          <!-- <div>
             <dt class="text-sm font-medium text-gray-500">Description</dt>
             <dd class="mt-1 text-sm text-gray-900">{{ userStore.getRoleInfo(primaryRoleId)?.description || 'Aucune description' }}</dd>
-          </div>
+          </div> -->
           <div>
             <dt class="text-sm font-medium text-gray-500">Permissions</dt>
             <dd class="mt-1">
@@ -33,21 +33,21 @@
   </template>
 
   <script setup lang="ts">
-  import { defineProps, computed } from 'vue';
-  import { useUserStore } from '../../stores/users';
+  import { defineProps } from 'vue';
+/*   import { useUserStore } from '../../stores/users'; */
   import type { User } from '../../stores/users';
 
   defineProps<{
     user: User;
   }>();
 
-  const userStore = useUserStore();
+ /*  const userStore = useUserStore(); */
 
-  const primaryRoleId = computed((): string => {
+ /*  const primaryRoleId = computed((): string => {
     return user.roles?.[0]?.id || 'user';
-  });
+  }); */
 
-  const getRoleClass = (role: string): string => {
+/*   const getRoleClass = (role: string): string => {
     const classes = {
       admin: 'bg-purple-100 text-purple-800',
       user: 'bg-blue-100 text-blue-800',
@@ -55,6 +55,6 @@
       client: 'bg-gray-100 text-gray-800'
     };
     return classes[role as keyof typeof classes] || classes.user;
-  };
+  }; */
   </script>
 
