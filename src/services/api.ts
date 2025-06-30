@@ -1,10 +1,15 @@
 import axios from 'axios';
 
-const baseURL = 'http://localhost:8000/api/v1/'; // Pour les endpoints API
+//const baseURL = 'http://localhost:8000/api/v1/'; // Pour les endpoints API
+// En ligne
+const baseURL = 'http://app.lan/v1'; // Pour les endpoints API
 // Pour les images
 
-export const ImageUrl = 'http://localhost:8000';
-const sanctumBaseURL = 'http://localhost:8000/'; // Pour Sanctum CSRF
+/* export const ImageUrl = 'http://localhost:8000'; */
+// En ligne
+export const ImageUrl = 'http://app.lan';
+// En ligne
+const sanctumBaseURL = 'http://app.lan/'; // Pour Sanctum CSRF
 
 export const getImageRealUrl = (path: string) => `${ImageUrl}${path}`; //
 
