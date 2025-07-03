@@ -1,6 +1,5 @@
 <template>
   <div class="flex items-center space-x-2 mt-4">
-    <!-- Search Filter -->
     <div class="relative">
       <MagnifyingGlassIcon class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
       <input
@@ -12,7 +11,6 @@
         aria-label="Rechercher un client"
       />
     </div>
-    <!-- Status Filter -->
     <select
       v-model="statusFilter"
       class="form-select py-2 px-4 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500 sm:w-32 w-full"

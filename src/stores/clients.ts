@@ -40,7 +40,6 @@ export const useClientStore = defineStore('clients', () => {
       if (filters.date) params.append('date', filters.date)
       if (filters.hourly_rate) params.append('hourly_rate', filters.hourly_rate.toString())
       const response = await api.get('/clients', { params })
-      /* console.log('Réponse API /clients:', response.data) */
       if (Array.isArray(response.data.data)) {
         clients.value = response.data.data.map((client: any) => ({
           id: client.id,
@@ -72,82 +71,82 @@ export const useClientStore = defineStore('clients', () => {
     }
   }
 
-  const fetchClient = async (id: number): Promise<Client | null> => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await api.get(`/clients/${id}`)
-      const clientData = response.data.data || response.data // Ajustez selon la structure de votre API
-      if (clientData && typeof clientData === 'object' && 'id' in clientData) {
-        currentClient.value = {
-          id: clientData.id,
-          name: clientData.name || 'Inconnu',
-          email: clientData.email || 'N/A',
-          phone: clientData.phone || null,
-          address: clientData.address || null,
-          user_id: clientData.user_id || null,
-          hourly_rate: clientData.hourly_rate || null,
-          default_weekly_working_hours: clientData.default_weekly_working_hours || 0,
-          weekly_working_hours: clientData.weekly_working_hours || 0,
-          city: clientData.city || null,
-          status: clientData.status || null,
-          postal_code: clientData.postal_code || null,
-          country: clientData.country || null,
-          currency: clientData.currency || null,
-          created_at: clientData.created_at || new Date().toISOString(),
-          updated_at: clientData.updated_at || new Date().toISOString(),
+    const fetchClient = async (id: number): Promise<Client | null> => {
+        try {
+        loading.value = true
+        error.value = null
+        const response = await api.get(`/clients/${id}`)
+        const clientData = response.data.data || response.data // Ajustez selon la structure de votre API
+        if (clientData && typeof clientData === 'object' && 'id' in clientData) {
+            currentClient.value = {
+            id: clientData.id,
+            name: clientData.name || 'Inconnu',
+            email: clientData.email || 'N/A',
+            phone: clientData.phone || null,
+            address: clientData.address || null,
+            user_id: clientData.user_id || null,
+            hourly_rate: clientData.hourly_rate || null,
+            default_weekly_working_hours: clientData.default_weekly_working_hours || 0,
+            weekly_working_hours: clientData.weekly_working_hours || 0,
+            city: clientData.city || null,
+            status: clientData.status || null,
+            postal_code: clientData.postal_code || null,
+            country: clientData.country || null,
+            currency: clientData.currency || null,
+            created_at: clientData.created_at || new Date().toISOString(),
+            updated_at: clientData.updated_at || new Date().toISOString(),
+            }
+            return currentClient.value
+        } else {
+            throw new Error('Données du client invalides')
         }
-        return currentClient.value
-      } else {
-        throw new Error('Données du client invalides')
-      }
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors du chargement du client'
-      return null
-    } finally {
-      loading.value = false
+        } catch (err: any) {
+        error.value = err.response?.data?.message || 'Erreur lors du chargement du client'
+        return null
+        } finally {
+        loading.value = false
+        }
     }
-  }
 
-  const createClient = async (clientData: Partial<Client>) => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await api.post('/clients', clientData)
-      clients.value.push(response.data)
-      return response.data
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors de la création du client'
-      return null
-    } finally {
-      loading.value = false
+    const createClient = async (clientData: Partial<Client>) => {
+        try {
+        loading.value = true
+        error.value = null
+        const response = await api.post('/clients', clientData)
+        clients.value.push(response.data)
+        return response.data
+        } catch (err: any) {
+        error.value = err.response?.data?.message || 'Erreur lors de la création du client'
+        return null
+        } finally {
+        loading.value = false
+        }
     }
-  }
 
-  const updateClient = async (id: number, clientData: Partial<Client>): Promise<Client | null> => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await api.put(`/clients/${id}`, clientData)
-      const updatedClient = response.data.data || response.data
-      if (updatedClient && 'id' in updatedClient) {
-        const index = clients.value.findIndex(c => c.id === id)
-        if (index !== -1) {
-          clients.value[index] = updatedClient as Client
+    const updateClient = async (id: number, clientData: Partial<Client>): Promise<Client | null> => {
+        try {
+        loading.value = true
+        error.value = null
+        const response = await api.put(`/clients/${id}`, clientData)
+        const updatedClient = response.data.data || response.data
+        if (updatedClient && 'id' in updatedClient) {
+            const index = clients.value.findIndex(c => c.id === id)
+            if (index !== -1) {
+            clients.value[index] = updatedClient as Client
+            }
+            if (currentClient.value?.id === id) {
+            currentClient.value = updatedClient as Client
+            }
+            return updatedClient as Client
         }
-        if (currentClient.value?.id === id) {
-          currentClient.value = updatedClient as Client
+        return null
+        } catch (err: any) {
+        error.value = err.response?.data?.message || 'Erreur lors de la mise à jour du client'
+        return null
+        } finally {
+        loading.value = false
         }
-        return updatedClient as Client
-      }
-      return null
-    } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors de la mise à jour du client'
-      return null
-    } finally {
-      loading.value = false
     }
-  }
 
 
 

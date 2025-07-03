@@ -49,19 +49,20 @@
                 <span class="text-white font-medium">{{ client.name ? client.name.charAt(0) : '?' }}</span>
               </div>
               <div class="ml-4">
-                <div class="text-sm font-medium text-gray-900">{{ client.name || 'N/A' }}</div>
+                <div class="text-sm font-medium text-gray-900">{{ client.name || '' }}</div>
               </div>
             </div>
           </td>
           <td class="px-4 py-4 whitespace-nowrap sm:table-cell hidden">
-            <div class="text-sm text-gray-900">{{ client.email || 'N/A' }}</div>
-            <div class="text-sm text-gray-500">{{ client.phone || 'N/A' }}</div>
+            <div class="text-sm text-gray-900">{{ client.email || '' }}</div>
+            <div class="text-sm text-gray-500">{{ client.phone || '' }}</div>
           </td>
           <td class="px-4 py-4 whitespace-nowrap sm:table-cell hidden">
-            <div class="text-sm text-gray-900">{{ client.address || 'N/A' }}</div>
+            <div class="text-sm text-gray-900">{{ client.address || '' }}</div>
           </td>
           <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
-            <div class="text-sm text-gray-500">{{ client.hourly_rate ? `${client.hourly_rate} €` : 'N/A' }}</div>
+            <div class="text-sm text-gray-500">{{ client.hourly_rate ? `${client.hourly_rate}`  : 'N/A' }}
+                {{ client.currency ? `${client.currency }`  : '' }} </div>
           </td>
           <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
             <div class="text-sm text-gray-500">{{ formatDate(client.created_at) }}</div>

@@ -1,6 +1,6 @@
 <template>
   <div class="space-y-6 mt-8">
-    <!-- Header -->
+
     <div class="flex items-center justify-between">
       <div>
         <h1 class="text-2xl font-bold text-gray-900">Clients</h1>
@@ -11,9 +11,8 @@
         Ajouter
       </router-link>
     </div>
-    <!-- Filters -->
     <ClientFilters v-model:search-query="searchQuery" v-model:status-filter="statusFilter" v-model:date-filter="dateFilter" v-model:hourly-rate-filter="hourlyRateFilter" />
-    <!-- Clients Table -->
+
     <div class="card">
       <div class="card-header flex items-center justify-between flex-wrap gap-4">
         <h3 class="text-lg font-medium text-gray-900">
@@ -22,7 +21,6 @@
       </div>
       <ClientTable :filtered-clients="filteredClients" :loading="clientStore.loading" :error="clientStore.error" @delete="deleteClient" />
     </div>
-    <!-- Error Message -->
     <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
       <p class="text-sm text-red-600">{{ clientStore.error }}</p>
     </div>
@@ -33,7 +31,7 @@
 import { ref, computed} from 'vue'
 import { useClientStore } from '../../stores/clients'
 import type { Client } from '../../types'
-/* import { debounce } from 'lodash' */
+/*import { debounce } from 'lodash'*/
 import { PlusIcon } from '@heroicons/vue/24/outline'
 import ClientFilters from '../../components/clients/ClientFilters.vue'
 import ClientTable from '../../components/clients/ClientTable.vue'

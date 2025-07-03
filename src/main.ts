@@ -1,20 +1,3 @@
-/* import { createApp } from 'vue'
-import { createPinia } from 'pinia'
-import router from './router'
-import App from './App.vue'
-import { ClockIcon } from '@heroicons/vue/24/outline';
-
-import './style.css'
-
-const app = createApp(App)
-const pinia = createPinia()
-app.use(pinia)
-app.use(router)
-
-app.component('ClockIcon', ClockIcon);
-
-app.mount('#app') */
-
 import { createApp } from 'vue';
 import { createPinia } from 'pinia';
 import router from './router';
@@ -29,7 +12,6 @@ const pinia = createPinia();
 // Initialisation avant montage
 const authStore = useAuthStore(pinia);
 authStore.initialize().then(() => {
-  /* console.log('Auth initialized, isAuthenticated:', authStore.isAuthenticated); */
   app.use(pinia);
   app.use(router);
   app.component('ClockIcon', ClockIcon);
