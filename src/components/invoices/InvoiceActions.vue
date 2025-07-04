@@ -47,6 +47,6 @@ defineProps<{
 
 const emit = defineEmits(['mark-as-sent', 'mark-as-paid'])
 
-const markAsSent = () => emit('mark-as-sent')
-const markAsPaid = () => emit('mark-as-paid')
+/* const markAsSent = () => emit('mark-as-sent')
+const markAsPaid = () => emit('mark-as-paid') */
 </script>
