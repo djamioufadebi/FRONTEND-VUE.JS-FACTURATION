@@ -5,7 +5,7 @@
     </div>
     <div class="card-body">
       <div class="flex flex-col md:flex-row gap-4 justify-end">
-        <button
+        <!-- <button
           v-if="invoice.status === 'draft'"
           @click="markAsSent"
           class="px-6 py-2 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-medium shadow transition">
@@ -16,10 +16,10 @@
           @click="markAsPaid"
           class="px-6 py-2 rounded-md bg-green-600 hover:bg-green-700 text-white font-medium shadow transition">
           Marquer comme payée
-        </button>
+        </button> -->
         <router-link
           :to="`/invoices/${invoice.id}/edit`"
-          class="px-6 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium shadow text-center transition">
+          class="px-6 py-2 rounded-md bg-green-400 hover:bg-gray-300 text-gray-800 font-medium shadow text-center transition">
           Modifier la facture
         </router-link>
         <router-link
