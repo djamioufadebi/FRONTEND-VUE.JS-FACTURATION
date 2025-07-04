@@ -686,7 +686,7 @@ const isAdmin = computed(() => {
   </template>
 
   <script setup lang="ts">
-  import { ref, computed, onMounted, watch } from 'vue'
+  import { ref, computed, onMounted} from 'vue'
   import { useRoute, useRouter } from 'vue-router'
   import { useClientStore } from '../../stores/clients'
   import { useAuthStore } from '../../stores/auth'
@@ -719,8 +719,8 @@ const isAdmin = computed(() => {
 
   const isAdmin = computed(() => {
     if (!authStore.isInitialized) return false
-    const roles = authStore.getUserRoles?.values
-    console.log('Rôles vérifiés dans isAdmin:', roles)
+    const roles = authStore.getUserRoles.values
+    console.log('Roles disponibles dans isAdmin:', roles)
     return Array.isArray(roles) && roles.includes('admin')
   })
 

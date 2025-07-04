@@ -143,9 +143,11 @@
   };
 
   const isAdmin = computed(() => {
-    console.log('Roles:', authStore.user?.roles);
-    return authStore.user?.roles?.some(role => role.name === 'admin') ?? false;
-  });
+  if (!authStore.isInitialized) return false
+  const roles = authStore.getUserRoles.values
+    console.log('Roles disponibles dans isAdmin:', roles)
+  return Array.isArray(roles) && roles.includes('admin')
+    })
 
 
   const currencies = ['USD', 'EUR', 'GBP'];
