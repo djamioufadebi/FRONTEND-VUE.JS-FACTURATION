@@ -76,7 +76,7 @@ export const useClientStore = defineStore('clients', () => {
         loading.value = true
         error.value = null
         const response = await api.get(`/clients/${id}`)
-        const clientData = response.data.data || response.data // Ajustez selon la structure de votre API
+        const clientData = response.data.data || response.data
         if (clientData && typeof clientData === 'object' && 'id' in clientData) {
             currentClient.value = {
             id: clientData.id,
