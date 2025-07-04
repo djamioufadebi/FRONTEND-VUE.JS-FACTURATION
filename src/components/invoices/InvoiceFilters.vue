@@ -1,7 +1,6 @@
 <template>
   <div class="card">
     <div class="card-body">
-      <!-- Filtres principaux -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
         <div>
           <label class="form-label">Rechercher</label>
@@ -37,7 +36,6 @@
         </div>
       </div>
 
-      <!-- Filtres avancés -->
       <div class="border-t border-gray-200 pt-4">
         <button
           @click="isAdvancedOpen = !isAdvancedOpen"
@@ -75,6 +73,9 @@
               </option>
             </select>
           </div>
+          <div>
+            <button @click="resetFilters" class="btn-secondary mt-4">Réinitialiser</button>
+          </div>
         </div>
       </div>
     </div>
@@ -107,6 +108,8 @@ const dateFrom = ref(props.dateFrom)
 const dueDate = ref(props.dueDate)
 const userId = ref(props.userId)
 
+
+
 const authStore = useAuthStore()
 
 const isAdmin = computed(() => {
@@ -129,6 +132,18 @@ const debounceSearch = debounce((e: Event) => {
   emit('update:search-query', (e.target as HTMLInputElement).value)
 }, 300)
 
+const resetFilters = () => {
+    searchQuery.value = '';
+    periodFilter.value = '';
+    statusFilter.value = '';
+
+    dateFrom.value = null;
+    dueDate.value = null;
+    userId.value = null;
+    clientId.value = null;
+
+  };
+
 watch(
   [statusFilter, periodFilter, clientId, dateFrom, dueDate, userId],
   ([newStatus, newPeriod, newClient, newDateFrom, newDueDate, newUser]) => {
@@ -142,7 +157,6 @@ watch(
   { deep: true }
 )
 
-// Données dynamiques
 const clients = ref<{ id: number; name: string }[]>([])
 const users = ref<{ id: number; name: string }[]>([])
 
@@ -170,7 +184,3 @@ const fetchData = async () => {
   }
 }
 </script>
-
-<style scoped>
-/* Styles spécifiques si nécessaires */
-</style>
