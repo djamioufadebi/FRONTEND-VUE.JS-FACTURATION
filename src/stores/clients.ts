@@ -123,6 +123,8 @@ export const useClientStore = defineStore('clients', () => {
         }
     }
 
+
+
     const updateClient = async (id: number, clientData: Partial<Client>): Promise<Client | null> => {
         try {
         loading.value = true

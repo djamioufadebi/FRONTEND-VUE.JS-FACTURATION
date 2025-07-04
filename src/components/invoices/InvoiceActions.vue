@@ -22,6 +22,11 @@
           class="px-6 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium shadow text-center transition">
           Modifier la facture
         </router-link>
+        <router-link
+          :to="`/invoices`"
+          class="px-6 py-2 rounded-md bg-gray-200 hover:bg-gray-300 text-gray-800 font-medium shadow text-center transition">
+          Retour
+        </router-link>
       </div>
     </div>
   </div>
@@ -29,6 +34,12 @@
 
 <script setup lang="ts">
 import { defineProps, defineEmits } from 'vue'
+
+
+
+/* Mettre en place markAsSent et markAsPaid */
+
+
 
 defineProps<{
   invoice: any

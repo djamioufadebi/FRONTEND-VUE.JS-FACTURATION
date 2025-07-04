@@ -48,8 +48,10 @@
             <p v-if="errors[`items[${index}].unit_price`]" class="mt-1 text-sm text-red-600">{{ errors[`items[${index}].unit_price`] }}</p>
           </div>
           <div class="col-span-2">
+
             <label class="form-label">Total</label>
             <input
+
               :value="formatCurrency(item.total)"
               type="text"
               class="form-input bg-gray-50"

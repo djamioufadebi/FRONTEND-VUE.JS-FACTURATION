@@ -81,7 +81,7 @@
             </div>
 
             <!-- Téléphone et Adresse -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 gap-4">
               <div>
                 <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
                 <input
@@ -106,65 +106,10 @@
                 />
                 <p v-if="errors.address" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
               </div>
-              <div class="md:col-span-2 lg:col-span-1">
-                <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
-                <input
-                  id="city"
-                  v-model="form.city"
-                  type="text"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.city }"
-                  aria-label="Ville du client"
-                />
-                <p v-if="errors.city" class="mt-1 text-sm text-red-600">{{ errors.city }}</p>
-              </div>
             </div>
 
-            <!-- Code postal et Pays -->
+            <!-- Taux horaire & Devise -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
-                <input
-                  id="postal_code"
-                  v-model="form.postal_code"
-                  type="text"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.postal_code }"
-                  aria-label="Code postal du client"
-                />
-                <p v-if="errors.postal_code" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
-              </div>
-              <div>
-                <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
-                <input
-                  id="country"
-                  v-model="form.country"
-                  type="text"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.country }"
-                  aria-label="Pays du client"
-                />
-                <p v-if="errors.country" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
-              </div>
-            </div>
-
-            <!-- Statut et Taux horaire -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
-                <select
-                  id="status"
-                  v-model="form.status"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.status }"
-                  aria-label="Statut du client"
-                >
-                  <option value="">Sélectionner un statut</option>
-                  <option value="active">Actif</option>
-                  <option value="inactive">Inactif</option>
-                </select>
-                <p v-if="errors.status" class="mt-1 text-sm text-red-600">{{ errors.status }}</p>
-              </div>
               <div>
                 <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
                 <input
@@ -178,10 +123,6 @@
                 />
                 <p v-if="errors.hourly_rate" class="mt-1 text-sm text-red-600">{{ errors.hourly_rate }}</p>
               </div>
-            </div>
-
-            <!-- Devise et Heures par défaut -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
                 <input
@@ -196,7 +137,22 @@
                 <p class="text-xs text-gray-500 mt-1">Entrez le code ISO de la devise (ex: EUR, USD, XOF...)</p>
                 <p v-if="errors.currency" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
               </div>
-              <div>
+            </div>
+            <!--  Heures par défaut -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo actuelles</label>
+                    <input
+                    id="weekly_working_hours"
+                    v-model.number="form.weekly_working_hours"
+                    type="number"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.weekly_working_hours }"
+                    aria-label="Heures hebdomadaires actuelles"
+                    />
+                    <p v-if="errors.weekly_working_hours" class="mt-1 text-sm text-red-600">{{ errors.weekly_working_hours }}</p>
+                </div>
+                <div>
                 <label for="default_weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo par défaut</label>
                 <input
                   id="default_weekly_working_hours"
@@ -207,24 +163,51 @@
                   aria-label="Heures hebdomadaires par défaut"
                 />
                 <p v-if="errors.default_weekly_working_hours" class="mt-1 text-sm text-red-600">{{ errors.default_weekly_working_hours }}</p>
-              </div>
+                </div>
             </div>
 
-            <!-- Heures actuelles -->
+            <!-- Code postal et Pays -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo actuelles</label>
-                <input
-                  id="weekly_working_hours"
-                  v-model.number="form.weekly_working_hours"
-                  type="number"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.weekly_working_hours }"
-                  aria-label="Heures hebdomadaires actuelles"
-                />
-                <p v-if="errors.weekly_working_hours" class="mt-1 text-sm text-red-600">{{ errors.weekly_working_hours }}</p>
-              </div>
+                <div>
+                    <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
+                    <input
+                    id="country"
+                    v-model="form.country"
+                    type="text"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.country }"
+                    aria-label="Pays du client"
+                    />
+                    <p v-if="errors.country" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
+                </div>
+
+                <div >
+                    <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
+                    <input
+                    id="city"
+                    v-model="form.city"
+                    type="text"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.city }"
+                    aria-label="Ville du client"
+                    />
+                    <p v-if="errors.city" class="mt-1 text-sm text-red-600">{{ errors.city }}</p>
+                </div>
+                <div>
+                    <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
+                    <input
+                    id="postal_code"
+                    v-model="form.postal_code"
+                    type="text"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.postal_code }"
+                    aria-label="Code postal du client"
+                    />
+                    <p v-if="errors.postal_code" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
+                </div>
+
             </div>
+
           </div>
         </div>
 
@@ -241,7 +224,7 @@
             :disabled="clientStore.loading"
             class="btn-primary px-4 py-2 text-white rounded-lg w-full sm:w-auto text-center flex items-center justify-center"
             :class="{ 'opacity-50 cursor-not-allowed': clientStore.loading }"
-          >
+            >
             <svg v-if="clientStore.loading" class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
@@ -250,6 +233,7 @@
             <span v-else>Créer le client</span>
           </button>
         </div>
+
       </form>
     </div>
 </template>

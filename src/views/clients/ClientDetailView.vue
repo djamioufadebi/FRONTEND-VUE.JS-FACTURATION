@@ -8,6 +8,7 @@
     <ClientHeader :client="client" :edit-mode="editMode" @toggle-edit="editMode = $event" />
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <ClientInfo :client="client" :edit-mode="editMode" :edit-form="editForm" @update="handleUpdate" />
+
       <ClientStats :client="client" />
     </div>
     <ClientInvoices :client="client" />
@@ -45,11 +46,20 @@ const editForm = reactive({
 
 const client = computed(() => clientStore.currentClient)
 
-const handleUpdate = async () => {
-  if (!client.value) return
-  const updated = await clientStore.updateClient(client.value.id, editForm)
-  if (updated) {
-    editMode.value = false
+const selectedClient = ref<any>(null)
+
+const fetchClient = async (id: number) => {
+  selectedClient.value = await clientStore.fetchClient(id)
+}
+
+const handleUpdate = async (data: { id: number; [key: string]: any }) => {
+  console.log('Reçu dans le parent:', data)
+  const result = await clientStore.updateClient(data.id, data)
+  if (result) {
+    console.log('Mise à jour réussie:', result)
+    await fetchClient(data.id) // Rafraîchir les données
+  } else {
+    console.error('Échec de la mise à jour:', clientStore.error)
   }
 }
 

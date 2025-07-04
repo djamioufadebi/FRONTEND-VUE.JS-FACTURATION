@@ -5,16 +5,7 @@
     </div>
     <div class="card-body space-y-4">
       <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-        <!-- <div>
-          <label for="invoice_date" class="form-label">Date de facturation</label>
-          <input
-            id="invoice_date"
-            v-model="form.invoice_date"
-            type="date"
-            class="form-input"
-            :class="{ 'border-red-500': errors.invoice_date }"
-          />
-        </div> -->
+
         <div>
           <label for="invoice_number" class="form-label">Numéro de facture</label>
           <input

@@ -5,124 +5,125 @@
       </div>
       <div class="card-body p-4 sm:p-6">
         <form v-if="editMode" @submit.prevent="handleUpdate" class="space-y-8">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="type" class="block text-sm font-medium text-gray-700">Type *</label>
-              <select
-                id="type"
-                v-model="editForm.type"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
 
-              >
-                <option value="">Sélectionner un type</option>
-                <option value="person">Personne</option>
-                <option value="company">Entreprise</option>
-                <option value="other">Autre</option>
-              </select>
-            </div>
-            <div>
-              <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise *</label>
-              <input
-                id="name"
-                v-model="editForm.name"
-                type="text"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                required
-              />
-            </div>
-          </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="type" class="block text-sm font-medium text-gray-700">Type *</label>
+                <select
+                    id="type"
+                    v-model="editForm.type"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
-              <input
-                id="email"
-                v-model="editForm.email"
-                type="email"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                required
-              />
+                >
+                    <option value="">Sélectionner un type</option>
+                    <option value="person">Personne</option>
+                    <option value="company">Entreprise</option>
+                    <option value="other">Autre</option>
+                </select>
+                </div>
+                <div>
+                <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise *</label>
+                <input
+                    id="name"
+                    v-model="editForm.name"
+                    type="text"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                    required
+                />
+                </div>
             </div>
-            <div>
-              <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
-              <input
-                id="phone"
-                v-model="editForm.phone"
-                type="tel"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
-              <input
-                id="hourly_rate"
-                v-model.number="editForm.hourly_rate"
-                type="number"
-                step="0.01"
-                min="0"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
+                <input
+                    id="email"
+                    v-model="editForm.email"
+                    type="email"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                    required
+                />
+                </div>
+                <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
+                <input
+                    id="phone"
+                    v-model="editForm.phone"
+                    type="tel"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
             </div>
-            <div>
-              <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-              <input
-                id="currency"
-                v-model="editForm.currency"
-                type="text"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="default_weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo par défaut</label>
-              <input
-                id="default_weekly_working_hours"
-                v-model.number="editForm.default_weekly_working_hours"
-                type="number"
-                min="0"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
+                <input
+                    id="hourly_rate"
+                    v-model.number="editForm.hourly_rate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
+                <div>
+                <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
+                <input
+                    id="currency"
+                    v-model="editForm.currency"
+                    type="text"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
             </div>
-            <div>
-              <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo actuelles</label>
-              <input
-                id="weekly_working_hours"
-                v-model.number="editForm.weekly_working_hours"
-                type="number"
-                min="0"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
-          </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
-              <select
-                id="status"
-                v-model="editForm.status"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              >
-                <option value="">Sélectionner un statut</option>
-                <option value="active">Actif</option>
-                <option value="inactive">Inactif</option>
-              </select>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="default_weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo par défaut</label>
+                <input
+                    id="default_weekly_working_hours"
+                    v-model.number="editForm.default_weekly_working_hours"
+                    type="number"
+                    min="0"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
+                <div>
+                <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo actuelles</label>
+                <input
+                    id="weekly_working_hours"
+                    v-model.number="editForm.weekly_working_hours"
+                    type="number"
+                    min="0"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
             </div>
-            <div>
-              <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
-              <input
-                id="address"
-                v-model="editForm.address"
-                type="text"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
+                <select
+                    id="status"
+                    v-model="editForm.status"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                >
+                    <option value="">Sélectionner un statut</option>
+                    <option value="active">Actif</option>
+                    <option value="inactive">Inactif</option>
+                </select>
+                </div>
+                <div>
+                <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
+                <input
+                    id="address"
+                    v-model="editForm.address"
+                    type="text"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
             </div>
-          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
@@ -236,7 +237,7 @@
         </div>
       </div>
     </div>
-  </template>
+</template>
 
   <script setup lang="ts">
   import { ref, watch } from 'vue'
