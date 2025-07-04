@@ -193,6 +193,62 @@ export const useExpenseStore = defineStore('expenses', () => {
         error.value = null
         console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
 
+        // Filtrer les champs pour ne garder que ceux attendus (exclure ocr_raw_data, picture_path si non modifiés)
+        const filteredData = Object.fromEntries(
+            Object.entries(expenseData).filter(([key]) =>
+            ['description', 'amount', 'invoice_date', 'category', 'supplier', 'notes', 'currency'].includes(key)
+            )
+        )
+
+        let headers = { 'Content-Type': 'application/json' }
+        // Ajouter picture_path uniquement si c'est un fichier
+        if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
+            filteredData.picture_path = expenseData.picture_path
+            headers = { 'Content-Type': 'multipart/form-data' }
+        }
+
+        console.log('Filtered data sent:', filteredData)
+
+        const response = await api.put(`/expenses/${id}`, filteredData, { headers })
+        const updatedExpense = response.data.data
+
+        console.log('API response:', updatedExpense)
+
+        if (!updatedExpense || !('id' in updatedExpense)) {
+            throw new Error('Réponse API invalide: données de dépense manquantes')
+        }
+
+        const index = expenses.value.findIndex(e => e.id === id)
+        if (index !== -1) {
+            expenses.value[index] = updatedExpense
+            console.log('Expense updated in expenses array:', expenses.value[index])
+        }
+        if (currentExpense.value?.id === id) {
+            currentExpense.value = updatedExpense
+            console.log('Expense updated in currentExpense:', currentExpense.value)
+        }
+
+        return updatedExpense
+        } catch (err: any) {
+        error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
+        console.error('Update failed:', {
+            message: err.message,
+            response: err.response?.data,
+            status: err.response?.status,
+            errors: err.response?.data?.errorsList
+        })
+        return null
+        } finally {
+        loading.value = false
+        }
+    }
+
+    /* const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
+        try {
+        loading.value = true
+        error.value = null
+        console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
+
         let headers = { 'Content-Type': 'application/json' }
         if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
             headers = { 'Content-Type': 'multipart/form-data' }
@@ -229,47 +285,7 @@ export const useExpenseStore = defineStore('expenses', () => {
         } finally {
         loading.value = false
         }
-    }
-
-    /* const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
-        try {
-        loading.value = true
-        error.value = null
-        console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
-
-        let headers = { 'Content-Type': 'application/json' }
-        // Vérifier si des fichiers sont inclus pour ajuster l'en-tête
-        if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
-            headers = { 'Content-Type': 'multipart/form-data' }
-        }
-
-        const response = await api.put(`/expenses/${id}`, expenseData, { headers })
-        const updatedExpense = response.data.data
-
-        if (!updatedExpense || !('id' in updatedExpense)) {
-            throw new Error('Réponse API invalide: données de dépense manquantes')
-        }
-
-        const index = expenses.value.findIndex(e => e.id === id)
-        if (index !== -1) {
-            expenses.value[index] = updatedExpense
-            console.log('Expense updated in expenses array:', updatedExpense)
-        }
-        if (currentExpense.value?.id === id) {
-            currentExpense.value = updatedExpense
-            console.log('Expense updated in currentExpense:', currentExpense.value)
-        }
-
-        return updatedExpense
-        } catch (err: any) {
-        error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
-        console.error('Update failed:', err.response?.data || err.message)
-        return null
-        } finally {
-        loading.value = false
-        }
-    }
-    */
+    } */
 
   const deleteExpense = async (id: number) => {
     try {

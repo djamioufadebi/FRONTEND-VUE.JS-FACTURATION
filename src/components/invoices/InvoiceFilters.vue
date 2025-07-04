@@ -148,21 +148,21 @@ const users = ref<{ id: number; name: string }[]>([])
 
 const fetchData = async () => {
   try {
-    const clientResponse = await fetch('/api/v1/clients', {
+    const clientResponse = await fetch('/clients', {
       headers: { Authorization: `Bearer ${authStore.token}` }
     })
     if (clientResponse.ok) {
       const data = await clientResponse.json()
-      clients.value = Array.isArray(data) ? data : data.data || [] // Ajustement pour gérer la pagination
+      clients.value = Array.isArray(data) ? data : data.data || []
     }
 
     if (isAdmin.value) {
-      const userResponse = await fetch('/api/v1/users', {
+      const userResponse = await fetch('/users', {
         headers: { Authorization: `Bearer ${authStore.token}` }
       })
       if (userResponse.ok) {
         const data = await userResponse.json()
-        users.value = Array.isArray(data) ? data : data.data || [] // Ajustement pour gérer la pagination
+        users.value = Array.isArray(data) ? data : data.data || []
       }
     }
   } catch (error) {

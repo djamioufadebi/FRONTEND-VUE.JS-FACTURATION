@@ -171,105 +171,110 @@
     </div>
 </template>
 
-  <script setup lang="ts">
-  import { ref, watch } from 'vue'
-  import { useExpenseStore } from '../../stores/expenses'
-  import { PhotoIcon } from '@heroicons/vue/24/outline'
-  import { getImageRealUrl } from '../../services/api'
+<script setup lang="ts">
+import { ref, watch } from 'vue'
+import { useExpenseStore } from '../../stores/expenses'
+import { PhotoIcon } from '@heroicons/vue/24/outline'
+import { getImageRealUrl } from '../../services/api'
 
-  const props = defineProps<{
-    expense: any
-    editMode: boolean
-  }>()
-  const emit = defineEmits(['update', 'cancel', 'edit'])
+const props = defineProps<{
+  expense: any
+  editMode: boolean
+}>()
+const emit = defineEmits(['update', 'cancel', 'edit'])
 
-  const expenseStore = useExpenseStore()
-  const editForm = ref<any>({
-    description: '',
-    amount: 0,
-    invoice_date: '',
-    category: '',
-    supplier: '',
-    notes: '',
-    currency: 'CAD',
-    picture_path: ''
+const expenseStore = useExpenseStore()
+const editForm = ref<any>({
+  description: '',
+  amount: 0,
+  invoice_date: '',
+  category: '',
+  supplier: '',
+  notes: '',
+  currency: 'CAD'
+})
+const errors = ref<{ [key: string]: string }>({})
+const loading = ref(false)
+const error = ref<string | null>(null)
+
+watch(
+  () => props.expense,
+  (newExpense) => {
+    if (newExpense) {
+      editForm.value = {
+        ...newExpense,
+        invoice_date: newExpense.invoice_date ? new Date(newExpense.invoice_date).toISOString().split('T')[0] : ''
+      }
+      console.log('Expense data loaded into editForm:', editForm.value)
+    }
+  },
+  { immediate: true }
+)
+
+const formatDate = (dateString: string) => {
+  return new Date(dateString).toLocaleDateString('fr-CA', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
   })
-  const errors = ref<{ [key: string]: string }>({})
-  const loading = ref(false)
-  const error = ref<string | null>(null)
+}
 
-  watch(
-    () => props.expense,
-    (newExpense) => {
-      if (newExpense) {
-        editForm.value = { ...newExpense }
-        console.log('Expense data loaded into editForm:', editForm.value) // Débogage
-      }
-    },
-    { immediate: true }
-  )
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('fr-CA', {
+    style: 'currency',
+    currency: props.expense.currency || 'CAD'
+  }).format(amount)
+}
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('fr-CA', {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    })
+const validateForm = () => {
+  errors.value = {}
+  if (!editForm.value.description?.trim()) errors.value.description = 'La description est requise'
+  if (!editForm.value.amount || editForm.value.amount < 0) errors.value.amount = 'Le montant doit être positif'
+  if (!editForm.value.invoice_date) errors.value.invoice_date = 'La date est requise'
+  if (!editForm.value.category?.trim()) errors.value.category = 'La catégorie est requise'
+  return Object.keys(errors.value).length === 0
+}
+
+const handleSubmit = async () => {
+  if (!validateForm()) return
+  loading.value = true
+  error.value = null
+  try {
+    console.log('Submitting form data:', editForm.value)
+    const result = await expenseStore.updateExpense(props.expense.id, editForm.value)
+    if (result) {
+      console.log('Update successful, reloading data:', result)
+      emit('update', result)
+      emit('cancel')
+    } else {
+      throw new Error('Aucune donnée retournée par la mise à jour')
+    }
+  } catch (err: any) {
+    console.error('Submission error:', err.response?.data || err.message)
+    error.value = err.response?.data?.message || 'Une erreur est survenue lors de la modification'
+    if (err.response?.data?.errorsList) {
+      errors.value = err.response.data.errorsList.reduce((acc: any, err: any) => {
+        acc[Object.keys(err)[0]] = Object.values(err)[0]
+        return acc
+      }, {})
+    }
+  } finally {
+    loading.value = false
   }
+}
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-CA', {
-      style: 'currency',
-      currency: props.expense.currency || 'CAD'
-    }).format(amount)
-  }
-
-  const validateForm = () => {
-    errors.value = {}
-    if (!editForm.value.description?.trim()) errors.value.description = 'La description est requise'
-    if (!editForm.value.amount || editForm.value.amount < 0) errors.value.amount = 'Le montant doit être positif'
-    if (!editForm.value.invoice_date) errors.value.invoice_date = 'La date est requise'
-    if (!editForm.value.category?.trim()) errors.value.category = 'La catégorie est requise'
-    return Object.keys(errors.value).length === 0
-  }
-
-  const handleSubmit = async () => {
-    if (!validateForm()) return
-    loading.value = true
-    error.value = null
-    try {
-      console.log('Submitting form data:', editForm.value)
-      const result = await expenseStore.updateExpense(props.expense.id, editForm.value)
-      if (result) {
-        console.log('Update successful, reloading data:', result)
-        emit('update', result)
-        emit('cancel')
-      } else {
-        throw new Error('Aucune donnée retournée par la mise à jour')
-      }
-    } catch (err: any) {
-      console.error('Submission error:', err.response?.data || err.message)
-      error.value = 'Une erreur est survenue lors de la modification'
-      if (err.response?.data?.errors) {
-        errors.value = err.response.data.errors
-      }
-    } finally {
-      loading.value = false
+const viewReceipt = () => {
+  if (props.expense.picture_path) {
+    const imageUrl = getImageRealUrl(props.expense.picture_path)
+    console.log('URL du reçu:', imageUrl)
+    if (imageUrl) {
+      window.open(imageUrl, '_blank')
+    } else {
+      console.error('URL invalide pour le reçu:', props.expense.picture_path)
     }
   }
-
-  const viewReceipt = () => {
-    if (props.expense.picture_path) {
-      const imageUrl = getImageRealUrl(props.expense.picture_path)
-      console.log('URL du reçu:', imageUrl)
-      if (imageUrl) {
-        window.open(imageUrl, '_blank')
-      } else {
-        console.error('URL invalide pour le reçu:', props.expense.picture_path)
-      }
-    }
-  }
-  </script>
+}
+</script>
 
   <style scoped>
   .card {
