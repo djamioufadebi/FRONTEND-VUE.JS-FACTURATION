@@ -93,13 +93,13 @@ const toggleCollapse = () => {
 
 const handleMouseOver = () => {
   if (isCollapsed.value && !isMobile.value) {
-    sidebarStore.setCollapsed(false) // Affiche temporairement
+    sidebarStore.setCollapsed(false)
   }
 }
 
 const handleMouseLeave = () => {
   if (isCollapsed.value && !isMobile.value) {
-    sidebarStore.setCollapsed(true) // Rétracte à nouveau
+    sidebarStore.setCollapsed(true)
   }
 }
 </script>

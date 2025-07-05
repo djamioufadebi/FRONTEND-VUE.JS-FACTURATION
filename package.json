@@ -23,12 +23,14 @@
     "lodash": "^4.17.21",
     "pinia": "^2.1.7",
     "select2": "^4.1.0-rc.0",
+    "sweetalert2": "^11.22.2",
     "tesseract.js": "^6.0.1",
     "toastify-js": "^1.12.0",
     "vue": "^3.4.38",
     "vue-chartjs": "^5.2.0",
     "vue-debounce": "^5.0.1",
     "vue-router": "^4.2.5",
+    "vue-sweetalert2": "^5.0.11",
     "vue3-select2-component": "^0.1.7"
   },
   "devDependencies": {
