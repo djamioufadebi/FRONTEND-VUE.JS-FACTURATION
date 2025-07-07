@@ -79,7 +79,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, watch } from 'vue'
-import { useClientStore } from '../../stores/clients'
+import { useClientStore } from '../../stores/clients_old'
 
 const props = defineProps<{
   timesheet: {

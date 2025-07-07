@@ -12,11 +12,26 @@
   box-sizing: border-box;
 }
 
+:root {
+    --color-primary: #2563eb;
+    --color-secondary: #64748b;
+    --color-accent: #10b981;
+    --border-radius: 0.5rem;
+    --font-size-base: 1rem;
+    --spacing-unit: 1rem;
+}
+
+
+html {
+    scroll-behavior: smooth;
+}
+
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: #f8fafc;
-  color: #1e293b;
-  line-height: 1.6;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-color: #f8fafc;
+    color: #1e293b;
+    line-height: 1.6;
+    transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 @layer components {

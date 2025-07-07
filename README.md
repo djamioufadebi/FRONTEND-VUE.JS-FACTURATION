@@ -31,3 +31,16 @@ yarn start
 ## Contribution
 
 Les contributions sont les bienvenues ! Veuillez soumettre une pull request ou ouvrir une issue pour toute suggestion.
+
+## Gestion des clients
+
+## Filtres des clients
+
+- `searchQuery`: Recherche par nom ou email.
+- `statusFilter`: Filtre par statut (active, inactive).
+- `dateFilter`: Filtre par date de création.
+- `contractDateFilter`: Filtre par date de début de contrat.
+- `hourlyRateFilter`: Filtre par taux horaire.
+
+- **Filtres** : Recherche (nom, email, téléphone, adresse), statut, date de création, dates de contrat, taux horaire, monnaie, ville, code postal, pays, type.
+- **Pagination** : Configurable (10, 25, 50, 100 clients par page) avec navigation via boutons "Précédent" et "Suivant".

@@ -1,4 +1,5 @@
 export interface Client {
+  contract_start_date(contract_start_date: any): unknown
   id: number
   name?: string
   email?: string
