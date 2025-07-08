@@ -10,7 +10,7 @@
   export default {
     props: {
       message: String,
-      toastId: String, // Fourni automatiquement par vue-toastification
+      toastId: String,
     },
   };
   </script>

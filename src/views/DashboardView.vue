@@ -8,7 +8,7 @@
     :invoices-count="invoiceStore.invoicesCount"
     :total-revenue="invoiceStore.totalRevenue"
     :total-expenses="expenseStore.totalExpenses"
-    :format-currency="formatCurrency" />
+    :format-currency="formatCurrency"/>
 
     <DashboardSummary
     :total-hours-this-week="timesheetStore.totalHoursThisWeek" :total-billable-hours-this-week="timesheetStore.totalBillableHoursThisWeek" :total-amount-this-week="timesheetStore.totalAmountThisWeek"

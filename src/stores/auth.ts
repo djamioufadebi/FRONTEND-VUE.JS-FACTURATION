@@ -125,7 +125,9 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       loading.value = true;
       error.value = null;
+      //console.log('Fetching CSRF cookie...');
       await getCsrfCookie();
+      //console.log('CSRF cookie fetched, sending registration request...');
       const response = await api.post('/register', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true,
@@ -133,14 +135,17 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = response.data.token;
       user.value = response.data.data;
       cachedUser.value = response.data.data;
-      console.log('Register user:', user.value);
       localStorage.setItem('token', token.value ?? '');
       api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`;
       useUserStore().syncCurrentUser();
       router.push('/dashboard');
       return response.data.data;
     } catch (err: any) {
-      console.error('Register error:', err.response?.data || err);
+      console.error('Register error details:', {
+        status: err.response?.status,
+        data: err.response?.data,
+        message: err.message,
+      });
       error.value = err.response?.data?.message || 'Échec de l\'inscription';
       return false;
     } finally {

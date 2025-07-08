@@ -19,9 +19,6 @@
                 Rôle
               </th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                Taux horaire
-              </th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Statut
               </th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -59,11 +56,8 @@
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                       :class="getRoleClass(computeRole(user))">
-                  {{ userStore.getRoleInfo(computeRole(user))?.name || 'Rôle inconnu' }}
+                  {{ userStore.getRoleInfo(computeRole(user))?.name || '' }}
                 </span>
-              </td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {{ user.hourly_rate ? formatCurrency(user.hourly_rate) + '/h' : 'Non défini' }}
               </td>
               <td class="px-6 py-4 whitespace-nowrap">
                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
@@ -105,9 +99,13 @@
 
   const userStore = useUserStore();
 
-  const computeRole = (user: User): string => {
-    return user.roles && Array.isArray(user.roles) && user.roles.length > 0 ? user.roles[0].id : 'user';
-  };
+    const computeRole = (user: User): string => {
+      if (user.roles && Array.isArray(user.roles) && user.roles.length > 0) {
+        const role = user.roles[0];
+        return typeof role === 'string' ? role : role.id;
+      }
+      return 'user';
+    };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('fr-CA', {
@@ -117,19 +115,12 @@
     });
   };
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-CA', {
-      style: 'currency',
-      currency: 'CAD'
-    }).format(amount);
-  };
-
   const getRoleClass = (role: string) => {
     const classes = {
       admin: 'bg-purple-100 text-purple-800',
       user: 'bg-blue-100 text-blue-800',
-      accountant: 'bg-green-100 text-green-800',
-      client: 'bg-gray-100 text-gray-800'
+      owner: 'bg-green-100 text-green-800',
+      collaborator: 'bg-gray-100 text-gray-800'
     };
     return classes[role as keyof typeof classes] || classes.user;
   };

@@ -8,7 +8,6 @@
     <ClientHeader :client="client" :edit-mode="editMode" @toggle-edit="editMode = $event" />
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <ClientInfo :client="client" :edit-mode="editMode" :edit-form="editForm" @update="handleUpdate" />
-
       <ClientStats :client="client" />
     </div>
     <ClientInvoices :client="client" />

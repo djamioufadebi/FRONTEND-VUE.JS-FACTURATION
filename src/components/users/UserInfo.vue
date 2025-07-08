@@ -17,19 +17,13 @@
           <label class="form-label">Téléphone</label>
           <input v-model="editForm.phone" type="tel" class="form-input" />
         </div>
-        <div>
-          <label class="form-label">Taux horaire (CAD)</label>
-          <div class="relative">
-            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500">$</span>
-            <input v-model.number="editForm.hourly_rate" type="number" min="0" step="0.01" class="pl-8 form-input" />
-          </div>
-        </div>
+
         <div class="flex items-center space-x-4 pt-4">
           <button type="submit" class="btn-primary">Sauvegarder</button>
           <button type="button" @click="$emit('update', false)" class="btn-secondary">Annuler</button>
         </div>
       </form>
-      
+
       <div v-else class="space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
@@ -42,12 +36,7 @@
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div>
-            <dt class="text-sm font-medium text-gray-500">Taux horaire</dt>
-            <dd class="mt-1 text-sm text-gray-900">
-              {{ user.hourly_rate ? formatCurrency(user.hourly_rate) + '/h' : 'Non défini' }}
-            </dd>
-          </div>
+
           <div>
             <dt class="text-sm font-medium text-gray-500">Statut</dt>
             <dd class="mt-1">
@@ -74,7 +63,7 @@ import type { User } from '../../stores/users'
 defineProps<{
   user: User
   editMode: boolean
-  editForm: { name: string; email: string; phone: string; hourly_rate: number }
+  editForm: { name: string; email: string; phone: string }
 }>()
 
 defineEmits(['update'])
@@ -87,10 +76,4 @@ const formatDate = (dateString: string) => {
   })
 }
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', {
-    style: 'currency',
-    currency: 'CAD'
-  }).format(amount)
-}
 </script>

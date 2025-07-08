@@ -5,14 +5,15 @@
   </template>
 
   <script setup lang="ts">
+
 import { computed } from 'vue';
 
-  defineProps<{
+  const props = defineProps<{
     type: 'success' | 'error' | 'warning' | 'info'
   }>()
 
   const typeClass = computed(() => {
-    switch (type) {
+    switch (props.type) {
       case 'success': return 'bg-green-50 text-green-700'
       case 'error': return 'bg-red-50 text-red-700'
       case 'warning': return 'bg-yellow-50 text-yellow-700'

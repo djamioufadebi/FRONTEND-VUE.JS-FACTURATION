@@ -2,8 +2,7 @@
     <button
         :class="['ui-button', variant, { disabled }]"
         :disabled="disabled"
-        @click="$emit('click', $event)"
-    >
+        @click="$emit('click', $event)">
         <slot />
     </button>
 </template>
@@ -14,7 +13,7 @@ import { defineProps, defineEmits } from 'vue'
 const props = defineProps({
     variant: {
         type: String,
-        default: 'primary', 
+        default: 'primary',
     },
     disabled: {
         type: Boolean,

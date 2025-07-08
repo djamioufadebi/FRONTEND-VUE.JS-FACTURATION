@@ -31,7 +31,7 @@
 
   <script setup lang="ts">
   import { ref, computed } from 'vue'
-  import Pagination from './Pagination.vue'
+  import { Pagination } from './Pagination.vue'
 
   const props = defineProps<{
     columns: { label: string; key: string }[]

@@ -42,6 +42,21 @@
         </div>
       </div>
 
+      <!-- Collaborateurs -->
+        <!-- <div class="card">
+            <div class="card-body">
+            <div class="flex items-center justify-between">
+                <div>
+                <p class="text-sm font-medium text-gray-600">Collaborateurs</p>
+                <p class="text-2xl font-bold text-yellow-600">{{ userStore.collaboratorCount }}</p>
+                </div>
+                <div class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <UsersIcon class="h-6 w-6 text-yellow-600" />
+                </div>
+            </div>
+            </div>
+        </div> -->
+
       <div class="card">
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -87,4 +102,15 @@
       Array.isArray(u.roles) && u.roles.some((role) => role.id === 'owner')
     ).length;
   });
+
+ /*    const collaboratorCount = computed((): number => {
+        if (!Array.isArray(userStore.users)) {
+        console.warn('users is not an array:', userStore.users);
+        return 0;
+        }
+        return userStore.users.filter((u) =>
+        Array.isArray(u.roles) && u.roles.some((role) => role.id === 'collaborator')
+        ).length;
+    }); */
+
   </script>
