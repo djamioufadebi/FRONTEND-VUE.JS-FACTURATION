@@ -25,7 +25,7 @@ export interface Client {
     city?: string;
     postal_code?: string;
     country?: string;
-    //type?: 'person' | 'company' | 'other';
+    type?: 'person' | 'company' | 'other';
     status?: 'active' | 'inactive';
     created_at: string;
     updated_at: string;

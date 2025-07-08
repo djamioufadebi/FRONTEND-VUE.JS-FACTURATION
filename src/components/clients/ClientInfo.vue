@@ -5,108 +5,115 @@
       </div>
       <div class="card-body p-4 sm:p-6">
         <form v-if="editMode" @submit.prevent="handleUpdate" class="space-y-8">
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                <label for="name" class="block text-sm font-medium text-gray-700">Nom de l'entreprise *</label>
-                <input
-                    id="name"
-                    v-model="editForm.name"
-                    type="text"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                    required
-                />
-                </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- <div>
+              <label for="type" class="block text-sm font-medium text-gray-700">Type *</label>
+              <select
+                id="type"
+                v-model="editForm.type"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                required
+              >
+                <option value="">Sélectionner un type</option>
+                <option value="person">Personne</option>
+                <option value="company">Entreprise</option>
+                <option value="other">Autre</option>
+              </select>
+            </div> -->
+            <div>
+              <label for="name" class="block text-sm font-medium text-gray-700">Nom *</label>
+              <input
+                id="name"
+                v-model="editForm.name"
+                type="text"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                required
+              />
             </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
-                <input
-                    id="email"
-                    v-model="editForm.email"
-                    type="email"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                    required
-                />
-                </div>
-                <div>
-                <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
-                <input
-                    id="phone"
-                    v-model="editForm.phone"
-                    type="tel"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                />
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
-                <input
-                    id="hourly_rate"
-                    v-model.number="editForm.hourly_rate"
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                />
-                </div>
-                <div>
-                <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-                <select
-                    id="currency"
-                    v-model="editForm.currency"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                    aria-label="Devise du client (ex: EUR, CAD, XOF)"
-                >
-                    <option value="">Sélectionner une devise</option>
-                    <option value="EUR">EUR</option>
-                    <option value="CAD">CAD</option>
-                    <option value="XOF">XOF</option>
-                </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <div>
-                <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Horaire hebdo</label>
-                <input
-                    id="weekly_working_hours"
-                    v-model.number="editForm.weekly_working_hours"
-                    type="number"
-                    min="0"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                />
-                </div>
-                <div>
-                    <label for="contract_start_date" class="block text-sm font-medium text-gray-700">Date de début de contrat</label>
-                    <input
-                        id="contract_start_date"
-                        v-model="editForm.contract_start_date"
-                        type="date"
-                        class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                    />
-                </div>
-            </div>
-
-
-
-
-
-          <div>
-            <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
-            <input
-              id="country"
-              v-model="editForm.country"
-              type="text"
-              class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-            />
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
+              <input
+                id="email"
+                v-model="editForm.email"
+                type="email"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                required
+              />
+            </div>
+            <div>
+              <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
+              <input
+                id="phone"
+                v-model="editForm.phone"
+                type="tel"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
+              <input
+                id="hourly_rate"
+                v-model.number="editForm.hourly_rate"
+                type="number"
+                step="0.01"
+                min="0"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
+            <div>
+              <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
+              <select
+                id="currency"
+                v-model="editForm.currency"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              >
+                <option value="">Sélectionner une devise</option>
+                <option value="EUR">EUR</option>
+                <option value="CAD">CAD</option>
+                <option value="XOF">XOF</option>
+                <option value="CFA">CFA</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo</label>
+              <input
+                id="weekly_working_hours"
+                v-model.number="editForm.weekly_working_hours"
+                type="number"
+                min="0"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
+            <div>
+              <label for="contract_start_date" class="block text-sm font-medium text-gray-700">Date début contrat</label>
+              <input
+                id="contract_start_date"
+                v-model="editForm.contract_start_date"
+                type="date"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
+              <input
+                id="address"
+                v-model="editForm.address"
+                type="text"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
             <div>
               <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
               <input
@@ -116,44 +123,10 @@
                 class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
               />
             </div>
-
-               <div>
-                <label class="block text-sm font-medium text-gray-700 mb-2">Statut</label>
-                <div class="flex items-center space-x-4 mt-2">
-                  <label class="inline-flex items-center">
-                    <input
-                      type="radio"
-                      class="form-radio text-indigo-600"
-                      value="active"
-                      v-model="editForm.status"
-                    />
-                    <span class="ml-2">Actif</span>
-                  </label>
-                  <label class="inline-flex items-center">
-                    <input
-                      type="radio"
-                      class="form-radio text-indigo-600"
-                      value="inactive"
-                      v-model="editForm.status"
-                    />
-                    <span class="ml-2">Inactif</span>
-                  </label>
-                </div>
-                </div>
           </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-                <div>
-                <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
-                <input
-                    id="address"
-                    v-model="editForm.address"
-                    type="text"
-                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                />
-                </div>
-                <div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
               <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
               <input
                 id="postal_code"
@@ -162,9 +135,51 @@
                 class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
               />
             </div>
+            <div>
+              <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
+              <input
+                id="country"
+                v-model="editForm.country"
+                type="text"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
             </div>
+          </div>
 
-
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- <div>
+              <label for="contract_end_date" class="block text-sm font-medium text-gray-700">Date fin contrat</label>
+              <input
+                id="contract_end_date"
+                v-model="editForm.contract_end_date"
+                type="date"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div> -->
+            <div>
+              <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
+              <div class="flex items-center space-x-4 mt-2">
+                <label class="inline-flex items-center">
+                  <input
+                    type="radio"
+                    class="form-radio text-indigo-600"
+                    value="active"
+                    v-model="editForm.status"
+                  />
+                  <span class="ml-2">Actif</span>
+                </label>
+                <label class="inline-flex items-center">
+                  <input
+                    type="radio"
+                    class="form-radio text-indigo-600"
+                    value="inactive"
+                    v-model="editForm.status"
+                  />
+                  <span class="ml-2">Inactif</span>
+                </label>
+              </div>
+            </div>
+          </div>
 
           <div class="flex items-center justify-end space-x-4 pt-8">
             <button
@@ -177,6 +192,7 @@
             <button
               type="submit"
               class="btn-primary px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
+              :disabled="!editForm.name || !editForm.email || !editForm.type"
             >
               Sauvegarder
             </button>
@@ -185,7 +201,15 @@
 
         <div v-else class="space-y-6">
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Type</dt>
+              <dd class="mt-1 text-sm text-gray-900">
+                <span v-if="client.type === 'person'">Personne</span>
+                <span v-else-if="client.type === 'company'">Entreprise</span>
+                <span v-else-if="client.type === 'other'">Autre</span>
+                <span v-else class="text-gray-500">Non renseigné</span>
+              </dd>
+            </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Nom</dt>
               <dd class="mt-1 text-sm text-gray-900">{{ client.name || 'Non renseigné' }}</dd>
@@ -201,7 +225,7 @@
             <div>
               <dt class="text-sm font-medium text-gray-500">Taux horaire</dt>
               <dd class="mt-1 text-sm text-gray-900">
-                {{ client.hourly_rate !== null && client.hourly_rate !== undefined ? `${client.hourly_rate} ${client.currency || ''}` : 'Non renseigné' }}
+                {{ client.hourly_rate_formatted || (client.hourly_rate !== null && client.hourly_rate !== undefined ? `${client.hourly_rate} ${client.currency || ''}` : 'Non renseigné') }}
               </dd>
             </div>
             <div>
@@ -209,9 +233,14 @@
               <dd class="mt-1 text-sm text-gray-900">{{ client.currency || 'Non renseignée' }}</dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500">Horaires hebdo </dt>
+              <dt class="text-sm font-medium text-gray-500">Horaires hebdo</dt>
               <dd class="mt-1 text-sm text-gray-900">{{ client.weekly_working_hours || 'Non renseigné' }}</dd>
             </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Date début contrat</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.contract_start_date ? formatDate(client.contract_start_date) : 'Non renseignée' }}</dd>
+            </div>
+
             <div>
               <dt class="text-sm font-medium text-gray-500">Statut</dt>
               <dd class="mt-1 text-sm text-gray-900">
@@ -242,62 +271,54 @@
 </template>
 
   <script setup lang="ts">
-  import { ref, watch } from 'vue'
-  import { formatDate } from '../../utils/date'
+  import { watch } from 'vue';
+  import { formatDate } from '../../utils/date';
+  import type { Client } from '../../types/client';
 
   const props = defineProps<{
-    client: any
-    editMode: boolean
-  }>()
+    client: Client;
+    editMode: boolean;
+    editForm: Partial<Client>;
+  }>();
 
-  const emit = defineEmits(['update', 'toggle-edit'])
+  const emit = defineEmits<{
+    (e: 'update', value: Partial<Client>): void;
+    (e: 'toggle-edit', value: boolean): void;
+  }>();
 
-  const editForm = ref({
-    name: '',
-    email: '',
-    phone: '',
-    hourly_rate: null as number | null,
-    currency: '',
-    weekly_working_hours: null as number | null,
-    status: '',
-    address: '',
-    city: '',
-    postal_code: '',
-    contract_start_date: null as Date | null,
-    country: ''
-  })
-
-  watch(() => props.editMode, (newEditMode) => {
-    if (newEditMode) {
-      editForm.value = {
-        name: props.client.name || '',
-        email: props.client.email || '',
-        phone: props.client.phone || '',
-        hourly_rate: props.client.hourly_rate || null,
-        currency: props.client.currency || '',
-
-        weekly_working_hours: props.client.weekly_working_hours || null,
-        contract_start_date: props.client.contract_start_date || null,
-        status: props.client.status || '',
-        address: props.client.address || '',
-        city: props.client.city || '',
-        postal_code: props.client.postal_code || '',
-        country: props.client.country || ''
+  watch(
+    () => props.editMode,
+    (newEditMode) => {
+      if (newEditMode) {
+        Object.assign(props.editForm, {
+          id: props.client.id,
+          type: props.client.type || '',
+          name: props.client.name || '',
+          email: props.client.email || '',
+          phone: props.client.phone || '',
+          address: props.client.address || '',
+          user_id: props.client.user_id,
+          hourly_rate: props.client.hourly_rate || null,
+          weekly_working_hours: props.client.weekly_working_hours || null,
+          currency: props.client.currency || '',
+          contract_start_date: props.client.contract_start_date || '',
+          contract_end_date: props.client.contract_end_date || '',
+          city: props.client.city || '',
+          postal_code: props.client.postal_code || '',
+          country: props.client.country || '',
+          status: props.client.status || '',
+        });
       }
-      console.log('editForm initialisé:', editForm.value)
-    }
-  })
+    },
+  );
 
   const handleUpdate = () => {
-    console.log('Validation en cours...', editForm.value)
-    if (!editForm.value.name || !editForm.value.email || !editForm.value.type) {
-      console.error('Erreur : Les champs Nom, Email et Type sont requis')
-      return
+    if (!props.editForm.name || !props.editForm.email) {
+      console.error('Erreur : Les champs Nom et Email sont requis');
+      return;
     }
-    console.log('Données envoyées à l\'émission:', editForm.value)
-    emit('update', editForm.value)
-    emit('toggle-edit', false)
-  }
+    emit('update', { id: props.client.id, ...props.editForm });
+  };
   </script>
 
   <style scoped>
