@@ -41,7 +41,7 @@
         </div>
       </div>
     </div>
-  </template>
+</template>
 
   <script setup lang="ts">
   import { DocumentTextIcon } from '@heroicons/vue/24/outline';

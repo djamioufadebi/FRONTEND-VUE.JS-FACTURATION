@@ -51,8 +51,7 @@
 
             <label class="form-label">Total</label>
             <input
-
-              :value="formatCurrency(item.total)"
+              :value="item.total"
               type="text"
               class="form-input bg-gray-50"
               readonly
@@ -105,8 +104,9 @@ const updateItemTotal = (index: number) => {
   item.total = item.quantity * item.unit_price
   emit('update-total')
 }
+//Le formatage de la devise doit se fait en fonction de la devise du client sélectionné, puisque chaque client peut avoir une devise différente.
 
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
-}
+/* const formatCurrency = (amount: number, currency: string) => {
+  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency }).format(amount)
+} */
 </script>

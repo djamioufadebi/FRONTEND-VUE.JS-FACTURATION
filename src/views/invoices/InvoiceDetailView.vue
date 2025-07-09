@@ -16,7 +16,7 @@
       @mark-as-sent="markAsSent"
       @mark-as-paid="markAsPaid"/>
 
-    <!-- <div class="card">
+    <div class="card">
       <div class="card-header">
         <h3 class="text-lg font-medium text-gray-900">Historique des Actions</h3>
       </div>
@@ -38,7 +38,7 @@
           </button>
         </div>
       </div>
-    </div> -->
+    </div>
 
     <EmailModal
       v-if="showEmailModal"
@@ -66,7 +66,7 @@ import InvoiceDetailHeader from '../../components/invoices/InvoiceDetailHeader.v
 import InvoicePreview from '../../components/invoices/InvoicePreview.vue'
 import InvoiceActions from '../../components/invoices/InvoiceActions.vue'
 import EmailModal from '../../components/invoices/EmailModal.vue'
-/* import InvoiceHistory from '../../components/invoices/InvoiceHistory.vue' */
+ import InvoiceHistory from '../../components/invoices/InvoiceHistory.vue'
 
 const route = useRoute()
 const invoiceStore = useInvoiceStore()
@@ -97,7 +97,7 @@ const handleSendEmail = async () => {
   // La logique est maintenant gérée dans EmailModal
 }
 
-/* const exportReport = async (format: string) => {
+const exportReport = async (format: string) => {
   const blob = await invoiceStore.exportReport(format)
   if (blob) {
     const link = document.createElement('a')
@@ -108,7 +108,7 @@ const handleSendEmail = async () => {
   } else if (invoiceStore.error) {
     alert(invoiceStore.error)
   }
-} */
+}
 
 const markAsSent = async () => {
   const success = await invoiceStore.markAsSent(invoice.value?.id || 0)

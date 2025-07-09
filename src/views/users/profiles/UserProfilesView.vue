@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
     <div>
         <h1>Profils de l'utilisateur</h1>
         <p>Liste des profils de l'utilisateur</p>
@@ -28,23 +28,23 @@
             </div>
         </div>
     </div>
+</template> -->
+<template>
+
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-import { useUserStore } from '../../../stores/users';
-import { fetchUserProfiles } from '../../../stores/auth';
-
-const userStore = useUserStore();
-const userProfiles = ref<any[]>([]);
+ /*import { ref, onMounted } from 'vue'; */
+/* import fetchUserProfiles  from '../../../stores/auth'; */
+/* const userProfiles = ref<any[]>([]);
 const loading = ref(true);
-
-function formatDate(dateStr: string) {
+ */
+/* function formatDate(dateStr: string) {
     const date = new Date(dateStr);
     return date.toLocaleDateString();
 }
-
-onMounted(async () => {
+ */
+/* onMounted(async () => {
     loading.value = true;
     try {
         userProfiles.value = await fetchUserProfiles();
@@ -53,7 +53,7 @@ onMounted(async () => {
     } finally {
         loading.value = false;
     }
-});
+}); */
 </script>
 
 <style scoped>

@@ -30,8 +30,10 @@
             Liste des clients ({{ clientStore.clientsCount }} / {{ clientStore.pagination.total }})
           </h3>
         </div>
+
         <ClientTable
           :filtered-clients="clientStore.clients"
+          :clients="clientStore.clients"
           :loading="clientStore.loading"
           :error="clientStore.error"
           @delete="deleteClient"

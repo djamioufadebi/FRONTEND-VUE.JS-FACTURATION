@@ -5,7 +5,11 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Total Dépenses</p>
-            <p class="text-2xl font-bold text-gray-900">{{ formatCurrency(totalExpenses) }}</p>
+            <p class="text-2xl font-bold text-gray-900">
+               <!-- {{ formatCurrency(totalExpenses) }} -->
+               {{(totalExpenses) }}
+
+            </p>
           </div>
           <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
             <CurrencyDollarIcon class="h-6 w-6 text-red-600" />
@@ -18,7 +22,8 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Nombre de Dépenses</p>
-            <p class="text-2xl font-bold text-gray-900">{{ expensesCount }}</p>
+            <p class="text-2xl font-bold text-gray-900">
+                {{ expensesCount }}</p>
           </div>
           <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
             <DocumentTextIcon class="h-6 w-6 text-blue-600" />

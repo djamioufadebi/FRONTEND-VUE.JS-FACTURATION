@@ -1,5 +1,5 @@
 <template>
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-5 gap-6">
       <div class="card">
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -42,20 +42,19 @@
         </div>
       </div>
 
-      <!-- Collaborateurs -->
-        <!-- <div class="card">
+        <div class="card">
             <div class="card-body">
             <div class="flex items-center justify-between">
                 <div>
                 <p class="text-sm font-medium text-gray-600">Collaborateurs</p>
-                <p class="text-2xl font-bold text-yellow-600">{{ userStore.collaboratorCount }}</p>
+                <p class="text-2xl font-bold text-yellow-600">{{ collaboratorCount }}</p>
                 </div>
                 <div class="h-12 w-12 bg-yellow-100 rounded-lg flex items-center justify-center">
                 <UsersIcon class="h-6 w-6 text-yellow-600" />
                 </div>
             </div>
             </div>
-        </div> -->
+        </div>
 
       <div class="card">
         <div class="card-body">
@@ -84,33 +83,48 @@
   const userStore = useUserStore();
 
   const adminCount = computed((): number => {
-    if (!Array.isArray(userStore.users)) {
-      console.warn('users is not an array:', userStore.users);
-      return 0;
-    }
-    return userStore.users.filter((u) =>
-      Array.isArray(u.roles) && u.roles.some((role) => role.id === 'admin')
-    ).length;
-  });
+  if (!Array.isArray(userStore.users)) {
+    console.warn('users is not an array:', userStore.users);
+    return 0;
+  }
+  return userStore.users.filter((u) =>
+    Array.isArray(u.roles) && u.roles.some((role) => {
+      if (typeof role === 'object' && role !== null && 'id' in role) {
+        return role.id === 'admin';
+      }
+      return role === 'admin'; // Cas où role est une chaîne
+    })
+  ).length;
+});
 
-  const ownerCount = computed((): number => {
-    if (!Array.isArray(userStore.users)) {
-      console.warn('users is not an array:', userStore.users);
-      return 0;
-    }
-    return userStore.users.filter((u) =>
-      Array.isArray(u.roles) && u.roles.some((role) => role.id === 'owner')
-    ).length;
-  });
+const ownerCount = computed((): number => {
+  if (!Array.isArray(userStore.users)) {
+    console.warn('users is not an array:', userStore.users);
+    return 0;
+  }
+  return userStore.users.filter((u) =>
+    Array.isArray(u.roles) && u.roles.some((role) => {
+      if (typeof role === 'object' && role !== null && 'id' in role) {
+        return role.id === 'owner';
+      }
+      return role === 'owner';
+    })
+  ).length;
+});
 
- /*    const collaboratorCount = computed((): number => {
-        if (!Array.isArray(userStore.users)) {
-        console.warn('users is not an array:', userStore.users);
-        return 0;
-        }
-        return userStore.users.filter((u) =>
-        Array.isArray(u.roles) && u.roles.some((role) => role.id === 'collaborator')
-        ).length;
-    }); */
+const collaboratorCount = computed((): number => {
+  if (!Array.isArray(userStore.users)) {
+    console.warn('users is not an array:', userStore.users);
+    return 0;
+  }
+  return userStore.users.filter((u) =>
+    Array.isArray(u.roles) && u.roles.some((role) => {
+      if (typeof role === 'object' && role !== null && 'id' in role) {
+        return role.id === 'collaborator';
+      }
+      return role === 'collaborator'; // Cas où role est une chaîne
+    })
+  ).length;
+});
 
   </script>

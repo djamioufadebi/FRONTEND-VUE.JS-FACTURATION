@@ -23,6 +23,12 @@ export interface User {
     widgets: string[];
     theme: 'light' | 'dark';
     language: 'fr' | 'en';
+    time_format?: '12h' | '24h';
+    date_format?: 'DD/MM/YYYY' | 'MM/DD/YYYY';
+    currency?: string;
+    notifications?: boolean;
+  } & {
+    [key: string]: any;
   };
   created_at: string;
   updated_at: string;
@@ -235,8 +241,20 @@ export const useUserStore = defineStore('users', () => {
     return roles.value.find(r => r.id === roleId);
   };
 
-
-
+   //getUserById
+   const getUserById = async (id: number) => {
+     try {
+       loading.value = true;
+       error.value = null;
+       const response = await api.get(`/users/${id}`);
+       return response.data.data;
+     } catch (err: any) {
+       error.value = err.response?.data?.message || 'Erreur lors de la récupération de l\'utilisateur';
+       return null;
+     } finally {
+       loading.value = false;
+     }
+   };
 
   return {
     users,
@@ -248,6 +266,7 @@ export const useUserStore = defineStore('users', () => {
     activeUsers,
     fetchUsers,
     fetchUser,
+    getUserById,
     syncCurrentUser,
     createUser,
     updateUser,

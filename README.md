@@ -44,3 +44,7 @@ Les contributions sont les bienvenues ! Veuillez soumettre une pull request ou o
 
 - **Filtres** : Recherche (nom, email, téléphone, adresse), statut, date de création, dates de contrat, taux horaire, monnaie, ville, code postal, pays, type.
 - **Pagination** : Configurable (10, 25, 50, 100 clients par page) avec navigation via boutons "Précédent" et "Suivant".
+
+### Configuration des couleurs
+
+Les couleurs personnalisées (`primary`, `secondary`, `accent`) sont définies dans `tailwind.config.js`. Assurez-vous de mettre à jour ce fichier si vous modifiez les variables CSS dans `style.css`.

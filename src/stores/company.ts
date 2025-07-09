@@ -89,7 +89,7 @@ export const useCompanyStore = defineStore('company', () => {
     }
   }
 
-  const updateCompany = async (id: number, companyData: Partial<CompanyDetail>) => {
+  const updateCompany = async (id: number, companyData: Partial<CompanyDetail> & { logo?: File }) => {
     try {
       loading.value = true
       error.value = null

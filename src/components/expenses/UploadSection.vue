@@ -53,17 +53,16 @@
 
   <script setup lang="ts">
   import { ref, defineEmits, defineProps, watch } from 'vue';
-  import { PhotoIcon, XMarkIcon } from '@heroicons/vue/24/outline';
+  import { PhotoIcon } from '@heroicons/vue/24/outline';
+  import {  XMarkIcon } from '@heroicons/vue/24/outline';
   import { useExpenseStore } from '../../stores/expenses';
 
   const emit = defineEmits(['remove-picture', 'update:picture-preview']);
   const props = defineProps<{ mode: 'manual' | 'auto'; isProcessing: boolean; picturePreview: string | null; errors: { [key: string]: string } }>();
   const expenseStore = useExpenseStore();
 
-  // Variable locale pour la prévisualisation
   const localPicturePreview = ref<string | null>(props.picturePreview);
 
-  // Synchronisation avec la prop
   watch(() => props.picturePreview, (newValue) => {
     localPicturePreview.value = newValue;
   });
@@ -87,8 +86,8 @@
       const reader = new FileReader();
       reader.onload = (e) => {
         const result = e.target?.result as string;
-        localPicturePreview.value = result; // Mettre à jour la variable locale
-        emit('update:picture-preview', result); // Émettre un événement pour le parent
+        localPicturePreview.value = result;
+        emit('update:picture-preview', result);
       };
       reader.readAsDataURL(file);
 

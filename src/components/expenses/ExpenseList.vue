@@ -119,7 +119,7 @@
 
   const expenseStore = useExpenseStore()
   const { deleteExpense} = useExpenseView()
- /*  const {  formatCurrency } = useExpenseView() */
+ /* const {  formatCurrency } = useExpenseView() */
   const { formatDate } = useExpenseView()
 
   const filteredExpenses = computed(() => expenseStore.expenses)

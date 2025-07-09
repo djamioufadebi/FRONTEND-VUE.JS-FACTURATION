@@ -23,7 +23,7 @@ import { computed } from 'vue';
 
   const props = defineProps<{
     label?: string
-    modelValue: string | number | null
+    modelValue: string | number
     options: { label: string; value: string | number }[]
     required?: boolean
     errorMessage?: string

@@ -3,15 +3,30 @@
       <table class="min-w-full divide-y divide-gray-200">
         <thead class="bg-gray-50">
           <tr>
-            <th v-for="(column, index) in columns" :key="index" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
-                @click="sort(column.key)" :class="{ 'bg-gray-100': sortKey === column.key }">
+            <th
+              v-for="(column, index) in columns"
+              :key="index"
+              class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
+              @click="sort(column.key)"
+              :class="{ 'bg-gray-100': sortKey === column.key }"
+            >
               {{ column.label }}
               <span v-if="sortKey === column.key" class="ml-1">
-                <svg v-if="sortOrder === 'asc'" class="h-4 w-4 inline" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M5 15l7-7 7 7H5z"/>
+                <svg
+                  v-if="sortOrder === 'asc'"
+                  class="h-4 w-4 inline"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M5 15l7-7 7 7H5z" />
                 </svg>
-                <svg v-else class="h-4 w-4 inline" fill="currentColor" viewBox="0 0 20 20">
-                  <path d="M5 5l7 7 7-7H5z"/>
+                <svg
+                  v-else
+                  class="h-4 w-4 inline"
+                  fill="currentColor"
+                  viewBox="0 0 20 20"
+                >
+                  <path d="M5 5l7 7 7-7H5z" />
                 </svg>
               </span>
             </th>
@@ -19,19 +34,28 @@
         </thead>
         <tbody class="bg-white divide-y divide-gray-200">
           <tr v-for="(item, index) in paginatedData" :key="index" class="hover:bg-gray-50">
-            <td v-for="(column, colIndex) in columns" :key="colIndex" class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <td
+              v-for="(column, colIndex) in columns"
+              :key="colIndex"
+              class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
+            >
               {{ item[column.key] }}
             </td>
           </tr>
         </tbody>
       </table>
-      <Pagination v-if="totalItems > itemsPerPage" :total-items="totalItems" :items-per-page="itemsPerPage" v-model:current-page="currentPage" />
+      <Pagination
+        v-if="totalItems > itemsPerPage"
+        :total-items="totalItems"
+        :items-per-page="itemsPerPage"
+        v-model:current-page="currentPage"
+      />
     </div>
   </template>
 
   <script setup lang="ts">
   import { ref, computed } from 'vue'
-  import { Pagination } from './Pagination.vue'
+  import  Pagination  from './Pagination.vue'
 
   const props = defineProps<{
     columns: { label: string; key: string }[]
@@ -47,7 +71,7 @@
   const sortKey = ref<string>('')
   const sortOrder = ref<'asc' | 'desc'>('asc')
 
-  // Calcul des valeurs par défaut si non fournies
+  // Calcul des valeurs par défaut avec des types explicites
   const computedTotalItems = computed(() => props.totalItems ?? props.data.length)
   const computedItemsPerPage = computed(() => props.itemsPerPage ?? 10)
 
@@ -58,7 +82,7 @@
       result.sort((a, b) => {
         const aValue = a[sortKey.value]
         const bValue = b[sortKey.value]
-        return sortOrder.value === 'asc' ? aValue > bValue ? 1 : -1 : aValue < bValue ? 1 : -1
+        return sortOrder.value === 'asc' ? (aValue > bValue ? 1 : -1) : (aValue < bValue ? 1 : -1)
       })
     }
     return result.slice(start, start + computedItemsPerPage.value)
@@ -82,7 +106,8 @@
   table {
     @apply w-full border-collapse;
   }
-  th, td {
+  th,
+  td {
     @apply px-6 py-3;
   }
   </style>

@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-/* const props = */
+
  defineProps<{
   totalHoursThisWeek: number
   totalBillableHoursThisWeek: number
@@ -63,5 +63,5 @@ import { defineProps } from 'vue'
   totalExpenses: number
   profit: number
   formatCurrency: (amount: number) => string
-}>()
+}>();
 </script>

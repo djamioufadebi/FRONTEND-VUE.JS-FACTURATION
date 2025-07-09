@@ -168,6 +168,10 @@
           <p v-if="errors.countryFilter" class="mt-1 text-xs text-red-600">{{ errors.countryFilter }}</p>
         </div>
 
+        <div>
+            <button @click="resetFilters" class="btn-secondary mt-4">Réinitialiser</button>
+        </div>
+
         <!-- Type -->
         <!-- <div>
           <label for="typeFilter" class="block text-xs font-medium text-gray-500 mb-1">Type</label>
@@ -193,7 +197,7 @@
   import { ref } from 'vue';
   import { debounce } from 'lodash';
   import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
-  import type { Filters } from '../../stores/clients_old';
+  import type { Filters } from '../../stores/clients';
 
   // Interface pour les erreurs de validation
   interface FilterErrors {
@@ -269,6 +273,23 @@
 
     return Object.keys(errors.value).length === 0;
   };
+
+
+    // Réinitialise les filtres
+    const resetFilters = () => {
+      searchQuery.value = '';
+      statusFilter.value = '';
+      dateFilter.value = '';
+      contractDateFilter.value = '';
+      contractEndDateFilter.value = '';
+      hourlyRateFilter.value = null;
+      currencyFilter.value = '';
+      cityFilter.value = '';
+      postalCodeFilter.value = '';
+      countryFilter.value = '';
+      typeFilter.value = '';
+      errors.value = {};
+    };
 
   // Vérifie si une date est valide
   const isValidDate = (dateString: string): boolean => {

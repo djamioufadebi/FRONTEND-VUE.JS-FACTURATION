@@ -30,35 +30,34 @@
           />
           <p v-if="errors.issue_date" class="mt-1 text-sm text-red-600">{{ errors.issue_date }}</p>
         </div>
-        <div>
-          <label for="due_date" class="form-label">Date d'échéance *</label>
-          <input
-            id="due_date"
-            v-model="form.due_date"
-            type="date"
-            required
-            class="form-input"
-            :class="{ 'border-red-500': errors.due_date }"
-          />
-          <p v-if="errors.due_date" class="mt-1 text-sm text-red-600">{{ errors.due_date }}</p>
+            <div>
+                <label for="due_date" class="form-label">Date d'échéance *</label>
+                <input
+                    id="due_date"
+                    v-model="form.due_date"
+                    type="date"
+                    required
+                    class="form-input"
+                    :class="{ 'border-red-500': errors.due_date }"
+                />
+                <p v-if="errors.due_date" class="mt-1 text-sm text-red-600">{{ errors.due_date }}</p>
+            </div>
         </div>
-      </div>
-      <div>
-        <label for="client_id" class="form-label">Client *</label>
-        <select
-          id="client_id"
-          v-model="form.client_id"
-          required
-          class="form-input"
-          :class="{ 'border-red-500': errors.client_id }"
-        >
-          <option value="">Sélectionner un client</option>
-          <option v-for="client in clientStore.clients" :key="client.id" :value="client.id">
-            {{ client.name }}
-          </option>
-        </select>
-        <p v-if="errors.client_id" class="mt-1 text-sm text-red-600">{{ errors.client_id }}</p>
-      </div>
+        <div>
+            <label for="client_id" class="form-label">Client *</label>
+            <select
+                id="client_id"
+                v-model="form.client_id"
+                required
+                class="form-input"
+                :class="{ 'border-red-500': errors.client_id }">
+                <option value="">Sélectionner un client</option>
+                <option v-for="client in clientStore.clients" :key="client.id" :value="client.id">
+                    {{ client.name }}
+                </option>
+            </select>
+            <p v-if="errors.client_id" class="mt-1 text-sm text-red-600">{{ errors.client_id }}</p>
+        </div>
     </div>
   </div>
 </template>

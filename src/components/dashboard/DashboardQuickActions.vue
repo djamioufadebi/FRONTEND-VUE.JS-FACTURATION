@@ -8,8 +8,7 @@
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Temps cette semaine</p>
-            <p class="text-lg font-bold text-gray-900">00h</p>
-             {{ totalHoursThisWeek }}
+            <p class="text-lg font-bold text-gray-900">{{ totalHoursThisWeek }}</p>
           </div>
         </div>
       </div>
@@ -62,15 +61,12 @@ import { UserPlusIcon } from '@heroicons/vue/24/outline'
 import { PlusIcon } from '@heroicons/vue/24/outline'
 import { BoltIcon } from '@heroicons/vue/24/outline'
 import { ClockIcon } from '@heroicons/vue/24/outline'
+/* import { useTimesheetStore } from '../../stores/timesheets' */
 
-
-
-/* defineProps, */
-/*  import { useTimesheetStore } from '../../stores/timesheets' */
-
-  defineProps<{
+defineProps<{
   totalHoursThisWeek: number
 }>()
+
 const emit = defineEmits(['show-quick-invoice'])
 /* const timesheetStore = useTimesheetStore() */
 </script>

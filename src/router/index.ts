@@ -43,6 +43,11 @@ const routes: RouteRecordRaw[] = [
         component: () => import(/* webpackChunkName: "users" */ '../views/users/CreateUserView.vue')
       },
       {
+        path: 'users/:id/edit',
+        name: 'EditUser',
+        component: () => import(/* webpackChunkName: "users" */ '../views/users/EditUserView.vue')
+      },
+      {
         path: 'users/:id/show',
         name: 'UserDetail',
         component: () => import(/* webpackChunkName: "users" */ '../views/users/UserDetailView.vue')

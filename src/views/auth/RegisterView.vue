@@ -1,4 +1,3 @@
-
 <template>
     <div class="min-h-screen bg-gradient-to-br from-primary-50 via-white to-blue-50 py-12 px-4 sm:px-6 lg:px-8">
       <div class="max-w-4xl mx-auto">
@@ -22,7 +21,7 @@
                          ? 'border-primary-600 text-primary-600 bg-white'
                          : 'border-gray-300 text-gray-400 bg-white'
                    ]">
-                <CheckIcon v-if="currentStep > index" class="h-5 w-5" />
+                <component :is="step.icon" v-if="currentStep > index" class="h-5 w-5" />
                 <span v-else class="text-sm font-medium">{{ index + 1 }}</span>
               </div>
               <div v-if="index < steps.length - 1" class="flex-1 h-0.5 mx-4 transition-all duration-300"
@@ -299,7 +298,6 @@
               </div>
             </div>
 
-
             <div v-if="currentStep === 3" class="space-y-6 animate-fadeInUp">
               <div class="text-center mb-6">
                 <DocumentTextIcon class="mx-auto h-12 w-12 text-primary-600 mb-4" />
@@ -355,7 +353,6 @@
                 </div>
               </div>
             </div>
-
 
             <div v-if="currentStep === 4" class="space-y-6 animate-fadeInUp">
               <div class="text-center mb-6">
@@ -454,7 +451,6 @@
               </div>
             </div>
 
-
             <div class="flex flex-col sm:flex-row justify-between items-center gap-4 pt-8 border-t border-gray-200">
               <button
                 v-if="currentStep > 0"
@@ -507,7 +503,7 @@
         </div>
       </div>
     </div>
-</template>
+  </template>
 
   <script setup lang="ts">
   import { ref, reactive, computed } from 'vue'
@@ -515,7 +511,6 @@
   import { useAuthStore } from '../../stores/auth'
   import Select2 from '../../components/ui/Select2.vue'
   import {
-    CheckIcon,
     ChevronLeftIcon,
     ChevronRightIcon,
     UserIcon,
@@ -595,7 +590,6 @@
     { value: 'hospitality', label: 'Hôtellerie', icon: '🏨' },
     { value: 'transportation', label: 'Transport', icon: '🚚' },
     { value: 'education', label: 'Éducation', icon: '🎓' },
-
     { value: 'retail', label: 'Commerce de détail', icon: '🛍️' },
     { value: 'manufacturing', label: 'Fabrication', icon: '🏭' },
     { value: 'construction', label: 'Construction', icon: '🏗️' },
@@ -652,9 +646,7 @@
     { value: 'GB', label: 'Royaume-Uni', icon: '🇬🇧' },
     { value: 'DE', label: 'Allemagne', icon: '🇩🇪' },
     { value: 'ES', label: 'Espagne', icon: '🇪🇸' },
-    { value: 'IT', label: 'Italie', icon: '🇮🇹' },
-    { value: 'BE', label: 'Belgique', icon: '🇧🇪' },
-    { value: 'CH', label: 'Suisse', icon: '🇨🇭' }
+    { value: 'IT', label: 'Italie', icon: '🇮🇹' }
   ]
 
   const timeZones = [
@@ -860,7 +852,6 @@
         loading.value = false;
     }
   };
-
   </script>
 
   <style scoped>

@@ -60,35 +60,25 @@ export const useCalendarStore = defineStore('calendar', () => {
   }
 
   // Computed properties
-  const currentMonth = computed(() => {
-    return currentView.value.date.getMonth()
-  })
-
-  const currentYear = computed(() => {
-    return currentView.value.date.getFullYear()
-  })
-
+  const currentMonth = computed(() => currentView.value.date.getMonth())
+  const currentYear = computed(() => currentView.value.date.getFullYear())
   const monthEvents = computed(() => {
     const start = new Date(currentYear.value, currentMonth.value, 1)
     const end = new Date(currentYear.value, currentMonth.value + 1, 0)
-
     return events.value.filter(event => {
       const eventDate = new Date(event.start)
       return eventDate >= start && eventDate <= end
     })
   })
-
   const weekEvents = computed(() => {
     const startOfWeek = getStartOfWeek(currentView.value.date)
     const endOfWeek = new Date(startOfWeek)
     endOfWeek.setDate(startOfWeek.getDate() + 6)
-
     return events.value.filter(event => {
       const eventDate = new Date(event.start)
       return eventDate >= startOfWeek && eventDate <= endOfWeek
     })
   })
-
   const dayEvents = computed(() => {
     const targetDate = currentView.value.date
     return events.value.filter(event => {
@@ -96,11 +86,9 @@ export const useCalendarStore = defineStore('calendar', () => {
       return eventDate.toDateString() === targetDate.toDateString()
     })
   })
-
   const upcomingEvents = computed(() => {
     const now = new Date()
     const nextWeek = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000)
-
     return events.value
       .filter(event => new Date(event.start) >= now && new Date(event.start) <= nextWeek)
       .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime())
@@ -115,22 +103,20 @@ export const useCalendarStore = defineStore('calendar', () => {
     return new Date(d.setDate(diff))
   }
 
-  const getDaysInMonth = (year: number, month: number) => {
-    return new Date(year, month + 1, 0).getDate()
-  }
+  // Utilisé dans getCalendarDays pour déterminer la fin du mois
+  //const getDaysInMonth = (year: number, month: number) => new Date(year, month + 1, 0).getDate()
 
   const getCalendarDays = () => {
     const year = currentYear.value
     const month = currentMonth.value
     const firstDay = new Date(year, month, 1)
-    const lastDay = new Date(year, month + 1, 0)
     const startDate = getStartOfWeek(firstDay)
+    /* const totalDays = getDaysInMonth(year, month) */ // Utilisation de getDaysInMonth
 
     const days = []
     const current = new Date(startDate)
 
-    // Generate 42 days (6 weeks)
-    for (let i = 0; i < 42; i++) {
+    for (let i = 0; i < 42; i++) { // 6 semaines
       days.push({
         date: new Date(current),
         isCurrentMonth: current.getMonth() === month,
@@ -148,13 +134,13 @@ export const useCalendarStore = defineStore('calendar', () => {
     return days
   }
 
-  // Methods
+  // Méthodes
   const fetchEvents = async (start?: Date, end?: Date) => {
     try {
       loading.value = true
       error.value = null
 
-      // Mock events for demonstration
+      // Filtrer les événements mockés avec start et end si fournis
       const mockEvents: CalendarEvent[] = [
         {
           id: '1',
@@ -237,7 +223,12 @@ export const useCalendarStore = defineStore('calendar', () => {
         }
       ]
 
-      events.value = mockEvents
+      events.value = start && end
+        ? mockEvents.filter(event => {
+            const eventStart = new Date(event.start)
+            return (!start || eventStart >= start) && (!end || eventStart <= end)
+          })
+        : mockEvents
     } catch (err: any) {
       error.value = err.message
     } finally {

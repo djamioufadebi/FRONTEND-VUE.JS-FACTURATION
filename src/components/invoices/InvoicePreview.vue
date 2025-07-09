@@ -38,7 +38,7 @@
           </div>
         </div>
 
-        <!-- Items Table -->
+
         <div class="mb-6 overflow-x-auto">
           <table class="w-full">
             <thead class="bg-gray-50">
@@ -53,8 +53,8 @@
               <tr v-for="line in invoice.lines" :key="line.id" class="border-t">
                 <td class="py-3 px-4 text-gray-900">{{ line.description }}</td>
                 <td class="py-3 px-4 text-center text-gray-900">{{ line.quantity }}</td>
-                <td class="py-3 px-4 text-right text-gray-900">{{ formatCurrency(line.unit_price) }}</td>
-                <td class="py-3 px-4 text-right text-gray-900">{{ formatCurrency(line.total_amount) }}</td>
+                <td class="py-3 px-4 text-right text-gray-900">{{ line.unit_price }}</td>
+                <td class="py-3 px-4 text-right text-gray-900">{{ line.total_amount}}</td>
               </tr>
             </tbody>
           </table>
@@ -65,16 +65,16 @@
           <div class="w-72 space-y-2">
             <div class="flex justify-between">
               <span class="text-gray-600">Sous-total (HT):</span>
-              <span class="text-gray-900">{{ formatCurrency(invoice.total_ht) }}</span>
+              <span class="text-gray-900">{{ invoice.total_ht }}</span>
             </div>
             <div v-for="tax in invoice.taxes" :key="tax.name" class="flex justify-between">
               <span class="text-gray-600">{{ tax.name }} ({{ (tax.rate * 100).toFixed(1) }}%):</span>
-              <span class="text-gray-900">{{ formatCurrency(tax.amount) }}</span>
+              <span class="text-gray-900">{{ tax.amount }}</span>
             </div>
             <div class="border-t pt-2 mt-2">
               <div class="flex justify-between font-bold text-lg">
                 <span class="text-gray-900">Total (TTC):</span>
-                <span class="text-gray-900">{{ formatCurrency(invoice.total_ttc) }}</span>
+                <span class="text-gray-900">{{ invoice.total_ttc }}</span>
               </div>
             </div>
           </div>
@@ -105,10 +105,10 @@ const formatDate = (dateString: string) => {
   })
 }
 
-const formatCurrency = (amount: number) => {
+/* const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('fr-CA', {
     style: 'currency',
     currency: 'CAD'
   }).format(amount)
-}
+} */
 </script>

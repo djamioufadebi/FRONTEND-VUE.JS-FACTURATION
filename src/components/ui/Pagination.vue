@@ -25,17 +25,28 @@
   <script setup lang="ts">
   import { computed } from 'vue'
 
+  // Définir les props avec des valeurs par défaut pour éviter les erreurs si non fournies
   const props = defineProps<{
-    totalItems: number
-    itemsPerPage: number
-  }>()
+    totalItems: number,
+    itemsPerPage: number,
+  }>();
 
   const emit = defineEmits(['update:currentPage'])
 
+  // Utiliser defineModel avec une vérification de type stricte
   const currentPage = defineModel<number>('currentPage', { default: 1 })
 
-  const totalPages = computed(() => Math.ceil(props.totalItems / props.itemsPerPage))
+  // Calculer totalPages avec une protection contre division par zéro
+  const totalPages = computed(() => {
+    if (props.itemsPerPage <= 0) {
+      console.warn('itemsPerPage must be greater than 0, defaulting to 1')
+      return Math.ceil(props.totalItems / 1)
+    }
+    return Math.ceil(props.totalItems / props.itemsPerPage)
+  })
   </script>
+
+
 
   <style scoped>
   .btn-primary {

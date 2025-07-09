@@ -1,105 +1,117 @@
 <template>
-  <div
-    class="bg-white shadow-lg fixed top-0 bottom-0 transition-all duration-300 z-40"
-    :class="[
-      isOpen ? 'w-64 translate-x-0' : 'w-0 -translate-x-full lg:w-16 lg:translate-x-0',
-      isCollapsed ? 'w-16 hover:w-64' : 'w-64'
-    ]"
-    @mouseover="handleMouseOver"
-    @mouseleave="handleMouseLeave"
-  >
-    <div class="p-6 border-b border-gray-200 flex justify-between items-center">
-      <div>
-        <h1 class="text-2xl font-bold text-primary-600">PL</h1>
-        <p class="text-sm text-gray-600 truncate">{{ isOpen && !isCollapsed ? 'Plateforme de facturation' : '' }}</p>
-      </div>
-      <button
-        v-if="!isMobile"
-        @click="toggleCollapse"
-        class="p-2 text-gray-400 hover:text-gray-500 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
-        aria-label="Réduire/élargir la sidebar"
-      >
-        <svg
-          class="h-5 w-5"
-          :class="{ 'rotate-180': isCollapsed }"
-          fill="none"
-          stroke="currentColor"
-          viewBox="0 0 24 24"
+    <div
+      :class="[
+        'fixed inset-y-0 z-50 flex flex-col transition-all duration-300',
+        settingsStore.preferences.theme.sidebarPosition === 'left' ? 'left-0' : 'right-0',
+        sidebarOpen ? 'w-64' : 'w-16',
+        'bg-white dark:bg-gray-800 shadow-lg border-r border-gray-200 dark:border-gray-700'
+      ]"
+    >
+      <div class="flex items-center justify-between p-4 border-b border-gray-200 dark:border-gray-700">
+        <div v-if="sidebarOpen" class="flex items-center space-x-3">
+          <div
+            class="w-8 h-8 rounded-lg flex items-center justify-center"
+            :style="{ backgroundColor: settingsStore.preferences.theme.primaryColor }"
+          >
+            <span class="text-white font-bold text-lg">PL</span>
+          </div>
+          <div>
+            <h1 class="text-lg font-bold text-gray-900 dark:text-white">PL</h1>
+            <p class="text-xs text-gray-600 dark:text-gray-400">Facturation Pro</p>
+          </div>
+        </div>
+        <button
+          @click="toggleSidebar"
+          class="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
         >
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" />
-        </svg>
-      </button>
-    </div>
-    <nav class="mt-6">
-      <div class="px-2 space-y-2">
+          <Bars3Icon v-if="!sidebarOpen" class="h-5 w-5 text-gray-600 dark:text-gray-400" />
+          <XMarkIcon v-else class="h-5 w-5 text-gray-600 dark:text-gray-400" />
+        </button>
+      </div>
+
+      <nav class="flex-1 p-4 space-y-2 overflow-y-auto scrollbar-thin">
         <router-link
-          v-for="item in navigationItems"
+          v-for="item in filteredNavigationItems"
           :key="item.name"
           :to="item.path"
-          class="flex items-center px-4 py-2 text-sm font-medium rounded-lg transition-colors duration-200"
           :class="[
+            'flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-all duration-200 group',
             isActiveRoute(item.path)
-              ? 'bg-primary-100 text-primary-700 border-r-2 border-primary-500'
-              : 'text-gray-700 hover:bg-gray-100',
-            isCollapsed ? 'justify-center' : 'justify-start'
+              ? 'text-white shadow-md'
+              : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
           ]"
+          :style="isActiveRoute(item.path) ? { backgroundColor: settingsStore.preferences.theme.primaryColor } : {}"
         >
-          <component :is="item.icon" class="h-5 w-5 mr-3" :class="{ 'mr-0': isCollapsed }" />
-          <span class="truncate" :class="{ 'hidden': isCollapsed }">{{ item.name }}</span>
+          <component
+            :is="item.icon"
+            :class="[
+              'h-5 w-5 transition-all duration-200',
+              sidebarOpen ? 'mr-3' : 'mx-auto',
+              isActiveRoute(item.path) ? 'text-white' : 'text-gray-500 dark:text-gray-400 group-hover:text-gray-700 dark:group-hover:text-gray-300'
+            ]"
+          />
+          <span v-if="sidebarOpen" class="transition-all duration-200">{{ item.name }}</span>
+          <div
+            v-if="!sidebarOpen"
+            class="absolute left-16 bg-gray-900 text-white text-xs rounded py-1 px-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none z-50"
+          >
+            {{ item.name }}
+          </div>
         </router-link>
+      </nav>
+
+      <div class="p-4 border-t border-gray-200 dark:border-gray-700">
+        <div v-if="sidebarOpen" class="flex items-center space-x-3">
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center"
+            :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }"
+          >
+            <span class="text-white text-sm font-medium">{{ authStore.user?.first_name?.charAt(0) }}</span>
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-sm font-medium text-gray-900 dark:text-white truncate">{{ authStore.user?.first_name }}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">{{ authStore.user?.email }}</p>
+          </div>
+        </div>
+        <div v-else class="flex justify-center">
+          <div
+            class="w-8 h-8 rounded-full flex items-center justify-center"
+            :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }"
+          >
+            <span class="text-white text-sm font-medium">{{ authStore.user?.first_name?.charAt(0) }}</span>
+          </div>
+        </div>
       </div>
-    </nav>
-  </div>
-  <div
-    v-if="isMobile && isOpen"
-    @click="toggleSidebar"
-    class="fixed inset-0 bg-black bg-opacity-50 z-30"
-    aria-hidden="true"
-  ></div>
-</template>
+    </div>
+  </template>
 
-<script setup lang="ts">
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
-import { useNavigationStore } from '../stores/navigation'
-import { useSidebarStore } from '../stores/sidebar'
+  <script setup lang="ts">
+  import { ref, computed } from 'vue'
+  import { useAuthStore } from '../stores/auth'
+  import { useSettingsStore } from '../stores/settings'
+  import { useNavigationStore } from '../stores/navigation'
+  import { isActiveRoute } from '../utils/navigation'
 
-const route = useRoute()
-const navigationStore = useNavigationStore()
-const sidebarStore = useSidebarStore()
+  import { Bars3Icon } from '@heroicons/vue/24/outline'
+  import { XMarkIcon } from '@heroicons/vue/24/outline'
 
-const navigationItems = computed(() => navigationStore.navigationItems)
-const isOpen = computed({
-  get: () => sidebarStore.isOpen,
-  set: (value) => sidebarStore.setOpen(value),
-})
-const isCollapsed = computed({
-  get: () => sidebarStore.isCollapsed,
-  set: (value) => sidebarStore.setCollapsed(value),
-})
-const isMobile = computed(() => window.innerWidth < 1024)
+  const authStore = useAuthStore()
+  const settingsStore = useSettingsStore()
+  const navigationStore = useNavigationStore()
 
-const isActiveRoute = (path: string) => {
-  return route.path === path || route.path.startsWith(path + '/')
-}
-
-const toggleSidebar = () => {
-  sidebarStore.toggle()
-}
-
-const toggleCollapse = () => {
-  sidebarStore.toggleCollapse()
-}
-
-const handleMouseOver = () => {
-  if (isCollapsed.value && !isMobile.value) {
-    sidebarStore.setCollapsed(false)
+  const sidebarOpen = ref(true)
+  const toggleSidebar = () => {
+    sidebarOpen.value = !sidebarOpen.value
   }
-}
 
-const handleMouseLeave = () => {
-  if (isCollapsed.value && !isMobile.value) {
-    sidebarStore.setCollapsed(true)
-  }
-}
-</script>
+  const navigationItems = computed(() => navigationStore.navigationItems)
+
+  const filteredNavigationItems = computed(() => {
+    return navigationItems.value.filter(item => {
+      if (item.name === 'Utilisateurs' && authStore.user?.role !== 'admin') {
+        return false
+      }
+      return true
+    })
+  })
+  </script>

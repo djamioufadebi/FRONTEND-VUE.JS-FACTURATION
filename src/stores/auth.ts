@@ -172,7 +172,35 @@ export const useAuthStore = defineStore('auth', () => {
     }
   };
 
-const fetchUserProfile = async () => {
+
+    // auth.ts (extrait)
+    const fetchUserProfile = async () => {
+        if (!token.value) {
+            error.value = 'Utilisateur non authentifié';
+            return null;
+        }
+        try {
+            loading.value = true;
+            error.value = null;
+            api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`;
+            const response = await api.get('/profile', { withCredentials: true });
+
+            const userData = Array.isArray(response.data.data) ? response.data.data[0] : response.data.data;
+            if (!userData) throw new Error('Aucune donnée utilisateur trouvée');
+            user.value = userData;
+            cachedUser.value = userData;
+            useUserStore().syncCurrentUser();
+            return userData;
+        } catch (err: any) {
+            console.error('Erreur lors de la récupération du profil:', err.response?.data || err);
+            error.value = err.response?.data?.message || 'Erreur lors de la récupération du profil';
+            return null;
+        } finally {
+            loading.value = false;
+        }
+    };
+
+/* const fetchUserProfile = async () => {
     if (!token.value) {
         error.value = 'Utilisateur non authentifié';
         return null;
@@ -193,7 +221,7 @@ const fetchUserProfile = async () => {
     } finally {
         loading.value = false;
     }
-};
+}; */
 
   const initialize = async () => {
     try {
@@ -234,11 +262,18 @@ const fetchUserProfile = async () => {
     }
   };
 
+  // Ajouter une méthode pour forcer l'initialisation si nécessaire
+  const ensureAuthenticated = async () => {
+    if (!isInitialized.value) await initialize();
+    return isAuthenticated.value;
+  };
+
   return {
     user,
     token,
     loading,
     error,
+    ensureAuthenticated,
     isAuthenticated,
     fetchUserProfile,
     login,

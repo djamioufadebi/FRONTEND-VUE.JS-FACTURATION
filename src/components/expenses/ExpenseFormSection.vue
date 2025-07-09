@@ -118,7 +118,7 @@
 
   <script setup lang="ts">
   import { ref, defineProps, defineEmits, watch } from 'vue';
-  import { debounce } from 'lodash'; // Installer avec : npm install lodash
+  import { debounce } from 'lodash';
   import { useExpenseStore } from '../../stores/expenses';
 
   const props = defineProps<{ isProcessing: boolean }>();
