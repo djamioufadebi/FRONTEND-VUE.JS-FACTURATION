@@ -3,7 +3,6 @@
   import { ref, computed } from 'vue'
   import { api } from '../services/api'
   import { useAuthStore } from './auth'
-  import { useToastStore } from '../stores/toast';
 
   export interface InvoiceItem {
     id?: number
@@ -39,7 +38,7 @@
   }
 
   export const useInvoiceStore = defineStore('invoices', () => {
-    const toastStore = useToastStore();
+
     const invoices = ref<{ data: Invoice[]; meta: { total: number; last_page: number }; links?: any }>({ data: [], meta: { total: 0, last_page: 1 } })
     const currentInvoice = ref<Invoice | null>(null)
     const loading = ref(false)

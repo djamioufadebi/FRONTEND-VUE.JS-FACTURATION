@@ -1,15 +1,14 @@
 <template>
     <div class="space-y-6">
-      <!-- Header -->
+
       <CompanyManagementHeader />
 
-      <!-- Company Information -->
       <div class="card">
         <div class="card-header">
           <div class="flex items-center justify-between">
             <h3 class="text-lg font-medium text-gray-900">Informations de l'entreprise</h3>
             <button @click="editMode = !editMode" class="btn-secondary">
-              <PencilIcon class="h-5 w-5 mr-2" />
+
               {{ editMode ? 'Annuler' : 'Modifier' }}
             </button>
           </div>
@@ -17,11 +16,10 @@
 
         <div class="card-body">
           <form v-if="editMode" @submit.prevent="handleUpdateCompany" class="space-y-6">
-            <!-- Company Logo -->
             <div class="flex items-center space-x-6">
               <div class="flex-shrink-0">
                 <div class="h-20 w-20 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-                  <img v-if="logoPreview || company?.logo_path" :src="logoPreview || company?.logo_path" alt="Logo" class="h-full w-full object-cover" />
+                  <img v-if="logoPreview || authStore.user?.company_detail?.logo_path" :src="logoPreview || authStore.user?.company_detail?.logo_path" alt="Logo" class="h-full w-full object-cover" />
                   <BuildingOfficeIcon v-else class="h-8 w-8 text-gray-400" />
                 </div>
               </div>
@@ -129,50 +127,50 @@
           <div v-else class="space-y-6">
             <div class="flex items-center space-x-6">
               <div class="h-20 w-20 rounded-lg overflow-hidden bg-gray-100 flex items-center justify-center">
-                <img v-if="company?.logo_path" :src="company.logo_path" alt="Logo" class="h-full w-full object-cover" />
+                <img v-if="authStore.user?.company_detail?.logo_path" :src="authStore.user?.company_detail?.logo_path" alt="Logo" class="h-full w-full object-cover" />
                 <BuildingOfficeIcon v-else class="h-8 w-8 text-gray-400" />
               </div>
               <div>
-                <h2 class="text-2xl font-bold text-gray-900">{{ company?.company_name }}</h2>
-                <p class="text-gray-600">{{ company?.industry || 'Secteur non spécifié' }}</p>
+                <h2 class="text-2xl font-bold text-gray-900">{{ authStore.user?.company_detail?.company_name }}</h2>
+                <p class="text-gray-600">{{ authStore.user?.company_detail?.industry || 'Secteur non spécifié' }}</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div>
                 <dt class="text-sm font-medium text-gray-500">Contact principal</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.contact_first_name }} {{ company?.contact_last_name }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.contact_first_name }} {{ authStore.user?.company_detail?.contact_last_name }}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Téléphone</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.phone }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.phone }}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Email de facturation</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.billing_email || 'Non défini' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.billing_email || 'Non défini' }}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Statut juridique</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.legal_status || 'Non défini' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.legal_status || 'Non défini' }}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Numéro TPS/GST</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.gst_number || 'Non défini' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.gst_number || 'Non défini' }}</dd>
               </div>
               <div>
                 <dt class="text-sm font-medium text-gray-500">Numéro TVQ/QST</dt>
-                <dd class="mt-1 text-sm text-gray-900">{{ company?.qst_number || 'Non défini' }}</dd>
+                <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.qst_number || 'Non défini' }}</dd>
               </div>
             </div>
 
             <div>
               <dt class="text-sm font-medium text-gray-500">Adresse</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ company?.address }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.address }}</dd>
             </div>
 
-            <div v-if="company?.notes">
+            <div v-if="authStore.user?.company_detail?.notes">
               <dt class="text-sm font-medium text-gray-500">Notes</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ company.notes }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ authStore.user?.company_detail?.notes }}</dd>
             </div>
           </div>
         </div>
@@ -227,6 +225,12 @@
             :loading="companyStore.loading"
             searchable
             :actions="collaboratorActions"
+            :pagination="{
+              currentPage: companyStore.currentPage,
+              perPage: companyStore.perPage,
+              total: companyStore.totalCollaborators,
+              onPageChange: handlePageChange
+            }"
           />
         </div>
       </div>
@@ -239,7 +243,7 @@
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <div class="w-full">
-                  <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Inviter un collaborateur</h3>
+                  <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Inviter un collaborator</h3>
                   <form @submit.prevent="handleInviteCollaborator" class="space-y-4">
                     <div>
                       <label class="form-label">Adresse email *</label>
@@ -287,257 +291,177 @@
       </div>
 
       <div v-if="companyStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
-        <p class="text-sm text-red-600">{{ companyStore.error }}</p>
+        <p class="text-sm text-red-600">{{ companyStore.error.message }}</p>
       </div>
     </div>
   </template>
 
-  <script setup lang="ts">
-  import { ref, reactive, onMounted, computed } from 'vue'
-  import { useCompanyStore } from '../../stores/company'
-  import Select2 from '../../components/ui/Select2.vue'
-  import DataTable from '../../components/ui/DataTable.vue'
-  import CompanyManagementHeader from '../../components/company/CompanyHeader.vue'
-  import {
-    PencilIcon,
-    BuildingOfficeIcon,
-    PhotoIcon,
-    UserPlusIcon,
-    UsersIcon,
-    CheckCircleIcon,
-    ClockIcon,
-    TrashIcon,
-    ArrowPathIcon,
-    EyeIcon
-  } from '@heroicons/vue/24/outline'
+<script setup lang="ts">
+import { ref, reactive, onMounted } from 'vue'
+import { useCompanyStore } from '../../stores/company'
+import { useAuthStore } from '../../stores/auth'
+import Select2 from '../../components/ui/Select2.vue'
+import DataTable from '../../components/ui/DataTable.vue'
+import CompanyManagementHeader from '../../components/company/CompanyHeader.vue'
+import {
+  BuildingOfficeIcon,
+  PhotoIcon,
+  UserPlusIcon,
+  UsersIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  TrashIcon,
+  ArrowPathIcon,
+  EyeIcon
+} from '@heroicons/vue/24/outline'
 
-  const companyStore = useCompanyStore()
+const companyStore = useCompanyStore()
+const authStore = useAuthStore()
 
-  const editMode = ref(false)
-  const showInviteModal = ref(false)
-  const logoPreview = ref<string | null>(null)
+const editMode = ref(false)
+const showInviteModal = ref(false)
+const logoPreview = ref<string | null>(null)
 
-  const editForm = reactive({
-    company_name: '',
-    contact_first_name: '',
-    contact_last_name: '',
-    address: '',
-    phone: '',
-    gst_number: '',
-    qst_number: '',
-    website: '',
-    billing_email: '',
-    legal_status: '',
-    registration_number: '',
-    industry: '',
-    employee_count: 0,
-    notes: '',
-    logo: null as File | null
-  })
+const editForm = reactive({
+  company_name: '',
+  contact_first_name: '',
+  contact_last_name: '',
+  address: '',
+  phone: '',
+  gst_number: '',
+  qst_number: '',
+  website: '',
+  billing_email: '',
+  legal_status: '',
+  registration_number: '',
+  industry: '',
+  employee_count: 0,
+  notes: '',
+  logo: undefined as File | undefined // Changé de null à undefined
+})
 
-  const inviteForm = reactive({
-    email: '',
-    role: 'user',
-    message: ''
-  })
+const inviteForm = reactive({
+  email: '',
+  role: 'user',
+  message: ''
+})
 
-  const inviteErrors = ref<{ email?: string }>({})
+const inviteErrors = ref<{ email?: string }>({})
 
-  const company = computed(() => companyStore.company)
+/* const company = computed(() => companyStore.company) */
 
-  // Options data
-  const industries = [
-    { value: 'technology', label: 'Technologie', icon: '💻' },
-    { value: 'consulting', label: 'Conseil', icon: '🎯' },
-    { value: 'finance', label: 'Finance', icon: '💰' },
-    { value: 'healthcare', label: 'Santé', icon: '🏥' },
-    { value: 'education', label: 'Éducation', icon: '🎓' },
-    { value: 'retail', label: 'Commerce de détail', icon: '🛍️' },
-    { value: 'manufacturing', label: 'Fabrication', icon: '🏭' },
-    { value: 'construction', label: 'Construction', icon: '🏗️' },
-    { value: 'real_estate', label: 'Immobilier', icon: '🏠' },
-    { value: 'marketing', label: 'Marketing', icon: '📈' },
-    { value: 'legal', label: 'Juridique', icon: '⚖️' },
-    { value: 'other', label: 'Autre', icon: '📋' }
-  ]
+// Options data
+const industries = [
+  { value: 'technology', label: 'Technologie', icon: '💻' },
+  { value: 'consulting', label: 'Conseil', icon: '🎯' },
+  { value: 'finance', label: 'Finance', icon: '💰' },
+  { value: 'healthcare', label: 'Santé', icon: '🏥' },
+  { value: 'education', label: 'Éducation', icon: '🎓' },
+  { value: 'retail', label: 'Commerce de détail', icon: '🛍️' },
+  { value: 'manufacturing', label: 'Fabrication', icon: '🏭' },
+  { value: 'construction', label: 'Construction', icon: '🏗️' },
+  { value: 'real_estate', label: 'Immobilier', icon: '🏠' },
+  { value: 'marketing', label: 'Marketing', icon: '📈' },
+  { value: 'legal', label: 'Juridique', icon: '⚖️' },
+  { value: 'other', label: 'Autre', icon: '📋' }
+]
 
-  const legalStatuses = [
-    { value: 'sole_proprietorship', label: 'Entreprise individuelle' },
-    { value: 'partnership', label: 'Société de personnes' },
-    { value: 'corporation', label: 'Corporation' },
-    { value: 'cooperative', label: 'Coopérative' },
-    { value: 'non_profit', label: 'Organisme sans but lucratif' },
-    { value: 'other', label: 'Autre' }
-  ]
+const legalStatuses = [
+  { value: 'sole_proprietorship', label: 'Entreprise individuelle' },
+  { value: 'partnership', label: 'Société de personnes' },
+  { value: 'corporation', label: 'Corporation' },
+  { value: 'cooperative', label: 'Coopérative' },
+  { value: 'non_profit', label: 'Organisme sans but lucratif' },
+  { value: 'other', label: 'Autre' }
+]
 
-  const roleOptions = [
-    { value: 'admin', label: 'Administrateur', description: 'Accès complet' },
-    { value: 'manager', label: 'Gestionnaire', description: 'Gestion d\'équipe' },
-    { value: 'user', label: 'Utilisateur', description: 'Accès standard' },
-    { value: 'accountant', label: 'Comptable', description: 'Accès financier' }
-  ]
+const roleOptions = [
+  { value: 'admin', label: 'Administrateur', description: 'Accès complet' },
+  { value: 'manager', label: 'Gestionnaire', description: 'Gestion d\'équipe' },
+  { value: 'user', label: 'Utilisateur', description: 'Accès standard' },
+  { value: 'accountant', label: 'Comptable', description: 'Accès financier' }
+]
 
-  // DataTable columns for collaborators
-  const collaboratorColumns = [
-    {
-      key: 'name',
-      label: 'Nom',
-      type: 'text',
-      sortable: true,
-      render: (value: string, row: { email: string; avatar: string; status: string }) => ({
-        template: 'user',
-        data: {
-          name: value,
-          email: row.email,
-          avatar: row.avatar,
-          status: row.status
-        }
-      })
-    },
-    {
-      key: 'role',
-      label: 'Rôle',
-      type: 'badge',
-      sortable: true,
-      render: (value: string) => ({
-        text: getRoleLabel(value),
-        class: getRoleClass(value)
-      })
-    },
-    {
-      key: 'status',
-      label: 'Statut',
-      type: 'badge',
-      sortable: true,
-      render: (value: string) => ({
-        text: getStatusLabel(value),
-        class: getStatusClass(value)
-      })
-    },
-    {
-      key: 'last_login',
-      label: 'Dernière connexion',
-      type: 'date',
-      sortable: true
-    }
-  ]
+// DataTable columns for collaborators
+const collaboratorColumns = [
+  { key: 'name', label: 'Nom', type: 'text', sortable: true },
+  { key: 'role', label: 'Rôle', type: 'badge', sortable: true },
+  { key: 'status', label: 'Statut', type: 'badge', sortable: true },
+  { key: 'last_login', label: 'Dernière connexion', type: 'date', sortable: true }
+]
 
-  const collaboratorActions = [
-    {
-      label: 'Voir',
-      icon: EyeIcon,
-      action: (row: { id: number; name: string; email: string }) => viewCollaborator(row),
-      condition: () => true
-    },
-    {
-      label: 'Renvoyer invitation',
-      icon: ArrowPathIcon,
-      action: (row: { id: number; email: string }) => resendInvitation(row),
-      condition: (row: { status: string }) => row.status === 'pending'
-    },
-    {
-      label: 'Supprimer',
-      icon: TrashIcon,
-      action: (row: { id: number; name: string }) => removeCollaborator(row),
-      condition: () => true,
-      class: 'text-red-600 hover:text-red-900'
-    }
-  ]
+const collaboratorActions = [
+  { label: 'Voir', icon: EyeIcon, action: (row: any) => viewCollaborator(row) },
+  { label: 'Renvoyer invitation', icon: ArrowPathIcon, action: (row: any) => resendInvitation(row), condition: (row: any) => row.status === 'pending' },
+  { label: 'Supprimer', icon: TrashIcon, action: (row: any) => removeCollaborator(row), class: 'text-red-600 hover:text-red-900' }
+]
 
-  // Methods
-  const handleLogoUpload = (event: Event) => {
-    const target = event.target as HTMLInputElement
-    const file = target.files?.[0]
-
-    if (file) {
-      editForm.logo = file
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        logoPreview.value = e.target?.result as string
-      }
-      reader.readAsDataURL(file)
-    }
+// Methods
+const handleLogoUpload = (event: Event) => {
+  const target = event.target as HTMLInputElement
+  const file = target.files?.[0]
+  if (file) {
+    editForm.logo = file
+    const reader = new FileReader()
+    reader.onload = (e) => { logoPreview.value = e.target?.result as string }
+    reader.readAsDataURL(file)
   }
+}
 
-  const handleUpdateCompany = async () => {
-    if (!company.value) return
-    const updated = await companyStore.updateCompany(company.value.id, editForm)
-    if (updated) {
-      editMode.value = false
-      logoPreview.value = null
-    }
+const handleUpdateCompany = async () => {
+  if (!authStore.user?.company_detail?.id) return
+  const updated = await companyStore.updateCompany(authStore.user.company_detail.id, editForm)
+  if (updated) {
+    editMode.value = false
+    logoPreview.value = null
+    await companyStore.fetchCompany(authStore.user.company_detail.id)
   }
+}
 
-  const handleInviteCollaborator = async () => {
-    inviteErrors.value = {}
-    if (!inviteForm.email) {
-      inviteErrors.value.email = 'L\'email est requis'
-      return
-    }
-    const result = await companyStore.inviteCollaborator(inviteForm)
-    if (result) {
-      showInviteModal.value = false
-      Object.assign(inviteForm, { email: '', role: 'user', message: '' })
-    }
+const handleInviteCollaborator = async () => {
+  inviteErrors.value = {}
+  if (!inviteForm.email) {
+    inviteErrors.value.email = 'L\'email est requis'
+    return
   }
-
-  const viewCollaborator = (collaborator: { id: number; name: string; email: string }) => {
-    console.log('View collaborator:', collaborator)
-    // Navigate to collaborator detail view
+  const result = await companyStore.inviteCollaborator(inviteForm)
+  if (result) {
+    showInviteModal.value = false
+    Object.assign(inviteForm, { email: '', role: 'user', message: '' })
+    await companyStore.fetchCollaborators()
   }
+}
 
-  const resendInvitation = async (collaborator: { id: number; email: string }) => {
-    if (confirm(`Renvoyer l'invitation à ${collaborator.email} ?`)) {
-      await companyStore.resendInvitation(collaborator.id)
-    }
-  }
+const viewCollaborator = (collaborator: any) => { console.log('View:', collaborator) }
+const resendInvitation = async (collaborator: any) => { if (confirm(`Renvoyer à ${collaborator.email}?`)) await companyStore.resendInvitation(collaborator.id) }
+const removeCollaborator = async (collaborator: any) => { if (confirm(`Supprimer ${collaborator.name}?`)) await companyStore.removeCollaborator(collaborator.id) }
+const handlePageChange = async (page: number) => { await companyStore.fetchCollaborators(page) }
 
-  const removeCollaborator = async (collaborator: { id: number; name: string }) => {
-    if (confirm(`Supprimer ${collaborator.name} de l'entreprise ?`)) {
-      await companyStore.removeCollaborator(collaborator.id)
-    }
-  }
-
-  const getRoleLabel = (role: string) => {
-    const labels = { admin: 'Administrateur', manager: 'Gestionnaire', user: 'Utilisateur', accountant: 'Comptable' }
-    return labels[role as keyof typeof labels] || role
-  }
-
-  const getRoleClass = (role: string) => {
-    const classes = { admin: 'bg-purple-100 text-purple-800', manager: 'bg-blue-100 text-blue-800', user: 'bg-green-100 text-green-800', accountant: 'bg-yellow-100 text-yellow-800' }
-    return classes[role as keyof typeof classes] || 'bg-gray-100 text-gray-800'
-  }
-
-  const getStatusLabel = (status: string) => {
-    const labels = { active: 'Actif', pending: 'En attente', inactive: 'Inactif' }
-    return labels[status as keyof typeof labels] || status
-  }
-
-  const getStatusClass = (status: string) => {
-    const classes = { active: 'bg-green-100 text-green-800', pending: 'bg-yellow-100 text-yellow-800', inactive: 'bg-red-100 text-red-800' }
-    return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800'
-  }
-
-  onMounted(async () => {
-    const companyId = 1
-    await Promise.all([companyStore.fetchCompany(companyId), companyStore.fetchAllCollaborators()])
-    if (company.value) {
+onMounted(async () => {
+  await authStore.ensureAuthenticated()
+  if (authStore.user?.company_detail?.id) {
+    await Promise.all([
+      companyStore.fetchCompany(authStore.user.company_detail.id),
+      companyStore.fetchCollaborators()
+    ])
+    if (companyStore.company) {
       Object.assign(editForm, {
-        company_name: company.value.company_name,
-        contact_first_name: company.value.contact_first_name,
-        contact_last_name: company.value.contact_last_name,
-        address: company.value.address,
-        phone: company.value.phone,
-        gst_number: company.value.gst_number || '',
-        qst_number: company.value.qst_number || '',
-        website: company.value.website || '',
-        billing_email: company.value.billing_email || '',
-        legal_status: company.value.legal_status || '',
-        registration_number: company.value.registration_number || '',
-        industry: company.value.industry || '',
-        employee_count: company.value.employee_count || 0,
-        notes: company.value.notes || ''
+        company_name: companyStore.company.company_name,
+        contact_first_name: companyStore.company.contact_first_name,
+        contact_last_name: companyStore.company.contact_last_name,
+        address: companyStore.company.address,
+        phone: companyStore.company.phone,
+        gst_number: companyStore.company.gst_number || '',
+        qst_number: companyStore.company.qst_number || '',
+        website: companyStore.company.website || '',
+        billing_email: companyStore.company.billing_email || '',
+        legal_status: companyStore.company.legal_status || '',
+        registration_number: companyStore.company.registration_number || '',
+        industry: companyStore.company.industry || '',
+        employee_count: companyStore.company.employee_count || 0,
+        notes: companyStore.company.notes || ''
       })
     }
-  })
-  </script>
+  }
+})
+</script>

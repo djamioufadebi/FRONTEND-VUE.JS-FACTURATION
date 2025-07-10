@@ -62,7 +62,7 @@ import { CurrencyDollarIcon } from '@heroicons/vue/24/outline';
 import { DocumentTextIcon } from '@heroicons/vue/24/outline';
 import { ArrowTrendingDownIcon } from '@heroicons/vue/24/outline';
 
-/* const props =  */
+
 defineProps<{
   clientsCount: number;
   invoicesCount: number;
@@ -70,5 +70,5 @@ defineProps<{
   totalExpenses: number;
   formatCurrency: (amount: number) => string;
 }>();
-/* void props.clientsCount; */
+
 </script>

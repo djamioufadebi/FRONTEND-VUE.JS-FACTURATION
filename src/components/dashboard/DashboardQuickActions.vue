@@ -61,12 +61,11 @@ import { UserPlusIcon } from '@heroicons/vue/24/outline'
 import { PlusIcon } from '@heroicons/vue/24/outline'
 import { BoltIcon } from '@heroicons/vue/24/outline'
 import { ClockIcon } from '@heroicons/vue/24/outline'
-/* import { useTimesheetStore } from '../../stores/timesheets' */
 
 defineProps<{
   totalHoursThisWeek: number
 }>()
 
 const emit = defineEmits(['show-quick-invoice'])
-/* const timesheetStore = useTimesheetStore() */
+
 </script>

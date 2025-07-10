@@ -338,7 +338,7 @@ export const useCalendarStore = defineStore('calendar', () => {
     currentView.value.date = new Date()
   }
 
-  const generateTimesheetFromEvents = (startDate: Date, endDate: Date) => {
+ /*  const generateTimesheetFromEvents = (startDate: Date, endDate: Date) => {
     const workEvents = events.value.filter(event =>
       event.timesheet &&
       new Date(event.start) >= startDate &&
@@ -355,7 +355,30 @@ export const useCalendarStore = defineStore('calendar', () => {
       is_billable: event.timesheet!.is_billable,
       total: event.timesheet!.total || 0
     }))
-  }
+  } */
+
+  // Dans calendars.ts, ajustez generateTimesheetFromEvents
+const generateTimesheetFromEvents = (startDate: Date, endDate: Date) => {
+  const workEvents = events.value.filter(event =>
+    event.timesheet &&
+    new Date(event.start) >= startDate &&
+    new Date(event.end) <= endDate
+  )
+
+  return workEvents.map(event => {
+    const timesheet = event.timesheet!
+    return {
+      date: event.start.toISOString().split('T')[0],
+      client_id: timesheet.client_id || 0, // Valeur par défaut si undefined
+      project_name: timesheet.project_name || '', // Valeur par défaut si undefined
+      description: event.title,
+      hours: timesheet.hours || 0,
+      hourly_rate: timesheet.hourly_rate || 0,
+      is_billable: timesheet.is_billable,
+      total: timesheet.total || 0,
+    }
+  }).filter(entry => entry.client_id > 0) // Filtrer les entrées invalides
+}
 
   return {
     events,

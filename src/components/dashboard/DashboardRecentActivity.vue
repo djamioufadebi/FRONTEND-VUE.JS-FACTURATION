@@ -56,7 +56,7 @@
               <p class="text-sm text-gray-500">{{ expense.supplier || 'Fournisseur non spécifié' }}</p>
             </div>
             <div class="text-right">
-              <p class="font-medium text-gray-900">{{ formatCurrency(expense.amount) }}</p>
+              <p class="font-medium text-gray-900">{{ expense.amount }} CAD</p>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
                 {{ expense.category }}
               </span>
@@ -70,7 +70,6 @@
 
 <script setup lang="ts">
 import { defineProps } from 'vue'
-/* import { useExpenseStore } from '../../stores/expenses' */
 const props = defineProps<{
   recentInvoices: any[]
   recentExpenses: any[]
@@ -82,6 +81,4 @@ const props = defineProps<{
 
 void props.recentInvoices;
 
-/* const expenseStore = useExpenseStore() */
-/* const { getCategoryInfo } = expenseStore   */
 </script>

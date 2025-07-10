@@ -1,32 +1,32 @@
 <template>
     <div class="max-w-2xl space-y-6">
-      <!-- Profil utilisateur -->
-      <div class="card">
-        <div class="card-header">
-          <h3 class="text-lg font-medium text-gray-900">Profil utilisateur</h3>
+        <!-- Profil utilisateur -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="text-lg font-medium text-gray-900">Profil utilisateur</h3>
+            </div>
+            <div class="card-body space-y-4">
+            <div>
+                <label class="form-label">Nom</label>
+                <input v-model="profileForm.first_name" type="text" class="form-input" readonly />
+            </div>
+            <div>
+                <label class="form-label">Prénom(s)</label>
+                <input v-model="profileForm.last_name" type="text" class="form-input" readonly />
+            </div>
+            <div>
+                <label class="form-label">Email</label>
+                <input v-model="profileForm.email" type="email" class="form-input" readonly />
+            </div>
+            <div>
+                <button class="btn-primary" @click="saveProfile" :disabled="isSaving">
+                Sauvegarder
+                </button>
+                <span v-if="saveProfileMessage" class="ml-2 text-sm text-green-600">{{ saveProfileMessage }}</span>
+                <span v-if="authStore.error" class="ml-2 text-sm text-red-600">{{ authStore.error }}</span>
+            </div>
+            </div>
         </div>
-        <div class="card-body space-y-4">
-          <div>
-            <label class="form-label">Nom</label>
-            <input v-model="profileForm.first_name" type="text" class="form-input" readonly />
-          </div>
-          <div>
-            <label class="form-label">Prénom(s)</label>
-            <input v-model="profileForm.last_name" type="text" class="form-input" readonly />
-          </div>
-          <div>
-            <label class="form-label">Email</label>
-            <input v-model="profileForm.email" type="email" class="form-input" readonly />
-          </div>
-          <div>
-            <button class="btn-primary" @click="saveProfile" :disabled="isSaving">
-              Sauvegarder
-            </button>
-            <span v-if="saveProfileMessage" class="ml-2 text-sm text-green-600">{{ saveProfileMessage }}</span>
-            <span v-if="authStore.error" class="ml-2 text-sm text-red-600">{{ authStore.error }}</span>
-          </div>
-        </div>
-      </div>
 
       <!-- Company Settings -->
       <div class="card">
@@ -129,7 +129,7 @@
   </template>
 
   <script setup lang="ts">
-  import { reactive, computed, ref, onMounted, watch } from 'vue'
+  import { reactive, computed, ref, onMounted } from 'vue'
   import { useRouter } from 'vue-router'
   import { useAuthStore } from '../stores/auth'
 

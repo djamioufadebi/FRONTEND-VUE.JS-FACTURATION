@@ -33,7 +33,6 @@ export const useReportStore = defineStore('reports', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
 
-  // Validation des filtres
   const validateFilters = (filters: ReportFilters): boolean => {
     if (!filters.start_date || !filters.end_date) {
       error.value = 'Veuillez sélectionner une date de début et de fin.'
@@ -47,7 +46,6 @@ export const useReportStore = defineStore('reports', () => {
     return true
   }
 
-  // Génération du rapport
   const generateReport = async (filters: ReportFilters) => {
     if (!validateFilters(filters)) return null
 
@@ -55,8 +53,8 @@ export const useReportStore = defineStore('reports', () => {
       loading.value = true
       error.value = null
       const response = await api.get('/reports', { params: filters })
-      console.log('API Response:', response.data) // Ajout pour débogage
-      reportData.value = response.data.data // Ajusté pour accéder à la clé 'data'
+      console.log('API Response:', response.data)
+      reportData.value = response.data.data
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport'
@@ -67,7 +65,6 @@ export const useReportStore = defineStore('reports', () => {
     }
   }
 
-  // Export en PDF
   const exportReportPDF = async (filters: ReportFilters) => {
     if (!validateFilters(filters)) return false
 
@@ -88,7 +85,6 @@ export const useReportStore = defineStore('reports', () => {
     }
   }
 
-  // Export en Excel
   const exportReportExcel = async (filters: ReportFilters) => {
     if (!validateFilters(filters)) return false
 
@@ -121,8 +117,6 @@ export const useReportStore = defineStore('reports', () => {
     try {
       loading.value = true
       error.value = null
-      /* /expense-report/send-email */
-      /* /reports/send-email */
       const response = await api.post('/reports/send-email', {
         filters,
         recipients,
