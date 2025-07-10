@@ -444,7 +444,7 @@
 
   const loadTimesheetForWeek = async (clientId: number, weekStart: string) => {
     try {
-      let timesheet = await timesheetStore.fetchTimesheetForWeek(clientId, weekStart)
+      let timesheet = await timesheetStore.fetchTimesheet(clientId)
       if (!timesheet) {
         timesheet = await timesheetStore.createTimesheet({
           client_id: clientId,

@@ -1,7 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
-import { useCalendarStore } from './calendars'
 
     export interface TimesheetEntry {
         id?: number;
@@ -14,7 +13,6 @@ import { useCalendarStore } from './calendars'
         hourly_rate: number;
         total: number;
         is_billable: boolean;
-        invoiced: boolean;
         invoice_id?: number;
       }
 
