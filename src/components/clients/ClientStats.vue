@@ -4,7 +4,7 @@
         <h3 class="text-lg sm:text-xl font-medium text-gray-900">Statistiques</h3>
       </div>
       <div class="card-body">
-        <div v-if="stats && clientStore.hasPermission('view-invoices')" class="space-y-4">
+        <div v-if="stats " class="space-y-4">
           <div class="flex items-center justify-between">
             <span class="text-sm font-medium text-gray-500">Factures totales</span>
             <span class="text-lg font-bold text-gray-900">{{ stats.total_invoices }}</span>
@@ -33,10 +33,10 @@
 
   <script setup lang="ts">
   import { formatDate } from '../../utils/date';
-  import { useClientStore } from '../../stores/clients';
+  /* import { useClientStore } from '../../stores/clients'; */
   import type { Client, Invoice } from '../../types/client';
 
-  const clientStore = useClientStore();
+  /* const clientStore = useClientStore(); */
 
   defineProps<{
     client: Client;

@@ -47,7 +47,7 @@
   <script setup lang="ts">
   import { ref, computed, onMounted, onUnmounted } from 'vue'
   import { useRoute } from 'vue-router'
-  import { useAuthStore } from '../stores/auth'
+  /* import { useAuthStore } from '../stores/auth' */
   import { useSettingsStore } from '../stores/settings'
   import DashboardSidebar from './DashboardSidebar.vue'
   import DashboardHeader from './DashboardHeader.vue'
@@ -67,7 +67,7 @@
   } from '@heroicons/vue/24/outline'
 
   const route = useRoute()
-  const authStore = useAuthStore()
+  /* const authStore = useAuthStore() */
   const settingsStore = useSettingsStore()
 
   const sidebarOpen = ref(true)
@@ -160,12 +160,12 @@
     }
   }
 
-  const getUserRolesDisplay = computed(() => {
+  /* const getUserRolesDisplay = computed(() => {
     if (!authStore.user?.roles || authStore.user.roles.length === 0) {
     return 'Aucun rôle'
     }
     return authStore.user.roles.join(', ')
-  })
+  }) */
 
     const handleResize = () => {
     if (window.innerWidth < 1024) {

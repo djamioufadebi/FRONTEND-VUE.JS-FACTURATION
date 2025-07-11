@@ -3,13 +3,14 @@
       <div class="card-header">
         <div class="flex items-center justify-between">
           <h3 class="text-lg sm:text-xl font-medium text-gray-900">Factures récentes</h3>
-          <router-link v-if="clientStore.hasPermission('create-invoices')" :to="`/invoices/create?client=${client.id}`" class="btn-primary">
+          <router-link  :to="`/invoices/create?client=${client.id}`" class="btn-primary">
             Nouvelle
           </router-link>
+          <!-- v-if="clientStore.hasPermission('create-invoices')" -->
         </div>
       </div>
       <div class="card-body">
-        <div v-if="invoices.length > 0 && clientStore.hasPermission('view-invoices')" class="space-y-4">
+        <div v-if="invoices.length > 0 " class="space-y-4">
           <div
             v-for="invoice in invoices"
             :key="invoice.id"
@@ -33,23 +34,23 @@
             </div>
           </div>
         </div>
-        <div v-else class="text-center py-6 sm:py-8">
+        <!-- <div v-else class="text-center py-6 sm:py-8">
           <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
           <p class="mt-2 text-sm sm:text-base text-gray-500">
             {{ clientStore.hasPermission('view-invoices') ? 'Aucune facture pour ce client' : 'Permission insuffisante pour voir les factures' }}
           </p>
-        </div>
+        </div> -->
       </div>
     </div>
 </template>
 
   <script setup lang="ts">
-  import { DocumentTextIcon } from '@heroicons/vue/24/outline';
+
   import { formatDate } from '../../utils/date';
-  import { useClientStore } from '../../stores/clients';
+ /*  import { useClientStore } from '../../stores/clients'; */
   import type { Client, Invoice } from '../../types/client';
 
-  const clientStore = useClientStore();
+  /* const clientStore = useClientStore(); */
 
   defineProps<{
     client: Client;

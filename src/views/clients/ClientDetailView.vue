@@ -61,10 +61,10 @@ import ClientInvoices from '../../components/clients/ClientInvoices.vue'
   const stats = computed(() => client.value ? clientStore.computeClientStats(client.value) : null);
 
   const initializeClient = async (clientId: number) => {
-    if (!clientStore.hasPermission('view-clients')) {
+    /* if (!clientStore.hasPermission('view-clients')) {
       clientStore.error = 'Permission refusée';
       return;
-    }
+    } */
     await clientStore.fetchClient(clientId);
     if (client.value) {
       Object.assign(editForm, {
@@ -89,10 +89,10 @@ import ClientInvoices from '../../components/clients/ClientInvoices.vue'
   };
 
   const handleUpdate = async (data: Partial<Client>) => {
-    if (!clientStore.hasPermission('update-clients')) {
+    /* if (!clientStore.hasPermission('update-clients')) {
       clientStore.error = 'Permission refusée';
       return;
-    }
+    } */
     const result = await clientStore.updateClient(data.id!, data);
     if (result) {
       editMode.value = false;
