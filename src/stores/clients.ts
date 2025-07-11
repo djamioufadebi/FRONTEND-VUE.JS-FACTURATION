@@ -124,7 +124,6 @@ export const useClientStore = defineStore('clients', () => {
           invoices: client.invoices || [],
         }));
         pagination.value = response.data.meta ?? { current_page: 1, last_page: 1, total: clients.value.length, perPage };
-        //toastStore.handleApiResponse(response);
       } else {
         throw new Error('La réponse API ne contient pas de tableau de données valide');
       }
@@ -139,7 +138,7 @@ export const useClientStore = defineStore('clients', () => {
   const fetchClient = async (id: number): Promise<Client | null> => {
     if (!hasPermission('view-clients')) {
       error.value = 'Permission refusée';
-      toastStore.handleApiError({ message: 'Permission refusée' });
+      /* toastStore.handleApiError({ message: 'Permission refusée' }); */
       return null;
     }
     try {

@@ -59,7 +59,7 @@ export const useAuthStore = defineStore('auth', () => {
       token.value = response.data.token;
       user.value = response.data.data;
       cachedUser.value = response.data.data;
-      console.log('Login user:', user.value);
+      //console.log('Login user:', user.value);
       localStorage.setItem('token', token.value ?? '');
       api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`;
       useUserStore().syncCurrentUser();
@@ -109,7 +109,7 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = response.data.data;
       cachedUser.value = response.data.data;
       useUserStore().syncCurrentUser(); // Synchronisation
-      console.log('Check auth user:', user.value);
+      //console.log('Check auth user:', user.value);
       return true;
     } catch (error: any) {
       console.error('Check auth error:', error.response?.data || error);
@@ -125,9 +125,7 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       loading.value = true;
       error.value = null;
-      //console.log('Fetching CSRF cookie...');
       await getCsrfCookie();
-      //console.log('CSRF cookie fetched, sending registration request...');
       const response = await api.post('/register', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
         withCredentials: true,
@@ -162,9 +160,7 @@ export const useAuthStore = defineStore('auth', () => {
       user.value = { ...user.value, ...response.data.data };
       cachedUser.value = user.value as User;
       useUserStore().syncCurrentUser();
-      console.log('Updated user:', user.value);
     } catch (err: any) {
-      console.error('Update user error:', err.response?.data || err);
       error.value = err.response?.data?.message || 'Erreur lors de la mise à jour de l’utilisateur';
       throw err;
     } finally {
