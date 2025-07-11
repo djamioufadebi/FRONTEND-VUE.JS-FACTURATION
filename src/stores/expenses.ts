@@ -1,6 +1,14 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
+import { useToastStore } from '../stores/toast'
+
+export interface PaginationMeta {
+  current_page: number;
+  last_page: number;
+  total: number;
+  perPage: number;
+}
 export interface Expense {
   id: number
   description: string
@@ -9,7 +17,7 @@ export interface Expense {
   supplier?: string
   currency: string
   invoice_date: string
-  picture_path?: string |any
+  picture_path?: string | any
   ocr_raw_data?: string
   notes?: string
   status: 'draft' | 'pending' | 'approved' | 'paid' | 'rejected'
@@ -45,6 +53,7 @@ export const useExpenseStore = defineStore('expenses', () => {
   const error = ref<string | null>(null)
   const ocrLoading = ref(false)
   const history = ref<ExpenseHistory[]>([])
+  const toastStore = useToastStore()
 
   const formData = ref({
     description: '',
@@ -110,9 +119,11 @@ export const useExpenseStore = defineStore('expenses', () => {
         user: item.user || { id: 0, first_name: '', last_name: '', email: '' }
       })) : []
       history.value = Array.isArray(response.data.history) ? response.data.history : []
+      toastStore.handleApiResponse(response)
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des dépenses'
       expenses.value = []
+      toastStore.handleApiError(err)
     } finally {
       loading.value = false
     }
@@ -144,6 +155,7 @@ export const useExpenseStore = defineStore('expenses', () => {
           user: response.data.data.user || { id: 0, first_name: '', last_name: '', email: '' }
         }
         console.log('currentExpense set to:', currentExpense.value)
+        toastStore.handleApiResponse(response)
       } else {
         error.value = 'Données invalides reçues de l\'API'
         currentExpense.value = null
@@ -154,6 +166,7 @@ export const useExpenseStore = defineStore('expenses', () => {
       console.error('Fetch Expense Error:', err.response ? err.response.data : err.message)
       error.value = err.response?.data?.message || 'Erreur lors du chargement de la dépense'
       currentExpense.value = null
+      toastStore.handleApiError(err)
       return null
     } finally {
       loading.value = false
@@ -178,125 +191,86 @@ export const useExpenseStore = defineStore('expenses', () => {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
       expenses.value.push(response.data.data)
+      toastStore.handleApiResponse(response)
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la création de la dépense'
+      toastStore.handleApiError(err)
       return null
     } finally {
       loading.value = false
     }
   }
 
-    const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
-        try {
-        loading.value = true
-        error.value = null
-        console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
+  const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
+    try {
+      loading.value = true
+      error.value = null
+      console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
 
-        // Filtrer les champs pour ne garder que ceux attendus (exclure ocr_raw_data, picture_path si non modifiés)
-        const filteredData = Object.fromEntries(
-            Object.entries(expenseData).filter(([key]) =>
-            ['description', 'amount', 'invoice_date', 'category', 'supplier', 'notes', 'currency'].includes(key)
-            )
+      // Filtrer les champs pour ne garder que ceux attendus (exclure ocr_raw_data, picture_path si non modifiés)
+      const filteredData = Object.fromEntries(
+        Object.entries(expenseData).filter(([key]) =>
+          ['description', 'amount', 'invoice_date', 'category', 'supplier', 'notes', 'currency'].includes(key)
         )
+      )
 
-        let headers = { 'Content-Type': 'application/json' }
-        // Ajouter picture_path uniquement si c'est un fichier
-        if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
-            filteredData.picture_path = expenseData.picture_path
-            headers = { 'Content-Type': 'multipart/form-data' }
-        }
+      let headers = { 'Content-Type': 'application/json' }
+      // Ajouter picture_path uniquement si c'est un fichier
+      if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
+        filteredData.picture_path = expenseData.picture_path
+        headers = { 'Content-Type': 'multipart/form-data' }
+      }
 
-        console.log('Filtered data sent:', filteredData)
+      console.log('Filtered data sent:', filteredData)
 
-        const response = await api.put(`/expenses/${id}`, filteredData, { headers })
-        const updatedExpense = response.data.data
+      const response = await api.put(`/expenses/${id}`, filteredData, { headers })
+      const updatedExpense = response.data.data
 
-        console.log('API response:', updatedExpense)
+      console.log('API response:', updatedExpense)
 
-        if (!updatedExpense || !('id' in updatedExpense)) {
-            throw new Error('Réponse API invalide: données de dépense manquantes')
-        }
+      if (!updatedExpense || !('id' in updatedExpense)) {
+        throw new Error('Réponse API invalide: données de dépense manquantes')
+      }
 
-        const index = expenses.value.findIndex(e => e.id === id)
-        if (index !== -1) {
-            expenses.value[index] = updatedExpense
-            console.log('Expense updated in expenses array:', expenses.value[index])
-        }
-        if (currentExpense.value?.id === id) {
-            currentExpense.value = updatedExpense
-            console.log('Expense updated in currentExpense:', currentExpense.value)
-        }
-
-        return updatedExpense
-        } catch (err: any) {
-        error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
-        console.error('Update failed:', {
-            message: err.message,
-            response: err.response?.data,
-            status: err.response?.status,
-            errors: err.response?.data?.errorsList
-        })
-        return null
-        } finally {
-        loading.value = false
-        }
+      const index = expenses.value.findIndex(e => e.id === id)
+      if (index !== -1) {
+        expenses.value[index] = updatedExpense
+        console.log('Expense updated in expenses array:', expenses.value[index])
+      }
+      if (currentExpense.value?.id === id) {
+        currentExpense.value = updatedExpense
+        console.log('Expense updated in currentExpense:', currentExpense.value)
+      }
+      toastStore.handleApiResponse(response)
+      return updatedExpense
+    } catch (err: any) {
+      error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
+      console.error('Update failed:', {
+        message: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
+        errors: err.response?.data?.errorsList
+      })
+      toastStore.handleApiError(err)
+      return null
+    } finally {
+      loading.value = false
     }
-
-    /* const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
-        try {
-        loading.value = true
-        error.value = null
-        console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
-
-        let headers = { 'Content-Type': 'application/json' }
-        if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
-            headers = { 'Content-Type': 'multipart/form-data' }
-        }
-
-        const response = await api.put(`/expenses/${id}`, expenseData, { headers })
-        const updatedExpense = response.data.data
-
-        console.log('API response:', updatedExpense)
-
-        if (!updatedExpense || !('id' in updatedExpense)) {
-            throw new Error('Réponse API invalide: données de dépense manquantes')
-        }
-
-        const index = expenses.value.findIndex(e => e.id === id)
-        if (index !== -1) {
-            expenses.value[index] = updatedExpense
-            console.log('Expense updated in expenses array:', expenses.value[index])
-        }
-        if (currentExpense.value?.id === id) {
-            currentExpense.value = updatedExpense
-            console.log('Expense updated in currentExpense:', currentExpense.value)
-        }
-
-        return updatedExpense
-        } catch (err: any) {
-        error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
-        console.error('Update failed:', {
-            message: err.message,
-            response: err.response?.data,
-            status: err.response?.status
-        })
-        return null
-        } finally {
-        loading.value = false
-        }
-    } */
+  }
 
   const deleteExpense = async (id: number) => {
     try {
       loading.value = true
       error.value = null
-      await api.delete(`/expenses/${id}`)
+      const response = await api.delete(`/expenses/${id}`)
       expenses.value = expenses.value.filter(e => e.id !== id)
       if (currentExpense.value?.id === id) currentExpense.value = null
+      toastStore.handleApiResponse(response)
       return true
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la suppression de la dépense'
+      toastStore.handleApiError(err)
       return false
     } finally {
       loading.value = false
@@ -331,18 +305,21 @@ export const useExpenseStore = defineStore('expenses', () => {
         }
         formData.value.supplier = response.data.data.supplier || ''
         formData.value.amount = response.data.data.amount || 0
-        formData.value.currency = response.data.data.currency || 'USD'
+        formData.value.currency = response.data.data.currency || 'CAD'
         formData.value.invoice_date = response.data.data.invoice_date || new Date().toISOString().split('T')[0]
         formData.value.description = response.data.data.description || ''
         formData.value.picture = imageFile
+        toastStore.handleApiResponse(response)
       } else {
         error.value = response.data.message || 'Aucune donnée extraite.'
+        toastStore.handleApiError({ message: response.data.message || 'Aucune donnée extraite.' })
       }
 
       return response.data
     } catch (err: any) {
       console.error('Erreur API OCR:', err.response ? err.response.data : err.message)
       error.value = err.response?.data?.message || 'Erreur lors de l\'analyse de la facture'
+      toastStore.handleApiError(err)
       return null
     } finally {
       ocrLoading.value = false

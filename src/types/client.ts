@@ -1,8 +1,4 @@
-/**
- * Client Management Types
-    * This file defines the TypeScript interfaces and types used in the client management module.
-    * It includes interfaces for Client, Invoice, Filters, and PaginationMeta.
- */
+
 export interface Client {
     id: number;
     name: string;

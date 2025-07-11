@@ -3,7 +3,6 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { api } from '../services/api';
 import { useToastStore } from '../stores/toast';
-import { useAuthStore } from '../stores/auth';
 import type { Client, Filters, PaginationMeta } from '../types/client';
 
 // Exportez les interfaces
@@ -28,7 +27,6 @@ interface ApiError {
 
 export const useClientStore = defineStore('clients', () => {
   const toastStore = useToastStore();
-  const authStore = useAuthStore();
   const clients = ref<Client[]>([]);
   const currentClient = ref<Client | null>(null);
   const loading = ref(false);
@@ -37,12 +35,8 @@ export const useClientStore = defineStore('clients', () => {
 
   const clientsCount = computed(() => clients.value.length);
 
-  const hasPermission = (permission: string) => {
-    return authStore.getUserPermissions.includes(permission) || authStore.getUserPermissions.includes('*');
-  };
-
   const computeClientStats = (client: Client) => {
-    if (!client.invoices || !hasPermission('view-invoices')) {
+    if (!client.invoices) {
       return { total_invoices: client.invoices_count || 0, total_amount: 0, last_invoice: null };
     }
     const total_invoices = client.invoices_count || client.invoices.length;
@@ -72,11 +66,6 @@ export const useClientStore = defineStore('clients', () => {
     page: number = 1,
     perPage: number = 10
   ) => {
-    if (!hasPermission('view-clients')) {
-      error.value = 'Permission refusée';
-      toastStore.handleApiError({ message: 'Permission refusée' });
-      return;
-    }
     try {
       loading.value = true;
       error.value = null;
@@ -136,11 +125,6 @@ export const useClientStore = defineStore('clients', () => {
   };
 
   const fetchClient = async (id: number): Promise<Client | null> => {
-    if (!hasPermission('view-clients')) {
-      error.value = 'Permission refusée';
-      /* toastStore.handleApiError({ message: 'Permission refusée' }); */
-      return null;
-    }
     try {
       loading.value = true;
       error.value = null;
@@ -173,13 +157,12 @@ export const useClientStore = defineStore('clients', () => {
           hourly_rate_formatted: clientData.hourly_rate_formatted,
           invoices: clientData.invoices || [],
         };
-        //toastStore.handleApiResponse(response);
         return currentClient.value;
       }
       throw new Error('Données du client invalides');
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement du client';
-      //toastStore.handleApiError(err as ApiError);
+      toastStore.handleApiError(err as ApiError);
       return null;
     } finally {
       loading.value = false;
@@ -187,11 +170,6 @@ export const useClientStore = defineStore('clients', () => {
   };
 
   const createClient = async (clientData: Partial<Client>): Promise<Client | null> => {
-    if (!hasPermission('create-clients')) {
-      error.value = 'Permission refusée';
-      toastStore.handleApiError({ message: 'Permission refusée' });
-      return null;
-    }
     try {
       loading.value = true;
       error.value = null;
@@ -215,11 +193,6 @@ export const useClientStore = defineStore('clients', () => {
   };
 
   const updateClient = async (id: number, clientData: Partial<Client>): Promise<Client | null> => {
-    if (!hasPermission('update-clients')) {
-      error.value = 'Permission refusée';
-      toastStore.handleApiError({ message: 'Permission refusée' });
-      return null;
-    }
     try {
       loading.value = true;
       error.value = null;
@@ -248,11 +221,6 @@ export const useClientStore = defineStore('clients', () => {
   };
 
   const deleteClient = async (id: number): Promise<boolean> => {
-    if (!hasPermission('delete-clients')) {
-      error.value = 'Permission refusée';
-      toastStore.handleApiError({ message: 'Permission refusée' });
-      return false;
-    }
     try {
       loading.value = true;
       error.value = null;
@@ -286,6 +254,5 @@ export const useClientStore = defineStore('clients', () => {
     updateClient,
     deleteClient,
     computeClientStats,
-    hasPermission,
   };
 });

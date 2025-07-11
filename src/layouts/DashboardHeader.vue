@@ -1,24 +1,26 @@
 <template>
-    <header
-      :class="[
-        'bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 transition-all duration-300',
-        settingsStore.preferences.theme.headerPosition === 'fixed' ? 'sticky top-0 z-40' : ''
-      ]"
-    >
+    <header :class="[
+      'bg-white dark:bg-gray-800 shadow-sm border-b border-gray-200 dark:border-gray-700 transition-all duration-300',
+      settingsStore.preferences.theme.headerPosition === 'fixed' ? 'sticky top-0 z-40' : ''
+    ]">
       <div class="flex items-center justify-between px-6 py-4">
         <div class="flex items-center space-x-4">
+          <!-- Mobile menu button -->
           <button
-            @click="toggleSidebar"
+            @click="$emit('toggle-sidebar')"
             class="lg:hidden p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             <Bars3Icon class="h-6 w-6 text-gray-600 dark:text-gray-400" />
           </button>
+
           <div>
             <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ currentPageTitle }}</h2>
             <p v-if="currentPageDescription" class="text-sm text-gray-600 dark:text-gray-400">{{ currentPageDescription }}</p>
           </div>
         </div>
+
         <div class="flex items-center space-x-4">
+          <!-- Theme Toggle -->
           <button
             @click="toggleTheme"
             class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
@@ -26,47 +28,37 @@
             <SunIcon v-if="settingsStore.isDarkMode" class="h-5 w-5" />
             <MoonIcon v-else class="h-5 w-5" />
           </button>
+
+          <!-- Notifications -->
           <div class="relative">
             <button
               @click="showNotifications = !showNotifications"
               class="p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors relative"
             >
               <BellIcon class="h-5 w-5" />
-              <span
-                v-if="unreadNotifications > 0"
-                class="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center"
-              >
+              <span v-if="unreadNotifications > 0" class="absolute -top-1 -right-1 h-4 w-4 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
                 {{ unreadNotifications }}
               </span>
             </button>
-            <div
-              v-if="showNotifications"
-              class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
-            >
+
+            <!-- Notifications Dropdown -->
+            <div v-if="showNotifications" class="absolute right-0 mt-2 w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
               <div class="px-4 py-3 border-b border-gray-200 dark:border-gray-700">
                 <h3 class="text-sm font-medium text-gray-900 dark:text-white">Notifications</h3>
               </div>
               <div class="max-h-64 overflow-y-auto">
-                <div
-                  v-if="notifications.length === 0"
-                  class="px-4 py-8 text-center text-gray-500 dark:text-gray-400"
-                >
+                <div v-if="notifications.length === 0" class="px-4 py-8 text-center text-gray-500 dark:text-gray-400">
                   Aucune notification
                 </div>
                 <div v-else>
-                  <div
-                    v-for="notification in notifications"
-                    :key="notification.id"
-                    class="px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-600 last:border-b-0"
-                  >
+                  <div v-for="notification in notifications" :key="notification.id"
+                       class="px-4 py-3 hover:bg-gray-50 dark:hover:bg-gray-700 border-b border-gray-100 dark:border-gray-600 last:border-b-0">
                     <div class="flex items-start space-x-3">
                       <div class="flex-shrink-0">
-                        <div
-                          :class="[
-                            'w-2 h-2 rounded-full mt-2',
-                            notification.read ? 'bg-gray-300' : 'bg-blue-500'
-                          ]"
-                        ></div>
+                        <div :class="[
+                          'w-2 h-2 rounded-full mt-2',
+                          notification.read ? 'bg-gray-300' : 'bg-blue-500'
+                        ]"></div>
                       </div>
                       <div class="flex-1 min-w-0">
                         <p class="text-sm font-medium text-gray-900 dark:text-white">{{ notification.title }}</p>
@@ -84,27 +76,28 @@
               </div>
             </div>
           </div>
+
+          <!-- User Menu -->
           <div class="relative">
             <button
               @click="showUserMenu = !showUserMenu"
               class="flex items-center space-x-2 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
             >
-              <div
-                class="h-8 w-8 rounded-full flex items-center justify-center"
-                :style="{ backgroundColor: settingsStore.preferences.theme.primaryColor }"
-              >
-                <span class="text-white text-sm font-medium">{{ authStore.user?.first_name?.charAt(0) }}</span>
+              <div class="h-8 w-8 rounded-full flex items-center justify-center"
+                   :style="{ backgroundColor: settingsStore.preferences.theme.primaryColor }">
+                <span class="text-white text-sm font-medium">
+                  {{ authStore.user?.first_name?.charAt(0) }}
+                </span>
               </div>
               <div class="hidden md:block text-left">
                 <div class="text-sm font-medium text-gray-700 dark:text-gray-300">{{ authStore.user?.first_name }}</div>
-                <div class="text-xs text-gray-500 dark:text-gray-400">{{ getUserRolesDisplay }}</div>
+                <div class="text-xs text-gray-500 dark:text-gray-400">{{ authStore.user?.role }}</div>
               </div>
               <ChevronDownIcon class="h-4 w-4 text-gray-400" />
             </button>
-            <div
-              v-if="showUserMenu"
-              class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50"
-            >
+
+            <!-- User Dropdown -->
+            <div v-if="showUserMenu" class="absolute right-0 mt-2 w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
               <router-link
                 to="/company"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -141,17 +134,14 @@
           </div>
         </div>
       </div>
-      <div
-        v-if="showUserMenu || showNotifications"
-        @click="closeDropdowns"
-        class="fixed inset-0 z-40 bg-black bg-opacity-25 lg:hidden"
-      ></div>
     </header>
   </template>
 
   <script setup lang="ts">
+
+  import { useRouter } from 'vue-router'
   import { ref, computed } from 'vue'
-  import { useRoute } from 'vue-router'
+
   import { useAuthStore } from '../stores/auth'
   import { useSettingsStore } from '../stores/settings'
   // Icons un par un pour éviter de charger tous les icônes
@@ -165,12 +155,23 @@
   import { ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline'
   import { BuildingOfficeIcon } from '@heroicons/vue/24/outline'
 
-  const route = useRoute()
+  interface Props {
+    currentPageTitle: string
+    currentPageDescription?: string
+    sidebarOpen: boolean
+  }
+
+  defineProps<Props>()
+  defineEmits(['toggle-sidebar'])
+
+  const router = useRouter()
   const authStore = useAuthStore()
   const settingsStore = useSettingsStore()
 
   const showUserMenu = ref(false)
   const showNotifications = ref(false)
+
+  // Mock notifications
   const notifications = ref([
     {
       id: 1,
@@ -188,36 +189,18 @@
     }
   ])
 
-  const unreadNotifications = computed(() => notifications.value.filter(n => !n.read).length)
-  const currentPageTitle = computed(() => {
-    const config = pageConfig[route.path as keyof typeof pageConfig]
-    return config?.title || 'PL'
-  })
-  const currentPageDescription = computed(() => {
-    const config = pageConfig[route.path as keyof typeof pageConfig]
-    return config?.description || ''
-  })
-  const getUserRolesDisplay = computed(() => {
-    if (!authStore.user?.roles || authStore.user.roles.length === 0) {
-      return 'Aucun rôle'
-    }
-    return authStore.user.roles.join(', ')
-  })
+  const unreadNotifications = computed(() =>
+    notifications.value.filter(n => !n.read).length
+  )
 
-  const toggleSidebar = () => {
-    // Cette fonction sera passée par le parent
-  }
   const toggleTheme = () => {
     const newMode = settingsStore.isDarkMode ? 'light' : 'dark'
     settingsStore.updateTheme({ mode: newMode })
   }
-  const closeDropdowns = () => {
-    showUserMenu.value = false
-    showNotifications.value = false
-  }
+
   const handleLogout = () => {
     authStore.logout()
-    // router sera passé par le parent
+    router.push('/login')
   }
 
   const formatNotificationTime = (date: Date) => {
@@ -232,22 +215,4 @@
     if (minutes > 0) return `Il y a ${minutes} minute${minutes > 1 ? 's' : ''}`
     return 'À l\'instant'
   }
-
-  defineExpose({
-    toggleSidebar
-  })
-
-
-  const pageConfig = {
-    '/dashboard': { title: 'Tableau de bord', description: 'Vue d\'ensemble de votre activité' },
-    '/clients': { title: 'Clients', description: 'Gestion de vos clients' },
-    '/invoices': { title: 'Factures', description: 'Gestion de vos factures' },
-    '/expenses': { title: 'Dépenses', description: 'Gestion de vos dépenses' },
-    '/calendar': { title: 'Calendrier', description: 'Planifiez et gérez vos événements' },
-    '/timesheets': { title: 'Feuilles de temps', description: 'Gestion de vos heures de travail' },
-    '/reports': { title: 'Rapports', description: 'Rapports financiers et analyses' },
-    '/users': { title: 'Utilisateurs', description: 'Gestion des utilisateurs et permissions' },
-    '/company': { title: 'Mon entreprise', description: 'Gestion de votre entreprise et collaborateurs' },
-    '/settings': { title: 'Paramètres', description: 'Configuration de votre compte' },
-  }
-</script>
+  </script>

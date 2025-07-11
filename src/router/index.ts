@@ -139,6 +139,31 @@ const routes: RouteRecordRaw[] = [
         component: () => import(/* webpackChunkName: "reports" */ '../views/reports/ReportsView.vue')
       },
       {
+        path: '/reports/financial',
+        name: 'FinancialReports',
+        component: () => import('../views/reports/FinancialReportsView.vue')
+      },
+      {
+        path: '/reports/invoices',
+        name: 'InvoiceReports',
+        component: () => import('../views/reports/InvoiceReportsView.vue')
+      },
+      {
+        path: '/reports/expenses',
+        name: 'ExpenseReports',
+        component: () => import('../views/reports/ExpenseReportsView.vue')
+      },
+      {
+        path: '/reports/clients',
+        name: 'ClientReports',
+        component: () => import('../views/reports/ClientReportsView.vue')
+      },
+      {
+        path: '/reports/timesheets',
+        name: 'TimesheetReports',
+        component: () => import('../views/reports/TimesheetReportsView.vue')
+      },
+      {
         path: '/calendar',
         name: 'Calendar',
         component: () => import(/* webpackChunkName: "calender" */  '../views/calendar/CalendarView.vue')
@@ -167,7 +192,7 @@ const router = createRouter({
   routes
 });
 
-router.beforeEach((to, from, next: NavigationGuardNext) => {
+ router.beforeEach((to, from, next: NavigationGuardNext) => {
     const authStore = useAuthStore();
     const isRedirecting = to.meta.isRedirecting || false;
     console.log('Navigating to:', to.path, 'From:', from.path, 'Authenticated:', authStore.isAuthenticated, 'IsRedirecting:', isRedirecting);
