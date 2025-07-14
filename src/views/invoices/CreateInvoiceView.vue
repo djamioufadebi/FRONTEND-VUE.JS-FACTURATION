@@ -6,23 +6,19 @@
     </div>
 
     <form @submit.prevent="handleSubmit" class="space-y-6">
-
       <InvoiceDetails v-model:form="form" v-model:errors="errors" />
       <InvoiceItems v-model:form="form" v-model:errors="errors" @update-total="updateTotals" />
       <InvoiceSummary v-model:form="form" :subtotal="subtotal" :tax-amount="taxAmount" :total="total" />
-
       <div v-if="invoiceStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4">
         <p class="text-sm text-red-600">{{ invoiceStore.error }}</p>
       </div>
-
       <div class="flex items-center justify-end space-x-4">
         <router-link :to="{name : 'Invoices'}" class="btn-secondary">Annuler</router-link>
         <button
           type="submit"
           :disabled="invoiceStore.loading || form.items.length === 0"
           class="btn-primary"
-          :class="{ 'opacity-50 cursor-not-allowed': invoiceStore.loading || form.items.length === 0 }"
-        >
+          :class="{ 'opacity-50 cursor-not-allowed': invoiceStore.loading || form.items.length === 0 }">
           <span v-if="invoiceStore.loading">Création...</span>
           <span v-else>Créer la facture</span>
         </button>
@@ -115,6 +111,3 @@ const addItem = () => {
   form.items.push({ description: '', quantity: 1, unit_price: 0, total: 0 })
 }
 </script>
-
-
-

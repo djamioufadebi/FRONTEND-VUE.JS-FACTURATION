@@ -111,7 +111,7 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'invoices/:id/edit',
         name: 'EditInvoice',
-        component: () => import(/* webpackChunkName: "invoices" */ '../views/invoices/InvoiceDetailView.vue')
+        component: () => import(/* webpackChunkName: "invoices" */ '../views/invoices/EditInvoiceView.vue')
       },
       {
         path: 'expenses',

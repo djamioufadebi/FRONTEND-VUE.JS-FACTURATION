@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
+import { useToastStore } from '../stores/toast';
 export interface Expense {
   id: number
   description: string
@@ -16,7 +17,7 @@ export interface Expense {
   created_at: string
   updated_at: string
   user_id: number
-  picture?: string | null; // Chemin ou URL
+  picture?: string | null;
   user?: {
     id: number
     first_name: string
@@ -45,6 +46,7 @@ export const useExpenseStore = defineStore('expenses', () => {
   const error = ref<string | null>(null)
   const ocrLoading = ref(false)
   const history = ref<ExpenseHistory[]>([])
+  const toastStore = useToastStore();
 
   const formData = ref({
     description: '',
@@ -193,7 +195,6 @@ export const useExpenseStore = defineStore('expenses', () => {
         error.value = null
         console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
 
-        // Filtrer les champs pour ne garder que ceux attendus (exclure ocr_raw_data, picture_path si non modifiés)
         const filteredData = Object.fromEntries(
             Object.entries(expenseData).filter(([key]) =>
             ['description', 'amount', 'invoice_date', 'category', 'supplier', 'notes', 'currency'].includes(key)
@@ -201,7 +202,6 @@ export const useExpenseStore = defineStore('expenses', () => {
         )
 
         let headers = { 'Content-Type': 'application/json' }
-        // Ajouter picture_path uniquement si c'est un fichier
         if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
             filteredData.picture_path = expenseData.picture_path
             headers = { 'Content-Type': 'multipart/form-data' }
@@ -243,49 +243,6 @@ export const useExpenseStore = defineStore('expenses', () => {
         }
     }
 
-    /* const updateExpense = async (id: number, expenseData: Partial<Expense>) => {
-        try {
-        loading.value = true
-        error.value = null
-        console.log('Sending update request for expense ID:', id, 'with data:', expenseData)
-
-        let headers = { 'Content-Type': 'application/json' }
-        if (expenseData.picture_path instanceof File || expenseData.picture_path instanceof Blob) {
-            headers = { 'Content-Type': 'multipart/form-data' }
-        }
-
-        const response = await api.put(`/expenses/${id}`, expenseData, { headers })
-        const updatedExpense = response.data.data
-
-        console.log('API response:', updatedExpense)
-
-        if (!updatedExpense || !('id' in updatedExpense)) {
-            throw new Error('Réponse API invalide: données de dépense manquantes')
-        }
-
-        const index = expenses.value.findIndex(e => e.id === id)
-        if (index !== -1) {
-            expenses.value[index] = updatedExpense
-            console.log('Expense updated in expenses array:', expenses.value[index])
-        }
-        if (currentExpense.value?.id === id) {
-            currentExpense.value = updatedExpense
-            console.log('Expense updated in currentExpense:', currentExpense.value)
-        }
-
-        return updatedExpense
-        } catch (err: any) {
-        error.value = err.response?.data?.message || err.message || 'Erreur lors de la mise à jour de la dépense'
-        console.error('Update failed:', {
-            message: err.message,
-            response: err.response?.data,
-            status: err.response?.status
-        })
-        return null
-        } finally {
-        loading.value = false
-        }
-    } */
 
   const deleteExpense = async (id: number) => {
     try {
@@ -316,6 +273,7 @@ export const useExpenseStore = defineStore('expenses', () => {
       console.log('OCR extrait:', response.data.data)
 
       if (response.data.success) {
+        toastStore.showToast("Donnée extraite avec succès", "success");
         if (!formData.value) {
           formData.value = {
             description: '',
@@ -335,6 +293,7 @@ export const useExpenseStore = defineStore('expenses', () => {
         formData.value.invoice_date = response.data.data.invoice_date || new Date().toISOString().split('T')[0]
         formData.value.description = response.data.data.description || ''
         formData.value.picture = imageFile
+
       } else {
         error.value = response.data.message || 'Aucune donnée extraite.'
       }

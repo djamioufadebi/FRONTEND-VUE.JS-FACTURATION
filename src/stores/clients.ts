@@ -239,11 +239,17 @@ export const useClientStore = defineStore('clients', () => {
     }
   };
 
+  const getClientCurrency = (clientId: number): string => {
+    const client = clients.value.find(c => c.id === clientId);
+    return client?.currency || 'CAD';
+  };
+
   return {
     clients,
     currentClient,
     loading,
     error,
+    getClientCurrency,
     pagination,
     clientsCount,
     fetchClients,

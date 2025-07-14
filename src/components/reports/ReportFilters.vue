@@ -37,15 +37,14 @@
           <span v-else>Générer le rapport</span>
         </button>
         <div class="flex items-center space-x-3">
-            <!-- v-if="hasReport" -->
           <button @click="$emit('export-pdf')" class="btn-secondary">
             <DocumentArrowDownIcon class="h-5 w-5 mr-2" />
             Export PDF
           </button>
-          <button @click="$emit('export-excel')" class="btn-secondary">
+          <!-- <button @click="$emit('export-excel')" class="btn-secondary">
             <TableCellsIcon class="h-5 w-5 mr-2" />
             Export Excel
-          </button>
+          </button> -->
           <button @click="$emit('show-email-modal')" class="btn-secondary">
             Envoyer par email
           </button>
@@ -59,7 +58,7 @@
 
 <script setup lang="ts">
  import { DocumentArrowDownIcon} from '@heroicons/vue/24/outline'
- import { TableCellsIcon} from '@heroicons/vue/24/outline'
+ /* import { TableCellsIcon} from '@heroicons/vue/24/outline' */
 
 
 interface Client {

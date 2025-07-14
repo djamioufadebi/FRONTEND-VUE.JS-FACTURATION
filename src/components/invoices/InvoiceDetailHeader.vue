@@ -11,6 +11,12 @@
       >
         {{ getStatusLabel(invoice.status) }}
       </span>
+      <router-link
+        :to="`/invoices/${invoice.id}/edit`"
+        class="mt-4 btn-primary inline-flex items-center px-4 py-2 rounded-md text-white hover:bg-blue-700 transition font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"
+      >
+        Modifier
+      </router-link>
       <button
         @click="downloadPDF"
         class="inline-flex items-center px-4 py-2 rounded-md bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 transition font-medium shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500"

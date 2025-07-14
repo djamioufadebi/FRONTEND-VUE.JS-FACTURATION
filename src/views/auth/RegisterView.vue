@@ -156,7 +156,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label class="form-label">Date de fondation</label>
                   <input
@@ -174,9 +174,9 @@
                     placeholder="Taille de l'entreprise"
                   />
                 </div>
-              </div>
+              </div> -->
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <!-- <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div>
                   <label class="form-label">Site web</label>
                   <input
@@ -196,9 +196,9 @@
                     placeholder="Numéro d'entreprise"
                   />
                 </div>
-              </div>
+              </div> -->
 
-              <div>
+              <!-- <div>
                 <label class="form-label">Logo de l'entreprise</label>
                 <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-lg hover:border-gray-400 transition-colors">
                   <div class="space-y-1 text-center">
@@ -232,7 +232,7 @@
                     </button>
                   </div>
                 </div>
-              </div>
+              </div> -->
             </div>
 
             <div v-if="currentStep === 2" class="space-y-6 animate-fadeInUp">
@@ -256,7 +256,7 @@
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+                <!-- <div>
                   <label class="form-label">Pays</label>
                   <Select2
                     v-model="formData.country_code"
@@ -264,9 +264,9 @@
                     placeholder="Sélectionnez votre pays"
                     searchable
                   />
-                </div>
+                </div> -->
 
-                <div>
+                <!-- <div>
                   <label class="form-label">Fuseau horaire</label>
                   <Select2
                     v-model="formData.time_zone"
@@ -274,7 +274,7 @@
                     placeholder="Sélectionnez votre fuseau horaire"
                     searchable
                   />
-                </div>
+                </div> -->
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -332,7 +332,7 @@
               </div>
 
               <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
+                <!-- <div>
                   <label class="form-label">Numéro d'identification fiscale</label>
                   <input
                     v-model="formData.tax_id"
@@ -340,9 +340,9 @@
                     class="form-input"
                     placeholder="Numéro fiscal"
                   />
-                </div>
+                </div> -->
 
-                <div>
+                <!-- <div>
                   <label class="form-label">Numéro de TVA</label>
                   <input
                     v-model="formData.vat_number"
@@ -350,7 +350,7 @@
                     class="form-input"
                     placeholder="Numéro de TVA européen"
                   />
-                </div>
+                </div> -->
               </div>
             </div>
 
@@ -510,6 +510,8 @@
   import { useRouter } from 'vue-router'
   import { useAuthStore } from '../../stores/auth'
   import Select2 from '../../components/ui/Select2.vue'
+  /* PhotoIcon,
+    XMarkIcon, */
   import {
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -518,8 +520,6 @@
     MapPinIcon,
     DocumentTextIcon,
     LockClosedIcon,
-    PhotoIcon,
-    XMarkIcon,
     EyeIcon,
     EyeSlashIcon
   } from '@heroicons/vue/24/outline'
@@ -532,7 +532,7 @@
   const showPassword = ref(false)
   const acceptTerms = ref(false)
   const acceptNewsletter = ref(false)
-  const logoPreview = ref<string | null>(null)
+  /* const logoPreview = ref<string | null>(null) */
 
   const steps = [
     { title: 'Contact', icon: UserIcon },
@@ -608,7 +608,7 @@
     { value: 'other', label: 'Autre' }
   ]
 
-  const employeeCounts = [
+  /* const employeeCounts = [
     { value: '1', label: '1 employé (moi seulement)' },
     { value: '2-5', label: '2-5 employés' },
     { value: '6-10', label: '6-10 employés' },
@@ -676,7 +676,7 @@
     { value: 'America/St_Johns', label: 'St. John\'s (NST/NDT)' },
     { value: 'Europe/Paris', label: 'Paris (CET/CEST)' },
     { value: 'Europe/London', label: 'Londres (GMT/BST)' }
-  ]
+  ] */
 
   const currencies = [
     { value: 'CAD', label: 'Dollar canadien (CAD)', icon: '🇨🇦' },
@@ -790,7 +790,7 @@
     }
   }
 
-  const handleLogoUpload = (event: Event) => {
+  /* const handleLogoUpload = (event: Event) => {
     const target = event.target as HTMLInputElement
     const file = target.files?.[0]
 
@@ -808,7 +808,7 @@
   const removeLogo = () => {
     formData.logo = null
     logoPreview.value = null
-  }
+  } */
 
   const handleSubmit = async () => {
     if (!validateCurrentStep() || !canSubmit.value) {
@@ -832,7 +832,6 @@
         registrationData.append('accept_terms', acceptTerms.value.toString());
         registrationData.append('accept_newsletter', acceptNewsletter.value.toString());
 
-        // Affichage du contenu de FormData pour debug
         const formDataDebug: any[] = [];
         registrationData.forEach((value, key) => {
           formDataDebug.push([key, value]);

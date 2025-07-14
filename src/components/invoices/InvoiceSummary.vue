@@ -72,7 +72,4 @@ const invoiceStore = useInvoiceStore()
 const tpsAmount = computed(() => invoiceStore.calculateTaxes(props.subtotal).tps)
 const tvqAmount = computed(() => invoiceStore.calculateTaxes(props.subtotal).tvq)
 
-/* const formatCurrency = (amount: number, currency: string = 'CAD') => {
-  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency }).format(amount)
-} */
 </script>

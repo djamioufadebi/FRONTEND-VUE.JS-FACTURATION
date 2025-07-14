@@ -104,9 +104,4 @@ const updateItemTotal = (index: number) => {
   item.total = item.quantity * item.unit_price
   emit('update-total')
 }
-//Le formatage de la devise doit se fait en fonction de la devise du client sélectionné, puisque chaque client peut avoir une devise différente.
-
-/* const formatCurrency = (amount: number, currency: string) => {
-  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency }).format(amount)
-} */
 </script>

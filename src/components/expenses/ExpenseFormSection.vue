@@ -128,7 +128,8 @@
 
   const errors = ref<{ [key: string]: string }>({});
 
-  const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'CHF'];
+  const currencies = ['USD', 'CAD'];
+  /* const currencies = ['USD', 'EUR', 'GBP', 'CAD', 'CHF']; */
 
   const validateField = (field: string, value: string) => {
     switch (field) {

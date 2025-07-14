@@ -50,7 +50,8 @@ import { defineStore } from 'pinia'
     const TVQ_RATE = 9.975 // Quebec PST
     const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE
 
-    const invoicesCount = computed(() => invoices.value.meta.total || invoices.value.data.length)
+    const invoicesCount = computed(() => invoices.value.data.length)
+    //const invoicesCount = computed(() => invoices.value.meta.total || invoices.value.data.length)
     const totalRevenue = computed(() =>
       invoices.value.data.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + inv.total, 0)
     )
@@ -66,7 +67,6 @@ import { defineStore } from 'pinia'
         date_from?: string | null
         due_date?: string | null
         page?: number
-        per_page?: number
         period_filter?: string | null
         } = {}) => {
         try {
@@ -79,7 +79,6 @@ import { defineStore } from 'pinia'
         params.append('date_from', filters.date_from || '')
         params.append('due_date', filters.due_date || '')
         params.append('page', filters.page?.toString() || '1')
-        params.append('per_page', filters.per_page?.toString() || '10')
         params.append('period_filter', filters.period_filter || '')
 
         console.log('Request URL with params:', `/invoices?${params.toString()}`)
@@ -96,7 +95,6 @@ import { defineStore } from 'pinia'
             throw new Error('Structure de réponse inattendue de l’API')
         }
         currentPage.value = filters.page || 1
-        perPage.value = filters.per_page || 10
         } catch (err: any) {
         error.value = err.response?.data?.message || 'Erreur lors du chargement des factures'
         console.error('API Error:', err.response?.data)
@@ -124,6 +122,7 @@ import { defineStore } from 'pinia'
         loading.value = false
       }
     }
+
 
     const createInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
       try {

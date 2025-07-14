@@ -16,22 +16,6 @@
       @mark-as-sent="markAsSent"
       @mark-as-paid="markAsPaid"/>
 
-    <!-- <div class="card">
-      <div class="card-header">
-        <h3 class="text-lg font-medium text-gray-900">Exporter un Rapport</h3>
-      </div>
-      <div class="card-body">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <button @click="exportReport('pdf')" class="btn-primary">
-            Exporter en PDF
-          </button>
-          <button @click="exportReport('excel')" class="btn-secondary">
-            Exporter en Excel
-          </button>
-        </div>
-      </div>
-    </div> -->
-
     <EmailModal
       v-if="showEmailModal"
       :show="showEmailModal"
@@ -39,7 +23,6 @@
       :default-email="invoice.client?.email"
       @send-email="handleSendEmail"
       @close="showEmailModal = false"/>
-
   </div>
 
   <div v-else class="text-center py-8">
