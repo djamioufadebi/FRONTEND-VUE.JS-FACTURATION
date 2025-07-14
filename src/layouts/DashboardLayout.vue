@@ -60,7 +60,7 @@
     CurrencyDollarIcon,
     ChartBarIcon,
     CogIcon,
-    ClockIcon,
+    /* ClockIcon, */
     UserGroupIcon,
     CalendarIcon,
     BuildingOfficeIcon
