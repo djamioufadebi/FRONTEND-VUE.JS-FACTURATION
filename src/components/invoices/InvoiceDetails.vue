@@ -77,6 +77,69 @@
 import { useClientStore } from '../../stores/clients'
 import { toRef, ref, watch } from 'vue'
 
+
+interface Client {
+  id: number
+  name: string
+  hourly_rate: number | undefined
+  currency: string | undefined
+  email: string | undefined
+  phone?: string
+  address?: string
+  user_id?: number
+  user?: {
+    id: number
+    first_name: string
+    last_name: string
+    email: string
+    // ... autres champs si nécessaires
+    permissions: string[]
+  }
+
+}
+
+const clientStore = useClientStore()
+const props = defineProps<{
+  form: {
+    invoice_number: string
+    client_id: string
+    issue_date: string
+    due_date: string
+  }
+  errors: { [key: string]: string }
+}>()
+
+const emit = defineEmits(['update:form', 'update:errors'])
+const form = toRef(props, 'form')
+
+// Ajuster le type de selectedClient pour inclure les champs optionnels
+const selectedClient = ref<Client | null>(null)
+
+// Fonction pour mettre à jour l'aperçu du client avec un filtrage des champs
+const updateClientPreview = () => {
+  if (form.value.client_id) {
+    const client = clientStore.clients.find(c => c.id === parseInt(form.value.client_id))
+    selectedClient.value = client
+      ? {
+          id: client.id,
+          name: client.name || '',
+          hourly_rate: client.hourly_rate || 0, // Valeur par défaut si undefined
+          currency: client.currency || 'USD', // Valeur par défaut
+          email: client.email || ''
+        }
+      : null
+  } else {
+    selectedClient.value = null
+  }
+}
+
+watch(() => form.value.client_id, updateClientPreview, { immediate: true })
+</script>
+
+<!-- <script setup lang="ts">
+import { useClientStore } from '../../stores/clients'
+import { toRef, ref, watch } from 'vue'
+
 const clientStore = useClientStore()
 const props = defineProps<{
   form: {
@@ -103,3 +166,4 @@ const updateClientPreview = () => {
 watch(() => form.value.client_id, updateClientPreview, { immediate: true })
 </script>
 
+ -->

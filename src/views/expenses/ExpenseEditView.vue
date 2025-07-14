@@ -1,3 +1,4 @@
+
 <template>
   <div class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
     <EditExpenseHeader :expense="form" />
@@ -79,7 +80,6 @@ const form = ref<ExpenseForm>({
 
 const statuses = ['draft', 'pending', 'approved', 'paid', 'rejected'] as const
 
-// Définition de validateForm avec typage correct
 const validateForm = debounce(() => {
   errors.value = {}
   if (!form.value.description?.trim() && mode.value === 'manual') {
@@ -113,7 +113,6 @@ const validateForm = debounce(() => {
   return Object.keys(errors.value).length === 0
 }, 300)
 
-// Validation immédiate pour le montant
 const validateAmount = (event: Event) => {
   const target = event.target as HTMLInputElement
   if (target) {
@@ -217,7 +216,8 @@ watch(() => expenseStore.error, (newError) => {
   if (newError) errors.value.general = newError
 })
 
-watch(form, (newForm) => {
+// Surveillance réactive sans newForm
+watch(form, () => {
   validateForm()
 }, { deep: true })
 </script>
