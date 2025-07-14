@@ -23,7 +23,10 @@
               <p class="text-sm text-gray-500">{{ invoice.client?.name }}</p>
             </div>
             <div class="text-right">
-              <p class="font-medium text-gray-900">{{ formatCurrency(invoice.total_ttc) }}</p>
+              <p class="font-medium text-gray-900">
+                <!-- {{ formatCurrency(invoice.total_ttc) }} -->
+                {{ invoice.total_ttc }}
+            </p>
               <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
                     :class="getStatusClass(invoice.status)">
                 {{ getStatusLabel(invoice.status) }}

@@ -20,7 +20,10 @@
             <div class="text-sm text-gray-600">Heures facturables</div>
           </div>
           <div class="text-center">
-            <div class="text-3xl font-bold text-primary-600">{{ formatCurrency(totalAmountThisWeek) }}</div>
+            <div class="text-3xl font-bold text-primary-600">
+                <!-- {{ formatCurrency(totalAmountThisWeek) }} -->
+                {{ totalAmountThisWeek }} CAD
+            </div>
             <div class="text-sm text-gray-600">À facturer</div>
           </div>
         </div>
@@ -33,16 +36,22 @@
       <div class="card-body">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div class="text-center">
-            <div class="text-3xl font-bold text-green-600">{{ formatCurrency(totalRevenue) }}</div>
+            <div class="text-3xl font-bold text-green-600">
+                <!-- {{ formatCurrency(totalRevenue) }} -->
+                {{ totalRevenue }} CAD
+            </div>
             <div class="text-sm text-gray-600">Revenus totaux</div>
           </div>
           <div class="text-center">
-            <div class="text-3xl font-bold text-red-600">{{ formatCurrency(totalExpenses) }}</div>
+            <div class="text-3xl font-bold text-red-600">
+                {{ totalExpenses }} CAD
+                <!-- {{ formatCurrency(totalExpenses) }} -->
+            </div>
             <div class="text-sm text-gray-600">Dépenses totales</div>
           </div>
           <div class="text-center">
             <div class="text-3xl font-bold" :class="profit >= 0 ? 'text-green-600' : 'text-red-600'">
-              {{ formatCurrency(profit) }}
+              {{ (profit) }} CAD
             </div>
             <div class="text-sm text-gray-600">Profit net</div>
           </div>

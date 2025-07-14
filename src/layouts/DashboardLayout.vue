@@ -74,11 +74,12 @@
 
   const navigationItems = [
     { name: 'Tableau de bord', path: '/dashboard', icon: HomeIcon },
-    { name: 'Calendrier', path: '/calendar', icon: CalendarIcon },
-    { name: 'Feuilles de temps', path: '/timesheets', icon: ClockIcon },
+
+    /* { name: 'Feuilles de temps', path: '/timesheets', icon: ClockIcon }, */
     { name: 'Clients', path: '/clients', icon: UsersIcon },
     { name: 'Factures', path: '/invoices', icon: DocumentTextIcon },
     { name: 'Dépenses', path: '/expenses', icon: CurrencyDollarIcon },
+    { name: 'Calendrier', path: '/calendar', icon: CalendarIcon },
     {
       name: 'Rapports',
       path: '/reports',
@@ -86,10 +87,10 @@
       isDropdown: true,
       children: [
         { name: ' Financiers', path: '/reports/financial', icon: ChartBarIcon },
-        { name: ' Factures', path: '/reports/invoices', icon: DocumentTextIcon },
-        { name: ' Dépenses', path: '/reports/expenses', icon: CurrencyDollarIcon },
+         { name: ' Factures', path: '/reports/invoices', icon: DocumentTextIcon }
+        /* { name: ' Dépenses', path: '/reports/expenses', icon: CurrencyDollarIcon },
         { name: ' Clients', path: '/reports/clients', icon: UsersIcon },
-        { name: ' Temps', path: '/reports/timesheets', icon: ClockIcon }
+        { name: ' Temps', path: '/reports/timesheets', icon: ClockIcon } */
       ]
     },
     { name: 'Utilisateurs', path: '/users', icon: UserGroupIcon },

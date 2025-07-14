@@ -31,7 +31,10 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Revenus</p>
-            <p class="text-2xl font-bold text-gray-900">{{ formatCurrency(totalRevenue) }}</p>
+            <p class="text-2xl font-bold text-gray-900">
+                <!-- {{ formatCurrency(totalRevenue) }} -->
+                {{ (totalRevenue) }} CAD
+            </p>
           </div>
           <div class="h-12 w-12 bg-warning-100 rounded-lg flex items-center justify-center">
             <CurrencyDollarIcon class="h-6 w-6 text-warning-600" />
@@ -44,7 +47,10 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Dépenses</p>
-            <p class="text-2xl font-bold text-red-600">{{ formatCurrency(totalExpenses) }}</p>
+            <p class="text-2xl font-bold text-red-600">
+                <!-- {{ formatCurrency(totalExpenses) }} -->
+                {{ (totalExpenses) }} CAD
+            </p>
           </div>
           <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center">
              <ArrowTrendingDownIcon class="h-6 w-6 text-red-600" />
