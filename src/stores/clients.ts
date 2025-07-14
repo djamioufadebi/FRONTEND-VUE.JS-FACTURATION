@@ -1,11 +1,9 @@
-
 import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { api } from '../services/api';
 import { useToastStore } from '../stores/toast';
 import type { Client, Filters, PaginationMeta } from '../types/client';
 
-// Exportez les interfaces
 export type { Client, Filters, PaginationMeta };
 interface ApiResponse<T> {
   success: boolean;

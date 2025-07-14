@@ -6,7 +6,6 @@
           <router-link  :to="`/invoices/create?client=${client.id}`" class="btn-primary">
             Nouvelle
           </router-link>
-          <!-- v-if="clientStore.hasPermission('create-invoices')" -->
         </div>
       </div>
       <div class="card-body">
@@ -17,7 +16,7 @@
             class="flex items-center justify-between border-b border-gray-200 py-2"
           >
             <div>
-              <router-link :to="`/invoices/${invoice.id}`" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
+              <router-link :to="`/invoices/${invoice.id}/show`" class="text-sm font-medium text-indigo-600 hover:text-indigo-800">
                 {{ invoice.invoice_number }}
               </router-link>
               <p class="text-sm text-gray-500">{{ formatDate(invoice.issue_date) }}</p>
@@ -34,12 +33,7 @@
             </div>
           </div>
         </div>
-        <!-- <div v-else class="text-center py-6 sm:py-8">
-          <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
-          <p class="mt-2 text-sm sm:text-base text-gray-500">
-            {{ clientStore.hasPermission('view-invoices') ? 'Aucune facture pour ce client' : 'Permission insuffisante pour voir les factures' }}
-          </p>
-        </div> -->
+
       </div>
     </div>
 </template>
@@ -47,10 +41,7 @@
   <script setup lang="ts">
 
   import { formatDate } from '../../utils/date';
- /*  import { useClientStore } from '../../stores/clients'; */
   import type { Client, Invoice } from '../../types/client';
-
-  /* const clientStore = useClientStore(); */
 
   defineProps<{
     client: Client;

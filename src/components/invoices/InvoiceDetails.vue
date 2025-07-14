@@ -58,6 +58,8 @@
             </select>
             <p v-if="errors.client_id" class="mt-1 text-sm text-red-600">{{ errors.client_id }}</p>
         </div>
+        <!-- ici Bref aperçu des infos du client sélectionné ici : nom, hourly_rate, currency, email -->
+         <!-- ici -->
     </div>
   </div>
 </template>

@@ -20,7 +20,6 @@
             <div class="flex justify-between">
                 <span class="text-sm font-medium text-gray-600">Sous-total:</span>
                 <span class="text-sm font-medium text-gray-900">
-                    <!-- {{ formatCurrency(subtotal) }} -->
                     {{ subtotal }}
                 </span>
             </div>
@@ -28,7 +27,6 @@
             <div class="flex justify-between">
                 <span class="text-sm font-medium text-gray-600">TPS ({{ invoiceStore.TPS_RATE }}%):</span>
                 <span class="text-sm font-medium text-gray-900">
-                    <!-- {{ formatCurrency(tpsAmount) }} -->
                     {{ tpsAmount }}
                 </span>
             </div>
@@ -36,7 +34,6 @@
             <div class="flex justify-between">
                 <span class="text-sm font-medium text-gray-600">TVQ ({{ invoiceStore.TVQ_RATE }}%):</span>
                 <span class="text-sm font-medium text-gray-900">
-                    <!-- {{ formatCurrency(tvqAmount) }} -->
                     {{ tvqAmount }}
                 </span>
             </div>
@@ -45,7 +42,6 @@
                 <div class="flex justify-between">
                     <span class="text-lg font-bold text-gray-900">Total:</span>
                     <span class="text-lg font-bold text-gray-900">
-                        <!-- {{ formatCurrency(total) }} -->
                         {{total }}
                     </span>
                 </div>

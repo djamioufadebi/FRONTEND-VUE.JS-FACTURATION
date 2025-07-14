@@ -12,7 +12,6 @@
           </div>
 
           <div class="card-body space-y-6 pt-4">
-            <!-- Utilisateur associé (admin uniquement) -->
             <div v-if="isAdmin">
               <label for="user_id" class="block text-sm font-medium text-gray-700">Utilisateur associé</label>
               <select
@@ -63,7 +62,6 @@
               </div>
             </div>
 
-            <!-- Téléphone et Adresse -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
@@ -93,7 +91,6 @@
               </div>
             </div>
 
-            <!-- Taux horaire & Devise -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
@@ -162,7 +159,6 @@
               </div>
             </div>
 
-            <!-- Code postal, Ville et Pays -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
@@ -192,7 +188,6 @@
               </div>
             </div>
 
-            <!-- Pays et Statut -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
@@ -236,12 +231,10 @@
               </div>
             </div>
 
-            <!-- Erreurs globales -->
             <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4" aria-live="polite">
               <p class="text-sm text-red-600">{{ clientStore.error }}</p>
             </div>
 
-            <!-- Boutons -->
             <div class="flex flex-col sm:flex-row justify-end space-y-4 sm:space-y-0 sm:space-x-4 p-3">
               <router-link to="/clients" class="btn-secondary px-4 py-2 text-gray-700 hover:bg-gray-100 rounded-lg w-full sm:w-auto text-center">
                 Annuler
@@ -256,7 +249,7 @@
                   <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                   <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
                 </svg>
-                <span>{{ loading ? 'Mise à jour...' : 'Mettre à jour le client' }}</span>
+                <span>{{ loading ? 'Mise à jour...' : 'Mettre à jour' }}</span>
               </button>
             </div>
           </div>
@@ -421,7 +414,6 @@
       const clientId = Number(route.params.id);
       const result = await clientStore.updateClient(clientId, clientData);
       if (result) {
-        toastStore.showToast('Client mis à jour avec succès !', 'success');
         router.push('/clients');
         await clientStore.fetchClients();
       }
@@ -441,7 +433,6 @@
     if (!authStore.isInitialized) {
       const success = await authStore.initialize();
       if (!success) {
-        toastStore.showToast('Échec de l\'initialisation de l\'authentification', 'error');
         router.push('/login');
       }
     }

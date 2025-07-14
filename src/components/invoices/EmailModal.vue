@@ -56,10 +56,10 @@
               type="button"
               @click="sendEmail"
               :disabled="loading || (recipientType=== 'accountant' && !recipients && !accountantEmail)"
-              class="btn-primary mr-3"
+              class="btn-primary ml-3"
             >
-              <span v-if="loading">Envoi...</span>
-              <span v-else>Envoyer</span>
+              <span v-if="loading" class="ml-2">Envoi...</span>
+              <span v-else class="ml-2">Envoyer</span>
             </button>
             <button
               type="button"

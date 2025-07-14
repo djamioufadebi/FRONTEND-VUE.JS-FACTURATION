@@ -1,21 +1,12 @@
 import { defineStore } from 'pinia'
-import { ref } from 'vue'
+import { ref} from 'vue'
 import { api } from '../services/api'
-import { useToastStore } from '../stores/toast'
-
 export interface ReportFilters {
   start_date?: string
   end_date?: string
   client_id?: number
   category?: string
   status?: string
-}
-
-export interface PaginationMeta {
-  current_page: number;
-  last_page: number;
-  total: number;
-  perPage: number;
 }
 export interface ReportData {
   invoices: {
@@ -41,7 +32,6 @@ export const useReportStore = defineStore('reports', () => {
   const reportData = ref<ReportData | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const toastStore = useToastStore()
 
   const validateFilters = (filters: ReportFilters): boolean => {
     if (!filters.start_date || !filters.end_date) {
@@ -65,12 +55,10 @@ export const useReportStore = defineStore('reports', () => {
       const response = await api.get('/reports', { params: filters })
       console.log('API Response:', response.data)
       reportData.value = response.data.data
-      toastStore.handleApiResponse(response)
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport'
       reportData.value = null
-      toastStore.handleApiError(err)
       return null
     } finally {
       loading.value = false
@@ -90,11 +78,9 @@ export const useReportStore = defineStore('reports', () => {
       document.body.appendChild(link)
       link.click()
       window.URL.revokeObjectURL(url)
-      toastStore.handleApiResponse({ data: { message: 'Export PDF réussi' } })
       return true
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de l\'export PDF'
-      toastStore.handleApiError(err)
       return false
     }
   }
@@ -114,11 +100,9 @@ export const useReportStore = defineStore('reports', () => {
       document.body.appendChild(link)
       link.click()
       window.URL.revokeObjectURL(url)
-      toastStore.handleApiResponse({ data: { message: 'Export Excel réussi' } })
       return true
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de l\'export Excel'
-      toastStore.handleApiError(err)
       return false
     }
   }
@@ -138,11 +122,9 @@ export const useReportStore = defineStore('reports', () => {
         recipients,
         format: type
       })
-      toastStore.handleApiResponse(response)
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de l\'envoi par email'
-      toastStore.handleApiError(err)
       return null
     } finally {
       loading.value = false

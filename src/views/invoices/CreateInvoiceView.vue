@@ -39,11 +39,13 @@ import { useClientStore } from '../../stores/clients'
 import InvoiceDetails from '../../components/invoices/InvoiceDetails.vue'
 import InvoiceItems from '../../components/invoices/InvoiceItems.vue'
 import InvoiceSummary from '../../components/invoices/InvoiceSummary.vue'
+import { useToastStore } from '../../stores/toast';
 
 const router = useRouter()
 const route = useRoute()
 const invoiceStore = useInvoiceStore()
 const clientStore = useClientStore()
+const toastStore = useToastStore();
 
 const form = reactive({
   invoice_number: `INV-${Date.now()}`,
@@ -98,6 +100,7 @@ const handleSubmit = async () => {
         })),
     };
     const invoice = await invoiceStore.createInvoice(invoiceData)
+    toastStore.showToast("facture créé avec succès", 'success')
     if (invoice) router.push('/invoices')
 }
 

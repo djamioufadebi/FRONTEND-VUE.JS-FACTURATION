@@ -6,20 +6,6 @@
       <div class="card-body p-4 sm:p-6">
         <form v-if="editMode" @submit.prevent="handleUpdate" class="space-y-8">
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- <div>
-              <label for="type" class="block text-sm font-medium text-gray-700">Type *</label>
-              <select
-                id="type"
-                v-model="editForm.type"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                required
-              >
-                <option value="">Sélectionner un type</option>
-                <option value="person">Personne</option>
-                <option value="company">Entreprise</option>
-                <option value="other">Autre</option>
-              </select>
-            </div> -->
             <div>
               <label for="name" class="block text-sm font-medium text-gray-700">Nom *</label>
               <input
@@ -147,15 +133,6 @@
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- <div>
-              <label for="contract_end_date" class="block text-sm font-medium text-gray-700">Date fin contrat</label>
-              <input
-                id="contract_end_date"
-                v-model="editForm.contract_end_date"
-                type="date"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div> -->
             <div>
               <label for="status" class="block text-sm font-medium text-gray-700">Statut</label>
               <div class="flex items-center space-x-4 mt-2">
@@ -183,17 +160,9 @@
 
           <div class="flex items-center justify-end space-x-4 pt-8">
             <button
-              type="button"
-              @click="$emit('toggle-edit', false)"
-              class="btn-secondary px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500"
-            >
-              Annuler
-            </button>
-            <button
               type="submit"
               class="btn-primary px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
-              :disabled="!editForm.name || !editForm.email || !editForm.type"
-            >
+              :disabled="!editForm.name || !editForm.email">
               Sauvegarder
             </button>
           </div>
@@ -201,7 +170,7 @@
 
         <div v-else class="space-y-6">
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
+            <!-- <div>
               <dt class="text-sm font-medium text-gray-500">Type</dt>
               <dd class="mt-1 text-sm text-gray-900">
                 <span v-if="client.type === 'person'">Personne</span>
@@ -209,7 +178,7 @@
                 <span v-else-if="client.type === 'other'">Autre</span>
                 <span v-else class="text-gray-500">Non renseigné</span>
               </dd>
-            </div>
+            </div> -->
             <div>
               <dt class="text-sm font-medium text-gray-500">Nom</dt>
               <dd class="mt-1 text-sm text-gray-900">{{ client.name || 'Non renseigné' }}</dd>
@@ -292,7 +261,6 @@
       if (newEditMode) {
         Object.assign(props.editForm, {
           id: props.client.id,
-          type: props.client.type || '',
           name: props.client.name || '',
           email: props.client.email || '',
           phone: props.client.phone || '',
@@ -302,7 +270,6 @@
           weekly_working_hours: props.client.weekly_working_hours || null,
           currency: props.client.currency || '',
           contract_start_date: props.client.contract_start_date || '',
-          contract_end_date: props.client.contract_end_date || '',
           city: props.client.city || '',
           postal_code: props.client.postal_code || '',
           country: props.client.country || '',

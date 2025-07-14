@@ -1,6 +1,6 @@
 
 <template>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
         <!-- Titre et sous-titre -->
         <div>
@@ -23,9 +23,9 @@
             class="btn-primary inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base w-full sm:w-auto"
             aria-label="Créer une nouvelle facture pour ce client"
           >
-
             Nouvelle facture
           </router-link>
+          <router-link to="/clients" class="btn-primary">Retour</router-link>
         </div>
       </div>
     </div>
