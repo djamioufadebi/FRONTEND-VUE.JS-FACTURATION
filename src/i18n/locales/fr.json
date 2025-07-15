@@ -1,0 +1,177 @@
+{
+  "common": {
+    "loading": "Chargement...",
+    "save": "Sauvegarder",
+    "cancel": "Annuler",
+    "delete": "Supprimer",
+    "edit": "Modifier",
+    "view": "Voir",
+    "search": "Rechercher",
+    "filter": "Filtrer",
+    "reset": "Réinitialiser",
+    "export": "Exporter",
+    "import": "Importer",
+    "add": "Ajouter",
+    "create": "Créer",
+    "update": "Mettre à jour",
+    "confirm": "Confirmer",
+    "close": "Fermer",
+    "yes": "Oui",
+    "no": "Non",
+    "all": "Tous",
+    "none": "Aucun",
+    "select": "Sélectionner",
+    "actions": "Actions",
+    "status": "Statut",
+    "date": "Date",
+    "amount": "Montant",
+    "total": "Total",
+    "subtotal": "Sous-total",
+    "description": "Description",
+    "name": "Nom",
+    "email": "Email",
+    "phone": "Téléphone",
+    "address": "Adresse",
+    "notes": "Notes"
+  },
+  "navigation": {
+    "dashboard": "Tableau de bord",
+    "calendar": "Calendrier",
+    "timesheets": "Feuilles de temps",
+    "clients": "Clients",
+    "invoices": "Factures",
+    "expenses": "Dépenses",
+    "reports": "Rapports",
+    "users": "Utilisateurs",
+    "company": "Mon entreprise",
+    "settings": "Paramètres",
+    "logout": "Déconnexion"
+  },
+  "reports": {
+    "financial": "Rapports Financiers",
+    "invoices": "Rapport Factures",
+    "expenses": "Rapports Dépenses",
+    "clients": "Rapport Clients",
+    "timesheets": "Rapport Temps"
+  },
+  "invoices": {
+    "title": "Factures",
+    "subtitle": "Gérez vos factures et suivez vos paiements",
+    "create": "Nouvelle Facture",
+    "number": "Numéro",
+    "client": "Client",
+    "issue_date": "Date d'émission",
+    "due_date": "Date d'échéance",
+    "status": {
+      "draft": "Brouillon",
+      "sent": "Envoyée",
+      "paid": "Payée",
+      "overdue": "Échue",
+      "cancelled": "Annulée"
+    },
+    "filters": {
+      "search_placeholder": "Numéro de facture, client...",
+      "client": "Client",
+      "status": "Statut",
+      "period": "Période",
+      "date_from": "Date de début",
+      "date_to": "Date de fin",
+      "user": "Utilisateur",
+      "amount_min": "Montant minimum",
+      "amount_max": "Montant maximum"
+    },
+    "periods": {
+      "this_month": "Ce mois",
+      "last_month": "Mois dernier",
+      "this_quarter": "Ce trimestre",
+      "last_quarter": "Trimestre dernier",
+      "this_year": "Cette année",
+      "last_year": "Année dernière",
+      "custom": "Personnalisée"
+    },
+    "actions": {
+      "view": "Voir",
+      "edit": "Modifier",
+      "duplicate": "Dupliquer",
+      "send": "Envoyer",
+      "download": "Télécharger PDF",
+      "mark_paid": "Marquer comme payée",
+      "mark_sent": "Marquer comme envoyée"
+    },
+    "empty": {
+      "title": "Aucune facture trouvée",
+      "subtitle": "Créez votre première facture pour commencer",
+      "button": "Créer une facture"
+    }
+  },
+  "expenses": {
+    "title": "Dépenses",
+    "subtitle": "Gérez vos dépenses et téléchargez vos reçus",
+    "create": "Nouvelle Dépense",
+    "scan": "Scanner Facture",
+    "category": "Catégorie",
+    "supplier": "Fournisseur",
+    "receipt": "Reçu",
+    "categories": {
+      "office": "Bureau",
+      "transport": "Transport",
+      "meals": "Repas",
+      "equipment": "Équipement",
+      "software": "Logiciels",
+      "marketing": "Marketing",
+      "training": "Formation",
+      "other": "Autre"
+    },
+    "status": {
+      "pending": "En attente",
+      "approved": "Approuvée",
+      "rejected": "Rejetée",
+      "reimbursed": "Remboursée"
+    },
+    "filters": {
+      "search_placeholder": "Description, fournisseur...",
+      "category": "Catégorie",
+      "status": "Statut",
+      "supplier": "Fournisseur",
+      "date_from": "Date de début",
+      "date_to": "Date de fin",
+      "amount_min": "Montant minimum",
+      "amount_max": "Montant maximum",
+      "currency": "Devise",
+      "user": "Utilisateur"
+    },
+    "actions": {
+      "view": "Voir",
+      "edit": "Modifier",
+      "approve": "Approuver",
+      "reject": "Rejeter",
+      "reimburse": "Rembourser",
+      "download_receipt": "Télécharger le reçu"
+    },
+    "empty": {
+      "title": "Aucune dépense trouvée",
+      "subtitle": "Commencez par ajouter votre première dépense",
+      "button": "Ajouter une dépense"
+    }
+  },
+  "filters": {
+    "title": "Filtres",
+    "apply": "Appliquer les filtres",
+    "clear": "Effacer les filtres",
+    "results": "{count} résultat(s) trouvé(s)",
+    "no_results": "Aucun résultat trouvé avec ces filtres"
+  },
+  "pagination": {
+    "showing": "Affichage de {from} à {to} sur {total} résultats",
+    "per_page": "Par page",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "first": "Premier",
+    "last": "Dernier"
+  },
+  "language": {
+    "french": "Français",
+    "english": "English",
+    "change": "Changer de langue"
+  }
+}

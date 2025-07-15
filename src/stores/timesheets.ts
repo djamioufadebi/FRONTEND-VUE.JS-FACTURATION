@@ -1,4 +1,4 @@
-import { defineStore } from 'pinia'
+/* import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
 
@@ -452,9 +452,9 @@ import { api } from '../services/api'
             getCurrentWeekStart,
             hasModifications,
         };
-});
+}); */
 
-/* import { defineStore } from 'pinia'
+import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
 import { useCalendarStore } from './calendars'
@@ -805,7 +805,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   }
 
   const hasModifications = (timesheet: Timesheet) => {
-    return timesheet.entries.some(entry => entry.hours !== entry.total / (entry.hourly_rate || 1)) // Correction logique
+    return timesheet.entries.some(entry => entry.total !== entry.hours * (entry.hourly_rate || 1)) // Correction logique
   }
 
   const generateInvoiceFromTimesheet = async (timesheetId: number, clientId?: number): Promise<any | null> => {
@@ -919,9 +919,5 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     getCurrentWeekStart,
     hasModifications,
   }
-}) */
-
-
-
-
+})
 

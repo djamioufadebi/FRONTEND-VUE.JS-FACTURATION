@@ -337,26 +337,6 @@ export const useCalendarStore = defineStore('calendar', () => {
   const navigateToday = () => {
     currentView.value.date = new Date()
   }
-
- /*  const generateTimesheetFromEvents = (startDate: Date, endDate: Date) => {
-    const workEvents = events.value.filter(event =>
-      event.timesheet &&
-      new Date(event.start) >= startDate &&
-      new Date(event.end) <= endDate
-    )
-
-    return workEvents.map(event => ({
-      date: event.start.toISOString().split('T')[0],
-      client_id: event.timesheet!.client_id,
-      project_name: event.timesheet!.project_name,
-      description: event.title,
-      hours: event.timesheet!.hours || 0,
-      hourly_rate: event.timesheet!.hourly_rate || 0,
-      is_billable: event.timesheet!.is_billable,
-      total: event.timesheet!.total || 0
-    }))
-  } */
-
   // Dans calendars.ts, ajustez generateTimesheetFromEvents
 const generateTimesheetFromEvents = (startDate: Date, endDate: Date) => {
   const workEvents = events.value.filter(event =>
