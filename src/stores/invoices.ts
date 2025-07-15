@@ -46,19 +46,17 @@ import { defineStore } from 'pinia'
     const perPage = ref(10)
 
 
-    const TPS_RATE = 5.0 // Federal GST
-    const TVQ_RATE = 9.975 // Quebec PST
+    const TPS_RATE = 5.0
+    const TVQ_RATE = 9.975
     const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE
 
     const invoicesCount = computed(() => invoices.value.data.length)
-    //const invoicesCount = computed(() => invoices.value.meta.total || invoices.value.data.length)
     const totalRevenue = computed(() =>
       invoices.value.data.filter(inv => inv.status === 'paid').reduce((sum, inv) => sum + inv.total, 0)
     )
     const pendingAmount = computed(() =>
       invoices.value.data.filter(inv => inv.status === 'sent').reduce((sum, inv) => sum + inv.total, 0)
     )
-
 
     const fetchInvoices = async (filters: {
         search_query?: string | null
@@ -70,36 +68,40 @@ import { defineStore } from 'pinia'
         period_filter?: string | null
         } = {}) => {
         try {
-        loading.value = true
-        error.value = null
-        const params = new URLSearchParams()
-        params.append('search_query', filters.search_query || '')
-        params.append('status_filter', filters.status_filter || '')
-        params.append('client_id', filters.client_id?.toString() || '')
-        params.append('date_from', filters.date_from || '')
-        params.append('due_date', filters.due_date || '')
-        params.append('page', filters.page?.toString() || '1')
-        params.append('period_filter', filters.period_filter || '')
+            loading.value = true
+            error.value = null
 
-        console.log('Request URL with params:', `/invoices?${params.toString()}`)
+            const validFilters = Object.fromEntries(
+            Object.entries(filters).filter(([_, value]) => value !== null && value !== '')
+            )
 
-        const response = await api.get('/invoices', { params })
-        console.log('Raw API Response:', response.data)
-        if (response.data && typeof response.data === 'object' && Array.isArray(response.data.data)) {
-            invoices.value = {
-            data: response.data.data,
-            meta: response.data.meta,
-            links: response.data.links
+            const response = await api.get('/invoices', { params: validFilters })
+            console.log('Raw API Response:', response.data)
+
+            if (response.data && typeof response.data === 'object') {
+            if (Array.isArray(response.data.data)) {
+                invoices.value = {
+                data: response.data.data,
+                meta: {
+                    total: Array.isArray(response.data.meta.total) ? response.data.meta.total[0] : response.data.meta.total || 0,
+                    last_page: Array.isArray(response.data.meta.last_page) ? response.data.meta.last_page[0] : response.data.meta.last_page || 1
+                },
+                links: response.data.links
+                }
+            } else {
+                throw new Error('Données invalides dans la réponse: ' + JSON.stringify(response.data))
             }
-        } else {
+            } else {
             throw new Error('Structure de réponse inattendue de l’API')
-        }
-        currentPage.value = filters.page || 1
+            }
+
+            currentPage.value = validFilters.page ? parseInt(validFilters.page as string, 10) : 1
         } catch (err: any) {
-        error.value = err.response?.data?.message || 'Erreur lors du chargement des factures'
-        console.error('API Error:', err.response?.data)
+            error.value = err.response?.data?.message || 'Erreur lors du chargement des factures'
+            console.error('API Error:', err.response?.data)
+            invoices.value = { data: [], meta: { total: 0, last_page: 1 } }
         } finally {
-        loading.value = false
+            loading.value = false
         }
     }
 
@@ -122,7 +124,6 @@ import { defineStore } from 'pinia'
         loading.value = false
       }
     }
-
 
     const createInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
       try {

@@ -179,7 +179,7 @@ export const useClientStore = defineStore('clients', () => {
       const response = await api.post<ApiResponse<Client>>('/clients', clientData);
       const newClient = response.data.data;
       clients.value.push(newClient);
-      toastStore.handleApiResponse(response);
+
       return newClient;
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la création du client';
@@ -205,7 +205,6 @@ export const useClientStore = defineStore('clients', () => {
         if (currentClient.value?.id === id) {
           currentClient.value = updatedClient;
         }
-        toastStore.handleApiResponse(response);
         return updatedClient;
       }
       return null;

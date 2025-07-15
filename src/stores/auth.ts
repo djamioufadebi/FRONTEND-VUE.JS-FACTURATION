@@ -238,45 +238,6 @@ export const useAuthStore = defineStore('auth', () => {
         }
     };
 
-    /* const initialize = async () => {
-        try {
-        loading.value = true;
-        if (!token.value) {
-            console.log('Aucun token trouvé, utilisateur non connecté');
-            user.value = null;
-            cachedUser.value = null;
-            isInitialized.value = true;
-            return false;
-        }
-
-        if (cachedUser.value && token.value) {
-            console.log('Utilisation de l’utilisateur en cache:', cachedUser.value);
-            user.value = cachedUser.value;
-            isInitialized.value = true;
-            useUserStore().syncCurrentUser(); // Synchronisation
-            return true;
-        }
-        await getCsrfCookie(); // Assure le CSRF avant la requête
-        api.defaults.headers.common['Authorization'] = `Bearer ${token.value}`;
-        const response = await api.get('/auth/me', { withCredentials: true });
-        console.log('Réponse de /auth/me:', response.data);
-        user.value = response.data.data;
-        cachedUser.value = response.data.data;
-        isInitialized.value = true;
-        useUserStore().syncCurrentUser(); // Synchronisation
-        console.log('Initialized user:', user.value);
-        return true;
-        } catch (err: any) {
-        console.error('Erreur d’initialisation de l’auth:', err.response?.data || err);
-        user.value = null;
-        cachedUser.value = null;
-        error.value = err.response?.data?.message || 'Échec de l’initialisation de l’authentification';
-        return false;
-        } finally {
-        loading.value = false;
-        }
-    }; */
-
     const ensureAuthenticated = async () => {
         if (!isInitialized.value) await initialize();
         return isAuthenticated.value;

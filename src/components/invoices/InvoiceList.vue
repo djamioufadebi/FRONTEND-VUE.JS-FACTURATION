@@ -1,37 +1,32 @@
 <template>
-    <div class="card">
-        <div class="card-header">
-        <h3 class="text-lg sm:text-xl font-medium text-gray-900">
-            Liste des factures ({{ total }})
-        </h3>
+  <div class="card">
+    <div class="card-header">
+      <h3 class="text-lg sm:text-xl font-medium text-gray-900">
+        Liste des factures ({{ total }})
+      </h3>
+    </div>
+    <div class="card-body">
+      <InvoiceFilters
+        :filters="filters"
+        :clients="clients"
+        :users="users"
+        @update-filters="$emit('update-filters', $event)"
+      />
+      <div v-if="loading" class="card-body">
+        <div class="flex items-center justify-center py-8">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+          <span class="ml-2 text-gray-600">Chargement...</span>
         </div>
-        <div class="card-body">
-        <InvoiceFilters
-            v-model:search-query="searchQuery"
-            v-model:status-filter="statusFilter"
-            v-model:period-filter="periodFilter"
-            v-model:client-id="clientId"
-            v-model:date-from="dateFrom"
-            v-model:due-date="dueDate"
-            v-model:user-id="userId"
-            :clients="clients"
-            :users="users"
-        />
-        <div v-if="loading" class="card-body">
-            <div class="flex items-center justify-center py-8">
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-            <span class="ml-2 text-gray-600">Chargement...</span>
-            </div>
+      </div>
+      <div v-else-if="invoices.length === 0" class="card-body">
+        <div class="text-center py-8">
+          <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
+          <p class="mt-2 text-lg sm:text-xl text-gray-900">Aucune facture trouvée</p>
+          <p class="text-gray-500">Ajustez vos filtres ou créez une facture</p>
+          <router-link to="/invoices/create" class="mt-4 btn-primary">Ajouter</router-link>
         </div>
-        <div v-else-if="invoices.length === 0" class="card-body">
-            <div class="text-center py-8">
-            <DocumentTextIcon class="mx-auto h-12 w-12 sm:h-16 sm:w-16 text-gray-400" />
-            <p class="mt-2 text-lg sm:text-xl text-gray-900">Aucune facture trouvée</p>
-            <p class="text-gray-500">Ajustez vos filtres ou créez une facture</p>
-            <router-link to="/invoices/create" class="mt-4 btn-primary">Ajouter</router-link>
-            </div>
-        </div>
-        <div v-else class="overflow-x-auto">
+      </div>
+      <div v-else class="overflow-x-auto">
             <div class="min-w-full divide-y divide-gray-200">
             <div class="hidden sm:block">
                 <table class="min-w-full divide-y divide-gray-200">
@@ -140,85 +135,68 @@
                 </div>
             </div>
             </div>
-            <div v-if="invoices.length" class="mt-4 flex justify-between items-center">
-            <div class="text-sm text-gray-700">
-                Page {{ currentPage }} sur {{ lastPage }}
-            </div>
-            <div class="flex space-x-2">
-                <button
-                :disabled="currentPage === 1"
-                @click="$emit('update-page', currentPage - 1)"
-                class="btn-secondary px-3 py-1 rounded"
-                >
-                Précédent
-                </button>
-                <button
-                :disabled="currentPage === lastPage"
-                @click="$emit('update-page', currentPage + 1)"
-                class="btn-primary px-3 py-1 rounded"
-                >
-                Suivant
-                </button>
-            </div>
-            </div>
+
         </div>
+      <div v-if="invoices.length" class="mt-4 flex justify-between items-center">
+        <div class="text-sm text-gray-700">
+          Page {{ currentPage }} sur {{ lastPage }}
         </div>
+        <div class="flex space-x-2">
+          <button
+            :disabled="currentPage === 1"
+            @click="$emit('update-page', currentPage - 1)"
+            class="btn-secondary px-3 py-1 rounded"
+          >
+            Précédent
+          </button>
+          <button
+            :disabled="currentPage === lastPage"
+            @click="$emit('update-page', currentPage + 1)"
+            class="btn-primary px-3 py-1 rounded"
+          >
+            Suivant
+          </button>
+        </div>
+      </div>
     </div>
+  </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, defineProps, defineEmits, watch } from 'vue'
+import { computed, defineProps, defineEmits } from 'vue'
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
-import DropdownButton from '../ui/DropdownButton.vue'
 import InvoiceFilters from './InvoiceFilters.vue'
 import type { Client } from '../../stores/clients'
 import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
+  import DropdownButton from '../../components/ui/DropdownButton.vue';
 
 const props = defineProps<{
   invoices: Invoice[]
   loading: boolean
   clients: Client[]
   users: User[]
-  searchQuery: string
-  statusFilter: string
-  periodFilter: string
-  clientId: number | null
-  dateFrom: string | null
-  dueDate: string | null
-  userId: number | null
+  filters: {
+    search_query?: string
+    status_filter?: string
+    period_filter?: string
+    client_id?: number | null
+    date_from?: string | null
+    due_date?: string | null
+    user_id?: number | null
+  }
   currentPage: number
   lastPage: number
   total: number
 }>()
 
-const emit = defineEmits(['download-pdf', 'delete-invoice', 'update-page'])
-
-const searchQuery = ref(props.searchQuery)
-const statusFilter = ref(props.statusFilter)
-const periodFilter = ref(props.periodFilter)
-const clientId = ref(props.clientId)
-const dateFrom = ref(props.dateFrom)
-const dueDate = ref(props.dueDate)
-const userId = ref(props.userId)
-
-watch(
-  () => props,
-  (newProps) => {
-    searchQuery.value = newProps.searchQuery
-    statusFilter.value = newProps.statusFilter
-    periodFilter.value = newProps.periodFilter
-    clientId.value = newProps.clientId
-    dateFrom.value = newProps.dateFrom
-    dueDate.value = newProps.dueDate
-    userId.value = newProps.userId
-  },
-  { immediate: true, deep: true }
-)
+const emit = defineEmits(['download-pdf', 'delete-invoice', 'update-page', 'update-filters'])
 
 const currentPage = computed(() => props.currentPage)
 const lastPage = computed(() => props.lastPage)
 const total = computed(() => props.total)
+
+// Logique existante (formatDate, getStatusClass, getStatusLabel)
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
