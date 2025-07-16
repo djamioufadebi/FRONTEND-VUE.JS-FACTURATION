@@ -243,12 +243,23 @@ export const useClientStore = defineStore('clients', () => {
     return client?.currency || 'CAD';
   };
 
+  const fetchContractStartDate = async (clientId: number): Promise<string | null> => {
+    try {
+      const response = await api.get(`/clients/${clientId}/contract-start-date`)
+      return response.data.data.contract_start_date
+    } catch (err: any) {
+      console.error('Erreur lors de la récupération de la date de début de contrat:', err.response?.data?.message || err.message)
+      return null
+    }
+  }
+
   return {
     clients,
     currentClient,
     loading,
     error,
     getClientCurrency,
+    fetchContractStartDate,
     pagination,
     clientsCount,
     fetchClients,

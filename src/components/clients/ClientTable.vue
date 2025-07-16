@@ -1,6 +1,6 @@
 <template>
     <div v-if="loading" class="card-body">
-      <div class="flex items-center justify-center py-8">
+      <div class="flex items-center justify-center py-4">
         <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
         <span class="ml-2 text-gray-600">Chargement...</span>
       </div>
@@ -49,7 +49,12 @@
                   <span class="text-white font-medium">{{ client.name ? client.name.charAt(0) : '?' }}</span>
                 </div>
                 <div class="ml-4">
-                  <div class="text-sm font-medium text-gray-900">{{ client.name || '' }}</div>
+                    <router-link :to="`/clients/${client.id}/show`"
+                            class="text-blue-600 hover:text-blue-800 hover:underline"
+                        >
+                    {{ client.name }}
+                        </router-link>
+                  <!-- <div class="text-sm font-medium text-gray-900">{{ client.name || '' }}</div> -->
                 </div>
               </div>
             </td>
@@ -61,19 +66,24 @@
               <div class="text-sm text-gray-900">{{ client.address || '' }}</div>
             </td>
             <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
-              <div class="text-sm text-gray-500">{{ client.hourly_rate ? `${client.hourly_rate}` : 'N/A' }}
-                {{ client.currency ? `${client.currency}` : '' }}</div>
+                <div class="text-sm text-gray-500">{{ client.hourly_rate ? `${client.hourly_rate}` : 'N/A' }}
+                    {{ client.currency ? `${client.currency}` : '' }}
+                </div>
             </td>
             <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
               <div class="text-sm text-gray-500">{{ formatDate(client.created_at) }}</div>
             </td>
+
             <td class="px-6 py-4 whitespace-nowrap text-right">
+
               <DropdownButton button-text="Actions" :items="[
                   { label: 'Voir', type: 'router-link', to: `/clients/${client.id}/show`, colorClass: 'text-primary-600' },
                   { label: 'Modifier', type: 'router-link', to: `/clients/${client.id}/edit`, colorClass: 'text-yellow-600' },
                   { label: 'Supprimer', action: () => client && $emit('delete', client), colorClass: 'text-red-600' }
                 ]" />
             </td>
+
+
           </tr>
         </tbody>
       </table>

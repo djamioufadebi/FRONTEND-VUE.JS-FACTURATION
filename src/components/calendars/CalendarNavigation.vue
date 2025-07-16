@@ -9,7 +9,7 @@
         <div class="text-center">
           <h2 class="text-xl font-semibold text-gray-900 dark:text-white">{{ formatWeekRange(selectedWeek) }}</h2>
           <p class="text-sm text-gray-600 dark:text-gray-400">
-            {{ totalHours }}h • {{ formatCurrency(totalAmount) }} à facturer
+            {{ totalHours }}h • {{ totalAmount }} CAD à facturer
           </p>
         </div>
         <button @click="$emit('navigate', 'next')" :disabled="loading" class="btn-secondary">
@@ -34,7 +34,6 @@
 import { ChevronLeftIcon, } from '@heroicons/vue/24/outline'
 import {  ChevronRightIcon } from '@heroicons/vue/24/outline'
 
-import { formatCurrency } from '../../utils/utils'
 import {  getWeekInputValue } from '../../utils/utils'
 import { formatWeekRange } from '../../utils/utils'
 

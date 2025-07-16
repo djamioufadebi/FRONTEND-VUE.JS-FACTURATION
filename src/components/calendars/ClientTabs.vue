@@ -20,8 +20,7 @@
               ? 'border-primary-500 text-primary-600 dark:text-primary-400'
               : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300 dark:text-gray-400 dark:hover:text-gray-300'
           ]"
-          :disabled="disabled"
-        >
+          :disabled="disabled">
           <div class="flex items-center space-x-2">
             <div class="w-2 h-2 rounded-full" :class="getClientStatusColor(getClientWeeklyHours(client.id))"></div>
             <span>{{ client.name }}</span>
@@ -35,14 +34,24 @@
   </div>
 </template>
 
-<script setup lang="ts">
+
+
+ <script setup lang="ts">
 import type { Client } from '../../stores/clients'
 import { getClientStatusColor } from '../../utils/utils'
-defineProps<{
+import { useTimesheetStore } from '../../stores/timesheets'
+import { computed } from 'vue'
+
+ defineProps<{
   clients: Client[]
   selectedClientId: number | null
   disabled: boolean
 }>()
-defineEmits(['select-client'])
-const getClientWeeklyHours = (clientId: number) => 0 // Placeholder, à implémenter via store
+const emit = defineEmits(['select-client'])
+
+const timesheetStore = useTimesheetStore()
+const getClientWeeklyHours = computed(() => (clientId: number) => {
+  const timesheet = timesheetStore.timesheets.find(t => t.client_id === clientId && t.date === timesheetStore.selectedWeek.value)
+  return timesheet ? timesheet.total_hours : 0
+})
 </script>

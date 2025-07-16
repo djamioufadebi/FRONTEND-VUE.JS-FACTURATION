@@ -47,8 +47,9 @@
               </div>
             </div>
           </div>
-          <div class="grid grid-cols-8 gap-4 items-center p-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg">
-            <div class="text-sm text-gray-600 dark:text-gray-400">Nouveau</div>
+          <div class="grid grid-cols-8 gap-4 items-center p-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-lg"
+               v-for="n in 2" :key="n">
+            <div class="text-sm text-gray-600 dark:text-gray-400">Nouveau {{ n }}</div>
             <div v-for="day in weekDays" :key="day.date" class="text-center">
               <button @click="$emit('start-new-entry', day.date)" :disabled="loading" class="w-full h-12 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded hover:border-primary-300 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors">
                 <PlusIcon class="h-5 w-5 mx-auto text-gray-400" />

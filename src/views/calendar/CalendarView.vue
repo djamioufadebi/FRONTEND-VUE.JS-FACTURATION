@@ -1,3 +1,4 @@
+
 <template>
   <div class="space-y-6">
     <CalenderHearder :disabled="timesheetStore.loading" @add-time="showQuickTimeModal = true" />
@@ -53,7 +54,7 @@ import CalenderNavigation from '../../components/calendars/CalendarNavigation.vu
 import ClientTabs from '../../components/calendars/ClientTabs.vue'
 import TimesheetCalendar from '../../components/calendars/TimesheetCalendar.vue'
 import QuickTimeModal from '../../components/calendars/QuickTimeModal.vue'
-import type { TimesheetEntry, Timesheet } from '../../stores/timesheets'
+import type { TimesheetEntry } from '../../stores/timesheets'
 import type { Client } from '../../stores/clients'
 
 const router = useRouter()
@@ -73,19 +74,19 @@ const editForm = reactive<Pick<TimesheetEntry, 'hours' | 'hourly_rate' | 'descri
 })
 const quickTimeForm = ref({
   client_id: '',
-  date: new Date().toISOString().split('T')[0],
+  date: '',
   startTime: undefined as string | undefined,
   endTime: undefined as string | undefined,
   hours: 0,
-  hourly_rate: 75,
+  hourly_rate: 75.00,
   description: '',
   project_name: '',
   is_billable: true,
-  total: 0
+  total: 0,
 })
 
-const selectedWeek = computed(() => timesheetStore.selectedWeek || new Date().toISOString().split('T')[0])
-const currentTimesheet = computed(() => timesheetStore.currentTimesheet as Timesheet | null)
+const selectedWeek = computed(() => timesheetStore.selectedWeek)
+const currentTimesheet = computed(() => timesheetStore.currentTimesheet)
 const totalHoursThisWeek = computed(() => timesheetStore.totalHoursThisWeek)
 const totalAmountThisWeek = computed(() => timesheetStore.totalAmountThisWeek)
 const activeClients = computed(() =>
@@ -95,7 +96,7 @@ const selectedClient = computed(() => activeClients.value.find(c => c.id === sel
 const weekDays = computed(() =>
   timesheetStore.getWeekDates(selectedWeek.value).map(date => ({
     date,
-    name: new Date(date).toLocaleDateString('fr-CA', { weekday: 'short' })
+    name: new Date(date).toLocaleDateString('fr-CA', { weekday: 'short' }),
   }))
 )
 
@@ -112,25 +113,12 @@ const onWeekChange = (event: Event) => {
 
 const selectClient = async (clientId: number) => {
   selectedClientId.value = clientId
+  await initializeTimesheetWeek(clientId)
   await loadTimesheetForWeek(clientId, selectedWeek.value)
 }
 
 const loadTimesheetForWeek = async (clientId: number, weekStart: string) => {
-  try {
-    let timesheet = await timesheetStore.fetchTimesheet(clientId)
-    if (!timesheet) {
-      timesheet = await timesheetStore.createTimesheet({
-        client_id: clientId,
-        date: weekStart,
-        hours: 0,
-        description: '',
-        entries: []
-      })
-    }
-    if (timesheet) await timesheetStore.fetchTimesheet(timesheet.id)
-  } catch (error) {
-    console.error('Erreur lors du chargement de la feuille de temps:', error)
-  }
+  await timesheetStore.fetchTimesheetForWeek(clientId, weekStart)
 }
 
 const startNewEntry = (date: string) => {
@@ -142,11 +130,11 @@ const startNewEntry = (date: string) => {
     startTime: undefined,
     endTime: undefined,
     hours: 0,
-    hourly_rate: selectedClient.value?.hourly_rate || 75,
+    hourly_rate: selectedClient.value?.hourly_rate || 75.00,
     description: '',
     project_name: '',
     is_billable: true,
-    total: 0
+    total: 0,
   }
 }
 
@@ -177,43 +165,57 @@ const saveEntry = async () => {
 }
 
 const addQuickTime = async () => {
-  if (!quickTimeForm.value.client_id || !currentTimesheet.value || quickTimeForm.value.hours <= 0 || quickTimeForm.value.hourly_rate <= 0) return
+  if (!quickTimeForm.value.client_id || !currentTimesheet.value || quickTimeForm.value.hours <= 0 || quickTimeForm.value.hourly_rate <= 0) {
+    console.error('Validation échouée:', quickTimeForm.value)
+    return
+  }
+
+  const clientId = parseInt(quickTimeForm.value.client_id, 10)
   const entry: Omit<TimesheetEntry, 'id' | 'timesheet_id'> = {
     date: quickTimeForm.value.date,
-    client_id: parseInt(quickTimeForm.value.client_id),
-    description: quickTimeForm.value.description,
+    client_id: clientId,
+    description: quickTimeForm.value.description.trim(),
     hours: quickTimeForm.value.hours,
     hourly_rate: quickTimeForm.value.hourly_rate,
     total: quickTimeForm.value.total || quickTimeForm.value.hours * quickTimeForm.value.hourly_rate,
     is_billable: quickTimeForm.value.is_billable,
-    project_name: quickTimeForm.value.project_name
+    project_name: quickTimeForm.value.project_name || undefined,
   }
-  const result = await timesheetStore.addEntry(currentTimesheet.value.id, entry)
-  if (result) {
-    showQuickTimeModal.value = false
-    quickTimeForm.value = {
-      client_id: '',
-      date: new Date().toISOString().split('T')[0],
-      startTime: undefined,
-      endTime: undefined,
-      hours: 0,
-      hourly_rate: 75,
-      description: '',
-      project_name: '',
-      is_billable: true,
-      total: 0
+
+  try {
+    console.log('Tentative d\'ajout d\'entrée:', entry)
+    const result = await timesheetStore.addEntry(currentTimesheet.value.id, entry)
+    if (result) {
+      console.log('Entrée ajoutée avec succès:', result)
+      showQuickTimeModal.value = false
+      quickTimeForm.value = {
+        client_id: '',
+        date: '',
+        startTime: undefined,
+        endTime: undefined,
+        hours: 0,
+        hourly_rate: 75.00,
+        description: '',
+        project_name: '',
+        is_billable: true,
+        total: 0,
+      }
+      await loadTimesheetForWeek(clientId, selectedWeek.value)
+    } else {
+      throw new Error('Échec de l\'ajout de l\'entrée')
     }
-    await loadTimesheetForWeek(selectedClientId.value!, selectedWeek.value)
+  } catch (error) {
+    console.error('Erreur lors de l\'ajout:', error)
   }
 }
 
 const copyPreviousWeek = async () => {
   if (!currentTimesheet.value) return
   if (confirm('Copier les entrées de la semaine précédente ?')) {
-    const prevWeekStart = new Date(currentTimesheet.value.date)
+    const prevWeekStart = new Date(selectedWeek.value)
     prevWeekStart.setDate(prevWeekStart.getDate() - 7)
-    const copied = await timesheetStore.copyPreviousWeek(currentTimesheet.value.id, prevWeekStart.toISOString().split('T')[0], currentTimesheet.value.date)
-    if (copied) await calendarStore.fetchEvents()
+    const copied = await timesheetStore.copyPreviousWeek(currentTimesheet.value.id, prevWeekStart.toISOString().split('T')[0], selectedWeek.value)
+    if (copied) await loadTimesheetForWeek(selectedClientId.value!, selectedWeek.value)
   }
 }
 
@@ -223,8 +225,7 @@ const generateInvoice = async () => {
     const invoice = await timesheetStore.generateInvoiceFromTimesheet(currentTimesheet.value.id, currentTimesheet.value.client_id)
     if (invoice) {
       alert(`Facture générée avec succès (ID: ${invoice.id})`)
-      await timesheetStore.fetchTimesheet(currentTimesheet.value.id)
-      await calendarStore.fetchEvents()
+      await loadTimesheetForWeek(selectedClientId.value!, selectedWeek.value)
       router.push(`/invoices/${invoice.id}`)
     }
   }
@@ -234,12 +235,12 @@ const refreshData = async () => {
   await Promise.all([calendarStore.fetchEvents(), clientStore.fetchClients(), timesheetStore.fetchTimesheets()])
 }
 
-const initializeTimesheetWeek = (clientId: number) => {
-  const client = clientStore.clients.find(c => c.id === clientId)
-  if (client?.contract_start_date) {
-    timesheetStore.setSelectedWeek(client.contract_start_date)
+const initializeTimesheetWeek = async (clientId: number) => {
+  const contractStart = await clientStore.fetchContractStartDate(clientId)
+  if (contractStart) {
+    timesheetStore.setSelectedWeek(contractStart)
   } else {
-    goToCurrentWeek()
+    timesheetStore.setSelectedWeek(timesheetStore.getCurrentWeekStart())
   }
 }
 
@@ -247,7 +248,7 @@ onMounted(async () => {
   await refreshData()
   if (activeClients.value.length > 0) {
     selectedClientId.value = activeClients.value[0].id
-    initializeTimesheetWeek(activeClients.value[0].id)
+    await initializeTimesheetWeek(activeClients.value[0].id)
     await loadTimesheetForWeek(activeClients.value[0].id, selectedWeek.value)
   }
 })
@@ -256,3 +257,4 @@ watch(selectedWeek, async (newWeek) => {
   if (selectedClientId.value) await loadTimesheetForWeek(selectedClientId.value, newWeek)
 })
 </script>
+
