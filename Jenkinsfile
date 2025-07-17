@@ -1,21 +1,24 @@
 pipeline {
     agent any
-    tools {
-        nodejs 'Node 20'
-    }
     environment {
-        DEPLOY_SERVER = 'deploy@app.lan'
         DEPLOY_PATH = '/var/www/frontend'
+        GITEA_CREDENTIALS = credentials('gitea-credentials')
     }
     stages {
         stage('Checkout') {
             steps {
-                git url: 'git@gitea.lan:dfadebi01/accelerate_frontend.git', credentialsId: 'deploy-ssh-key'
+                git url: 'http://gitea.lan:3000/dfadebi01/accelerate_pl_frontend.git', branch: 'main', credentialsId: 'gitea-credentials'
             }
         }
         stage('Install Dependencies') {
             steps {
                 sh 'npm install'
+            }
+        }
+        stage('Lint and Test') {
+            steps {
+                sh 'npm run lint'
+                sh 'npm run test:unit'  // Ajustez selon vos scripts de test
             }
         }
         stage('Build') {
@@ -24,23 +27,27 @@ pipeline {
             }
         }
         stage('Deploy') {
+            when {
+                branch 'main'
+            }
             steps {
-                sshPublisher(
-                    publishers: [
-                        sshPublisherDesc(
-                            configName: 'app-lan',
-                            transfers: [
-                                sshTransfer(
-                                    sourceFiles: 'dist/**/*',
-                                    remoteDirectory: "${DEPLOY_PATH}",
-                                    removePrefix: 'dist',
-                                    cleanRemote: true
-                                )
-                            ]
-                        )
-                    ]
-                )
+                sh 'sudo rm -rf ${DEPLOY_PATH}/dist'
+                sh 'sudo mkdir -p ${DEPLOY_PATH}/dist'
+                sh 'sudo cp -r dist/* ${DEPLOY_PATH}/dist/'
+                sh 'sudo chown -R :www-data ${DEPLOY_PATH}/dist'
+                sh 'sudo chmod -R 775 ${DEPLOY_PATH}/dist'
+                sh 'sudo systemctl restart nginx'
             }
         }
     }
+    post {
+        success {
+            echo 'Déploiement frontend réussi !'
+        }
+        failure {
+            echo 'Échec du déploiement frontend.'
+        }
+    }
 }
+
+

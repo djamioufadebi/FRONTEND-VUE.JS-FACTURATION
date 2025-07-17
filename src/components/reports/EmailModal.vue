@@ -9,13 +9,13 @@
               <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Envoyer le rapport par email</h3>
               <div class="space-y-4">
                 <div>
-                  <label for="email-recipients" class="form-label">Destinataires (séparés par des virgules)</label>
+                  <label for="email-recipients" class="form-label">Destinataire</label>
                   <textarea
                     id="email-recipients"
                     v-model="localRecipients"
                     rows="3"
                     class="form-input"
-                    placeholder="email1@example.com, email2@example.com"
+                    placeholder="email1@example.com"
                     required
                     aria-required="true"
                   ></textarea>
@@ -47,7 +47,7 @@
             </span>
             <span v-else>Envoyer</span>
           </button>
-          <button type="button" @click="$emit('update:show', false)" class="btn-secondary">Annuler</button>
+          <button type="button" @click="$emit('update:show', false)" class="btn-secondary me-3">Annuler</button>
         </div>
       </div>
     </div>

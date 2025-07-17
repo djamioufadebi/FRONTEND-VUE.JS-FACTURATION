@@ -174,6 +174,16 @@ const routes: RouteRecordRaw[] = [
         component: () => import(/* webpackChunkName: "company" */ '../views/company/CompanyManagementView.vue')
       },
       {
+        path: '/company/:id/show',
+        name: 'CompanyDetails',
+        component: () => import(/* webpackChunkName: "company_details" */ '../views/company/CompanyDetailView.vue')
+      },
+      {
+            path: '/accept-invitation',
+            name: 'AcceptInvitation',
+             component: () => import(/* webpackChunkName: "invitations" */ '../views/company/InvitationAcceptedView.vue')
+      },
+      {
         path: 'settings',
         name: 'Settings',
         component: () => import(/* webpackChunkName: "settings" */ '../views/SettingsView.vue')
