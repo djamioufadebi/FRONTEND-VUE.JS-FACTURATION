@@ -23,7 +23,7 @@
       <div class="flex-1 min-w-0 z-20">
         <details class="group relative">
           <summary
-            class="flex items-center gap-2 border-b border-gray-300 pb-1 text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+            class="flex items-center justify-between border-b border-gray-300 pb-1 text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 [&::-webkit-details-marker]:hidden"
           >
             <span class="text-sm font-medium">Filtres</span>
             <span class="transition-transform group-open:-rotate-180">
@@ -41,23 +41,12 @@
           </summary>
 
           <div
-            class="absolute top-full left-0 w-full divide-y divide-gray-300 rounded border border-gray-300 bg-white shadow-lg mt-2 p-2 z-30 transition-all duration-300 ease-in-out group-open:max-h-96 group-open:opacity-100 group-closed:max-h-0 group-closed:opacity-0 overflow-y-auto"
+            class="absolute top-full left-0 w-full divide-y divide-gray-300 rounded border border-gray-300 bg-white shadow-lg mt-2 p-4 z-30 transition-all duration-300 ease-in-out group-open:max-h-96 group-open:opacity-100 group-closed:max-h-0 group-closed:opacity-0 overflow-y-auto"
           >
-            <div class="flex items-center justify-between px-3 py-2">
-              <span class="text-sm text-gray-700">Options</span>
-              <button
-                @click="resetFilters"
-                type="button"
-                class="text-sm text-gray-700 underline transition-colors hover:text-gray-900"
-              >
-                Réinitialiser
-              </button>
-            </div>
-
             <!-- Sous-catégorie Dates -->
             <details class="group relative">
               <summary
-                class="flex items-center gap-2 px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+                class="flex items-center justify-between px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
               >
                 <span class="text-sm font-medium">Dates</span>
                 <span class="transition-transform group-open:-rotate-180">
@@ -123,7 +112,7 @@
             <!-- Sous-catégorie Statut -->
             <details class="group relative">
               <summary
-                class="flex items-center gap-2 px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+                class="flex items-center justify-between px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
               >
                 <span class="text-sm font-medium">Statut</span>
                 <span class="transition-transform group-open:-rotate-180">
@@ -162,7 +151,7 @@
             <!-- Sous-catégorie Finance -->
             <details class="group relative">
               <summary
-                class="flex items-center gap-2 px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+                class="flex items-center justify-between px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
               >
                 <span class="text-sm font-medium">Finance</span>
                 <span class="transition-transform group-open:-rotate-180">
@@ -218,7 +207,7 @@
             <!-- Sous-catégorie Localisation -->
             <details class="group relative">
               <summary
-                class="flex items-center gap-2 px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
+                class="flex items-center justify-between px-3 py-2 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
               >
                 <span class="text-sm font-medium">Localisation</span>
                 <span class="transition-transform group-open:-rotate-180">
@@ -281,6 +270,11 @@
             </details>
           </div>
         </details>
+
+        <!-- Bouton Réinitialiser en dehors du collapse -->
+        <div class="mt-4">
+          <button @click="resetFilters" class="btn-secondary">Réinitialiser</button>
+        </div>
       </div>
     </div>
   </div>
