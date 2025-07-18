@@ -7,7 +7,7 @@
           <div class="sm:flex sm:items-start">
             <div class="w-full">
               <h3 id="modal-title" class="text-xl font-semibold text-gray-900 dark:text-white mb-6">Ajouter du temps</h3>
-              <form @submit.prevent="$emit('add-time')" class="space-y-6">
+              <form id="form" @submit.prevent="$emit('add-time')"  class="space-y-6">
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label for="client_id" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">Client *</label>

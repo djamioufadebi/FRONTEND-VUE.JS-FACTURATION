@@ -234,7 +234,7 @@ const filters = ref({ ...props.filters }) // Copie réactive des filtres
 const authStore = useAuthStore()
 const isAdmin = computed(() => authStore.getUserRoles.includes('admin'))
 const isLargeScreen = ref(window.innerWidth >= 768)
-const isAdvancedOpen = ref(false)
+/* const isAdvancedOpen = ref(false) */
 
 onMounted(() => {
   const handleResize = () => (isLargeScreen.value = window.innerWidth >= 768)

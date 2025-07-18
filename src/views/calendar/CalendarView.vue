@@ -56,6 +56,7 @@ import TimesheetCalendar from '../../components/calendars/TimesheetCalendar.vue'
 import QuickTimeModal from '../../components/calendars/QuickTimeModal.vue'
 import type { TimesheetEntry } from '../../stores/timesheets'
 import type { Client } from '../../stores/clients'
+import type { TimesheetCreateData } from '../../stores/timesheets'
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
@@ -165,8 +166,9 @@ const saveEntry = async () => {
 }
 
 const addQuickTime = async () => {
-  if (!quickTimeForm.value.client_id || !currentTimesheet.value || quickTimeForm.value.hours <= 0 || quickTimeForm.value.hourly_rate <= 0) {
-    console.error('Validation échouée:', quickTimeForm.value)
+  console.log('Événement add-time reçu, données:', quickTimeForm.value)
+  if (!quickTimeForm.value.client_id || quickTimeForm.value.hours <= 0 || quickTimeForm.value.hourly_rate <= 0) {
+    console.error('Validation échouée - Données invalides:', quickTimeForm.value)
     return
   }
 
@@ -183,7 +185,33 @@ const addQuickTime = async () => {
   }
 
   try {
-    console.log('Tentative d\'ajout d\'entrée:', entry)
+    console.log('Tentative d\'ajout d\'entrée avec timesheetId:', currentTimesheet.value?.id, 'Données:', entry)
+    if (!currentTimesheet.value) {
+      console.warn('Aucune feuille de temps chargée. Chargement forcé...')
+      await loadTimesheetForWeek(clientId, quickTimeForm.value.date)
+      if (!currentTimesheet.value) {
+        console.log('Création d\'une nouvelle feuille de temps...')
+        const timesheetData: TimesheetCreateData = {
+          client_id: clientId,
+          date: quickTimeForm.value.date,
+          hours: 0,
+          description: 'Feuille créée automatiquement',
+          entries: [],
+        }
+        const newTimesheet = await timesheetStore.createTimesheet(timesheetData)
+        if (newTimesheet) {
+         // timesheetStore.currentTimesheet.value = newTimesheet
+        } else {
+          throw new Error('Échec de la création de la feuille')
+        }
+      }
+    }
+
+    // Vérification finale avant appel à addEntry
+    if (!currentTimesheet.value) {
+      throw new Error('Aucune feuille de temps valide après chargement/création')
+    }
+
     const result = await timesheetStore.addEntry(currentTimesheet.value.id, entry)
     if (result) {
       console.log('Entrée ajoutée avec succès:', result)
@@ -202,10 +230,11 @@ const addQuickTime = async () => {
       }
       await loadTimesheetForWeek(clientId, selectedWeek.value)
     } else {
-      throw new Error('Échec de l\'ajout de l\'entrée')
+      throw new Error('Aucune réponse valide de l\'API')
     }
   } catch (error) {
     console.error('Erreur lors de l\'ajout:', error)
+    if (error instanceof Error) console.error('Détails:', error.message)
   }
 }
 
@@ -257,4 +286,3 @@ watch(selectedWeek, async (newWeek) => {
   if (selectedClientId.value) await loadTimesheetForWeek(selectedClientId.value, newWeek)
 })
 </script>
-

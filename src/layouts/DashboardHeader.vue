@@ -114,14 +114,14 @@
                 <CogIcon class="h-4 w-4 mr-3" />
                 Paramètres
               </router-link>
-              <router-link
+              <!-- <router-link
                 to="/profile"
                 class="flex items-center px-4 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                 @click="showUserMenu = false"
               >
                 <UserIcon class="h-4 w-4 mr-3" />
                 Profil
-              </router-link>
+              </router-link> -->
               <div class="border-t border-gray-200 dark:border-gray-700 my-1"></div>
               <button
                 @click="handleLogout"
@@ -151,7 +151,7 @@
   import { BellIcon } from '@heroicons/vue/24/outline'
   import { ChevronDownIcon } from '@heroicons/vue/24/outline'
   import { CogIcon } from '@heroicons/vue/24/outline'
-  import { UserIcon } from '@heroicons/vue/24/outline'
+ /*  import { UserIcon } from '@heroicons/vue/24/outline' */
   import { ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline'
   import { BuildingOfficeIcon } from '@heroicons/vue/24/outline'
 

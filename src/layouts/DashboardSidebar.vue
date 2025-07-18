@@ -133,8 +133,11 @@
             </span>
           </div>
           <div class="flex-1 min-w-0">
-            <p class="text-sm font-medium text-gray-900 dark:text-white truncate">
+            <p class="text-sm font-sm text-gray-900 dark:text-white truncate">
               {{ authStore.user?.first_name }}
+            </p>
+            <p class="text-sm font-sm text-gray-900 dark:text-white truncate">
+              {{ authStore.user?.last_name }}
             </p>
             <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
               {{ authStore.user?.email }}

@@ -28,7 +28,7 @@ export default i18n
 
 // Helper pour changer la langue
 export const setLocale = (locale: string) => {
-  i18n.global.locale.value = locale
+  //i18n.global.locale.value = locale
   localStorage.setItem('locale', locale)
   document.documentElement.lang = locale
 }
