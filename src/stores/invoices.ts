@@ -331,7 +331,33 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const generateReport = async (filters: {
+    const generateReport = async (filters: {
+        start_date: string;
+        end_date: string;
+        client_id?: number | undefined;
+        category?: string;
+        }) => {
+        try {
+            loading.value = true;
+            error.value = null;
+            const response = await api.get('/invoices/reports', {
+            params: filters,
+            headers: {
+                Authorization: `Bearer ${localStorage.getItem('token') || 'no-token'}`,
+            },
+            });
+            console.log('Réponse:', response.data);
+            reportData.value = response.data;
+        } catch (err: any) {
+            console.error('Erreur détaillée:', err.response || err);
+            error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport';
+            reportData.value = null;
+        } finally {
+            loading.value = false;
+        }
+    }
+
+  /* const generateReport = async (filters: {
     start_date: string
     end_date: string
     client_id?: number | undefined
@@ -340,7 +366,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get('/reports/invoices', { params: filters })
+      const response = await api.get('/invoices/reports', { params: filters })
       reportData.value = response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport'
@@ -348,7 +374,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     } finally {
       loading.value = false
     }
-  }
+  } */
 
   const exportReportPDF = async (filters: {
     start_date: string
@@ -359,7 +385,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get('/reports/invoices/export', {
+      const response = await api.get('/invoices/reports/export/pdf', {
         params: filters,
         responseType: 'blob',
       })
@@ -385,7 +411,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get('/reports/invoices/export/excel', {
+      const response = await api.get('/invoices/reports/export/excel', {
         params: filters,
         responseType: 'blob',
       })
@@ -410,7 +436,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.post('/reports/invoices/send-email', {
+      const response = await api.post('invoices/reports/send-email', {
         filters,
         recipients,
         format,
