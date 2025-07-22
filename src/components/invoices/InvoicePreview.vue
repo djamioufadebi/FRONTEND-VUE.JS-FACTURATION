@@ -104,11 +104,4 @@ const formatDate = (dateString: string) => {
     year: 'numeric'
   })
 }
-
-/* const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', {
-    style: 'currency',
-    currency: 'CAD'
-  }).format(amount)
-} */
 </script>

@@ -78,6 +78,11 @@
 import { defineProps, defineEmits, ref, computed, watch } from 'vue';
 import { useAuthStore } from '../../stores/auth';
 import { useInvoiceStore } from '../../stores/invoices';
+import { useToastStore } from '../../stores/toast';
+
+
+const toastStore = useToastStore();
+
 
 const props = defineProps<{
   show: boolean;
@@ -95,7 +100,7 @@ const message = ref<string>('');
 const accountantEmailError = ref(false);
 
 const accountantEmail = computed(() => {
-  console.log('Accountant Email:', authStore.user?.accountant_email); // Débogage
+  console.log('Accountant Email:', authStore.user?.accountant_email);
   return authStore.user?.accountant_email || '';
 });
 
@@ -142,7 +147,7 @@ const sendEmail = async () => {
   );
   if (success) {
     emit('close');
-    alert('Facture envoyée avec succès!');
+    toastStore.showToast("Facture envoyée avec succès!", 'success')
   } else if (invoiceStore.error) {
     alert(invoiceStore.error);
   }

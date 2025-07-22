@@ -1,115 +1,158 @@
 <template>
-    <div v-if="loading" class="card-body">
-      <div class="flex items-center justify-center py-4">
-        <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-        <span class="ml-2 text-gray-600">Chargement...</span>
-      </div>
-    </div>
+  <div v-if="loading" class="card-body flex items-center justify-center py-2">
+    <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-600"></div>
+    <span class="ml-1 text-[10px] text-gray-600">Chargement...</span>
+  </div>
 
-    <div v-else-if="filteredClients.length === 0" class="card-body">
-      <div class="text-center py-8">
-        <UsersIcon class="mx-auto h-12 w-12 text-gray-400" />
-        <p class="mt-2 text-lg text-gray-900">Aucun client trouvé</p>
-        <p class="text-gray-500">Ajoutez un client. Erreur: {{ error || 'Aucune erreur spécifique' }}</p>
-        <router-link to="/clients/create" class="mt-4 btn-primary">
-          Ajouter un client
-        </router-link>
-      </div>
-    </div>
+  <div v-else-if="filteredClients.length === 0" class="card-body text-center py-3">
+    <UsersIcon class="mx-auto h-6 w-6 text-gray-400" />
+    <p class="mt-1 text-[12px] text-gray-900">Aucun client trouvé</p>
+    <p class="text-[10px] text-gray-500">Ajoutez un client. Erreur: {{ error || 'Aucune erreur spécifique' }}</p>
+    <router-link to="/clients/create" class="mt-1 btn-primary text-[10px] px-2 py-1">
+      Ajouter un client
+    </router-link>
+  </div>
 
-    <div v-else class="card-body overflow-x-auto">
-      <table class="min-w-full divide-y divide-gray-200">
-        <thead class="bg-gray-50">
-          <tr>
-            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-              Nom
+  <div v-else class="card-body">
+    <table class="min-w-full divide-y divide-gray-100 bg-white rounded-lg shadow-sm">
+      <thead class="bg-gray-50">
+
+        <tr>
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden sm:table-cell">
+            Nom
             </th>
-            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-              Contact
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden sm:table-cell">
+            Contact
             </th>
-            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden sm:table-cell">
-              Adresse
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden md:table-cell">
+            Adresse
             </th>
-            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
-              Taux Horaire
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden lg:table-cell">
+            Taux Horaire
             </th>
-            <th class="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell">
-              Créé le
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden lg:table-cell">
+            H/hebdo
             </th>
-            <th class="px-4 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Actions
+            <th class="px-1 py-1 text-right text-[12px] font-sm text-blue-500 uppercase tracking-wide">
+            Actions
             </th>
-          </tr>
-        </thead>
-        <tbody class="bg-white divide-y divide-gray-200">
-          <tr v-for="client in filteredClients" :key="client.id" class="hover:bg-gray-50 transition-colors duration-200">
-            <td class="px-4 py-4 whitespace-nowrap sm:table-cell hidden">
-              <div class="flex items-center">
-                <div class="h-10 w-10 bg-primary-500 rounded-full flex items-center justify-center">
-                  <span class="text-white font-medium">{{ client.name ? client.name.charAt(0) : '?' }}</span>
-                </div>
-                <div class="ml-4">
-                    <router-link :to="`/clients/${client.id}/show`"
-                            class="text-blue-600 hover:text-blue-800 hover:underline"
-                        >
-                    {{ client.name }}
-                        </router-link>
-                  <!-- <div class="text-sm font-medium text-gray-900">{{ client.name || '' }}</div> -->
-                </div>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-100">
+        <tr
+          v-for="client in filteredClients"
+          :key="client.id"
+          class="hover:bg-gray-50 transition-colors duration-200 cursor-pointer group"
+        >
+          <td class="px-1 py-1 whitespace-nowrap sm:table-cell hidden">
+            <div class="flex items-center space-x-1">
+              <div class="h-6 w-6 bg-primary-500 rounded-full flex items-center justify-center">
+                <span class="text-white text-[10px] font-medium">{{ client.name ? client.name.charAt(0) : '?' }}</span>
               </div>
-            </td>
-            <td class="px-4 py-4 whitespace-nowrap sm:table-cell hidden">
-              <div class="text-sm text-gray-900">{{ client.email || '' }}</div>
-              <div class="text-sm text-gray-500">{{ client.phone || '' }}</div>
-            </td>
-            <td class="px-4 py-4 whitespace-nowrap sm:table-cell hidden">
-              <div class="text-sm text-gray-900">{{ client.address || '' }}</div>
-            </td>
-            <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
-                <div class="text-sm text-gray-500">{{ client.hourly_rate ? `${client.hourly_rate}` : 'N/A' }}
-                    {{ client.currency ? `${client.currency}` : '' }}
-                </div>
-            </td>
-            <td class="px-4 py-4 whitespace-nowrap md:table-cell hidden">
-              <div class="text-sm text-gray-500">{{ formatDate(client.created_at) }}</div>
-            </td>
+              <div>
+                <router-link
+                  :to="`/clients/${client.id}/show`"
+                  class="text-blue-600 text-[12px] hover:text-blue-800 hover:underline transition-colors"
+                >
+                  {{ client.name }}
+                </router-link>
+              </div>
+            </div>
+          </td>
+          <td class="px-1 py-1 whitespace-nowrap sm:table-cell hidden">
+            <div class="text-[12px] text-gray-900">{{ client.email || 'N/A' }}</div>
+            <div class="text-[10px] text-gray-500">{{ client.phone || 'N/A' }}</div>
+          </td>
+          <td class="px-1 py-1 whitespace-nowrap md:table-cell hidden">
+            <div class="text-[12px] text-gray-900 truncate max-w-[80px]">{{ client.address || 'N/A' }}</div>
+          </td>
+          <td class="px-1 py-1 whitespace-nowrap lg:table-cell hidden">
+            <div class="text-[12px] text-gray-500">
+              {{ client.hourly_rate ? `${client.hourly_rate} ${client.currency || ''}` : 'N/A' }}
+            </div>
+          </td>
+          <td class="px-1 py-1 whitespace-nowrap lg:table-cell hidden">
+            <div class="text-[12px] text-gray-500">{{ client.weekly_working_hours}}</div>
+          </td>
+          <td class="px-1 py-1 whitespace-nowrap text-right">
+            <DropdownButton
+              button-text="Actions"
+              :items="[
+                { label: 'Voir', type: 'router-link', to: `/clients/${client.id}/show`, colorClass: 'text-primary-600 hover:text-primary-800' },
+                { label: 'Modifier', type: 'router-link', to: `/clients/${client.id}/edit`, colorClass: 'text-yellow-600 hover:text-yellow-800' },
+                { label: 'Supprimer', action: () => client && $emit('delete', client), colorClass: 'text-red-600 hover:text-red-800' }
+              ]"
+              class="text-[10px] px-1 py-0.5 bg-gray-100 rounded"
+            />
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</template>
 
-            <td class="px-6 py-4 whitespace-nowrap text-right">
+<script setup lang="ts">
+import { UsersIcon } from '@heroicons/vue/24/outline';
+import type { Client } from '../../stores/clients';
+import DropdownButton from '../../components/ui/DropdownButton.vue';
 
-              <DropdownButton button-text="Actions" :items="[
-                  { label: 'Voir', type: 'router-link', to: `/clients/${client.id}/show`, colorClass: 'text-primary-600' },
-                  { label: 'Modifier', type: 'router-link', to: `/clients/${client.id}/edit`, colorClass: 'text-yellow-600' },
-                  { label: 'Supprimer', action: () => client && $emit('delete', client), colorClass: 'text-red-600' }
-                ]" />
-            </td>
+defineProps<{
+  filteredClients: Client[];
+  loading: boolean;
+  error: string | null;
+}>();
 
+defineEmits(['delete']);
+</script>
 
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </template>
-
-  <script setup lang="ts">
-  import { UsersIcon } from '@heroicons/vue/24/outline';
-  import { formatDate } from '../../utils/date';
-  import type { Client } from '../../stores/clients';
-  import DropdownButton from '../../components/ui/DropdownButton.vue';
-
-  defineProps<{
-    filteredClients: Client[];
-    loading: boolean;
-    error: string | null;
-  }>();
-
-  defineEmits(['delete']);
-  </script>
-
-  <style scoped>
-  .card {
-    @apply bg-white shadow rounded-lg;
-  }
+<style scoped>
+.card {
+  @apply bg-white shadow-md rounded-lg overflow-hidden;
+}
+.card-body {
+  @apply p-2;
+}
+table {
+  @apply border-collapse;
+}
+th,
+td {
+  @apply align-middle;
+}
+tr:hover .dropdown-button {
+  @apply opacity-100 scale-100;
+}
+.dropdown-button {
+  @apply opacity-0 group-hover:opacity-100 transition-all duration-200 transform scale-95 group-hover:scale-100 text-[10px] px-1 py-0.5 bg-gray-100 rounded;
+}
+@media (max-width: 640px) {
   .card-body {
-    @apply p-6;
+    @apply p-1;
   }
-  </style>
+  table {
+    @apply w-full;
+  }
+  thead {
+    @apply hidden;
+  }
+  tbody tr {
+    @apply block mb-1 p-1 bg-white shadow-sm rounded;
+  }
+  tbody td {
+    @apply block w-full p-0.5 text-[12px];
+  }
+  tbody td::before {
+    content: attr(data-label);
+    @apply font-medium text-blue-500 mr-1 text-[10px];
+  }
+  tbody td:nth-child(1)::before { content: 'Nom'; }
+  tbody td:nth-child(2)::before { content: 'Contact'; }
+  tbody td:nth-child(3)::before { content: 'Adresse'; }
+  tbody td:nth-child(4)::before { content: 'Taux Horaire'; }
+  tbody td:nth-child(5)::before { content: 'Créé le'; }
+  tbody td:nth-child(6)::before { content: 'Actions'; }
+  tbody td:last-child {
+    @apply text-right;
+  }
+}
+</style>

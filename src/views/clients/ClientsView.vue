@@ -1,5 +1,5 @@
 <template>
-    <div class="space-y-6 py-2">
+    <div class="space-y-6 py-4">
 
       <div class="card">
 
@@ -32,7 +32,7 @@
           :error="clientStore.error"
           @delete="deleteClient"
         />
-        <div class="flex items-center justify-end gap-4 mt-4 mb-3 p-3">
+        <div class="flex items-center justify-end gap-4 mt-8 py-6 p-3">
             <select
                 v-model="perPage"
                 class="form-select"

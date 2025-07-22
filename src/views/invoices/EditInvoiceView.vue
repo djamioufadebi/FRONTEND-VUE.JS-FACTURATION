@@ -108,19 +108,16 @@ const handleSubmit = async () => {
     tax_amount: taxAmount.value,
     total: total.value,
   }
-
-  console.log('Sending update data:', invoiceData) // Log pour débogage
   const invoice = await invoiceStore.updateInvoice(invoiceId, invoiceData)
   if (invoice) {
     toastStore.showToast("facture mise à jour", 'success')
     router.push(`/invoices/${invoiceId}/show`)
   } else if (invoiceStore.error) {
-    // Gérer l'erreur via un toast si nécessaire (à implémenter selon votre store toast)
   }
 }
 
 onMounted(async () => {
-  await clientStore.fetchClients() // Charger la liste des clients
+  await clientStore.fetchClients()
   const invoice = await invoiceStore.fetchInvoice(invoiceId)
   if (invoice) {
     form.invoice_number = invoice.invoice_number
