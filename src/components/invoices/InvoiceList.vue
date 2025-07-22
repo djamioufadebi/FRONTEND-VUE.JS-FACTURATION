@@ -1,9 +1,18 @@
 <template>
   <div class="card">
     <div class="card-header">
-      <h3 class="text-lg sm:text-xl font-medium text-gray-900">
-        Liste des factures ({{ total }})
-      </h3>
+        <div class="flex items-center justify-between">
+            <h3 class="text-lg sm:text-xl font-medium text-gray-900">
+                Liste des factures ({{ total }})
+            </h3>
+            <router-link
+                to="/invoices/create"
+                class="inline-flex items-center px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 transition-colors text-white font-semibold shadow-md focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
+                >
+                <PlusIcon class="h-5 w-5 sm:h-6 sm:w-6 mr-2" />
+                Ajouter
+            </router-link>
+        </div>
     </div>
     <div class="card-body">
       <InvoiceFilters
@@ -80,7 +89,7 @@
                         {{ getStatusLabel(invoice.status) }}
                         </span>
                     </td>
-                    <td class="px-6 py-6 whitespace-nowrap text-right">
+                    <td class="px-6 py-6 whitespace-nowrap text-right position-absolute">
                         <DropdownButton
                         button-text="Actions"
                         :items="[
@@ -170,6 +179,7 @@ import type { Client } from '../../stores/clients'
 import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
   import DropdownButton from '../../components/ui/DropdownButton.vue';
+  import { PlusIcon } from '@heroicons/vue/24/outline'
 
 const props = defineProps<{
   invoices: Invoice[]

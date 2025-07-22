@@ -75,7 +75,7 @@
                 </div>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-3">
                 <div>
                   <label class="form-label">Email *</label>
                   <input
@@ -103,16 +103,16 @@
                 </div>
               </div>
 
-              <div>
-                <label class="form-label">Email de facturation</label>
-                <input
-                  v-model="formData.billing_email"
-                  type="email"
-                  class="form-input"
-                  placeholder="facturation@entreprise.com (optionnel)"
-                />
-                <p class="mt-1 text-sm text-gray-500">Si différent de l'email principal</p>
-              </div>
+                <!-- <div>
+                    <label class="form-label">Email de facturation</label>
+                    <input
+                    v-model="formData.billing_email"
+                    type="email"
+                    class="form-input"
+                    placeholder="facturation@entreprise.com (optionnel)"
+                    />
+                    <p class="mt-1 text-sm text-gray-500">Si différent de l'email principal</p>
+                </div> -->
             </div>
 
             <div v-if="currentStep === 1" class="space-y-6 animate-fadeInUp">
@@ -412,7 +412,7 @@
                 </div>
               </div>
 
-              <div>
+              <!-- <div>
                 <label class="form-label">Notes additionnelles</label>
                 <textarea
                   v-model="formData.notes"
@@ -420,9 +420,9 @@
                   class="form-input"
                   placeholder="Informations supplémentaires sur votre entreprise..."
                 ></textarea>
-              </div>
+              </div> -->
 
-              <div class="space-y-4">
+              <div class="space-y-4 mb-3">
                 <div class="flex items-start">
                   <input
                     v-model="acceptTerms"
@@ -474,7 +474,6 @@
                 <ChevronRightIcon class="h-5 w-5 ml-2 -mr-1" />
               </button>
 
-              <!-- Submit Button -->
               <button
                 v-else
                 type="submit"
@@ -510,8 +509,6 @@
   import { useRouter } from 'vue-router'
   import { useAuthStore } from '../../stores/auth'
   import Select2 from '../../components/ui/Select2.vue'
-  /* PhotoIcon,
-    XMarkIcon, */
   import {
     ChevronLeftIcon,
     ChevronRightIcon,
@@ -532,7 +529,6 @@
   const showPassword = ref(false)
   const acceptTerms = ref(false)
   const acceptNewsletter = ref(false)
-  /* const logoPreview = ref<string | null>(null) */
 
   const steps = [
     { title: 'Contact', icon: UserIcon },
@@ -543,14 +539,13 @@
   ]
 
   const formData = reactive({
-    // Contact
+
     contact_first_name: '',
     contact_last_name: '',
     email: '',
     phone: '',
     billing_email: '',
 
-    // Company
     company_name: '',
     industry: '',
     legal_status: '',
@@ -583,20 +578,20 @@
 
   // Options data
   const industries = [
-    { value: 'technology', label: 'Technologie', icon: '💻' },
-    { value: 'consulting', label: 'Conseil', icon: '🎯' },
-    { value: 'finance', label: 'Finance', icon: '💰' },
-    { value: 'healthcare', label: 'Santé', icon: '🏥' },
-    { value: 'hospitality', label: 'Hôtellerie', icon: '🏨' },
-    { value: 'transportation', label: 'Transport', icon: '🚚' },
-    { value: 'education', label: 'Éducation', icon: '🎓' },
-    { value: 'retail', label: 'Commerce de détail', icon: '🛍️' },
-    { value: 'manufacturing', label: 'Fabrication', icon: '🏭' },
-    { value: 'construction', label: 'Construction', icon: '🏗️' },
-    { value: 'real_estate', label: 'Immobilier', icon: '🏠' },
-    { value: 'marketing', label: 'Marketing', icon: '📈' },
-    { value: 'legal', label: 'Juridique', icon: '⚖️' },
-    { value: 'other', label: 'Autre', icon: '📋' }
+    { value: 'technology', label: 'Technologie' },
+    { value: 'consulting', label: 'Conseil' },
+    { value: 'finance', label: 'Finance' },
+    { value: 'healthcare', label: 'Santé'},
+    { value: 'hospitality', label: 'Hôtellerie' },
+    { value: 'transportation', label: 'Transport' },
+    { value: 'education', label: 'Éducation'},
+    { value: 'retail', label: 'Commerce de détail'},
+    { value: 'manufacturing', label: 'Fabrication'},
+    { value: 'construction', label: 'Construction'},
+    { value: 'real_estate', label: 'Immobilier'},
+    { value: 'marketing', label: 'Marketing'},
+    { value: 'legal', label: 'Juridique'},
+    { value: 'other', label: 'Autre'}
   ]
 
   const legalStatuses = [
@@ -679,19 +674,19 @@
   ] */
 
   const currencies = [
-    { value: 'CAD', label: 'Dollar canadien (CAD)', icon: '🇨🇦' },
-    { value: 'EUR', label: 'Euro (EUR)', icon: '🇪🇺' },
-    { value: 'XOF', label: 'Franc CFA BCEAO (XOF)', icon: '🌍' },
-    { value: 'XAF', label: 'Franc CFA BEAC (XAF)', icon: '🌍' }
+    { value: 'CAD', label: 'Dollar canadien (CAD)'},
+    { value: 'EUR', label: 'Euro (EUR)' },
+    { value: 'XOF', label: 'Franc CFA BCEAO (XOF)' },
+    { value: 'XAF', label: 'Franc CFA BEAC (XAF)'}
   ]
 
   const languages = [
-    { value: 'fr-CA', label: 'Français (Canada)', icon: '🇨🇦' },
-    { value: 'en-CA', label: 'English (Canada)', icon: '🇨🇦' },
-    { value: 'fr-FR', label: 'Français (France)', icon: '🇫🇷' },
-    { value: 'en-US', label: 'English (US)', icon: '🇺🇸' },
-    { value: 'es-ES', label: 'Español', icon: '🇪🇸' },
-    { value: 'de-DE', label: 'Deutsch', icon: '🇩🇪' }
+    { value: 'fr-CA', label: 'Français (Canada)' },
+    { value: 'en-CA', label: 'English (Canada)'},
+    { value: 'fr-FR', label: 'Français (France)' },
+    { value: 'en-US', label: 'English (US)' },
+    { value: 'es-ES', label: 'Español' },
+    { value: 'de-DE', label: 'Deutsch' }
   ]
 
   // Computed properties
@@ -716,7 +711,7 @@
       case 2:
         return formData.address
       case 3:
-        return true // Tax info is optional
+        return true
       case 4:
         return formData.password && formData.password_confirmation &&
                formData.password === formData.password_confirmation && acceptTerms.value

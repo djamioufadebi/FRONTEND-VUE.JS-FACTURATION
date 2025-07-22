@@ -1,6 +1,5 @@
 <template>
-  <div class="space-y-6 p-4 sm:p-6">
-    <InvoiceHeader />
+  <div class="space-y-6 p-2 sm:p-6">
     <InvoiceList
       :invoices="invoices.data"
       :loading="invoiceStore.loading"
@@ -24,7 +23,6 @@ import { useInvoiceStore } from '../../stores/invoices'
 import { useClientStore } from '../../stores/clients'
 import { useUserStore } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
-import InvoiceHeader from '../../components/invoices/InvoiceHeader.vue'
 import InvoiceList from '../../components/invoices/InvoiceList.vue'
 
 const invoiceStore = useInvoiceStore()

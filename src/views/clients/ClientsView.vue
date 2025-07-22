@@ -1,35 +1,29 @@
 <template>
     <div class="space-y-6 py-2">
-      <div class="flex items-center justify-between">
-        <div>
-          <h1 class="text-2xl font-bold text-gray-900">Clients</h1>
-          <p class="text-gray-600">Gérez vos clients et leurs informations</p>
-        </div>
-        <router-link to="/clients/create" class="btn-primary">
-          <PlusIcon class="h-5 w-5 mr-2" />
-          Ajouter
-        </router-link>
-      </div>
-
-      <ClientFilters
-        v-model:searchQuery="filters.searchQuery"
-        v-model:statusFilter="filters.statusFilter"
-        v-model:dateFilter="filters.dateFilter"
-        v-model:contractDateFilter="filters.contractDateFilter"
-        v-model:hourlyRateFilter="filters.hourlyRateFilter"
-        v-model:currencyFilter="filters.currencyFilter"
-        v-model:cityFilter="filters.cityFilter"
-        v-model:postalCodeFilter="filters.postalCodeFilter"
-        v-model:countryFilter="filters.countryFilter"
-        @update:filters="handleFilterUpdate"
-      />
 
       <div class="card">
+
         <div class="card-header flex items-center justify-between flex-wrap gap-4">
-          <h3 class="text-lg font-medium text-gray-900">
-            Liste des clients ({{ clientStore.clientsCount }} / {{ clientStore.pagination.total }})
-          </h3>
+            <h3 class="text-lg font-medium text-gray-900">
+                Liste des clients ({{ clientStore.clientsCount }} / {{ clientStore.pagination.total }})
+            </h3>
+            <router-link to="/clients/create" class="btn-primary">
+                <PlusIcon class="h-5 w-5 mr-2" />
+                Ajouter
+            </router-link>
         </div>
+        <ClientFilters
+            v-model:searchQuery="filters.searchQuery"
+            v-model:statusFilter="filters.statusFilter"
+            v-model:dateFilter="filters.dateFilter"
+            v-model:contractDateFilter="filters.contractDateFilter"
+            v-model:hourlyRateFilter="filters.hourlyRateFilter"
+            v-model:currencyFilter="filters.currencyFilter"
+            v-model:cityFilter="filters.cityFilter"
+            v-model:postalCodeFilter="filters.postalCodeFilter"
+            v-model:countryFilter="filters.countryFilter"
+            @update:filters="handleFilterUpdate"
+        />
 
         <ClientTable
           :filtered-clients="clientStore.clients"

@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-4 py-3 mt-5">
+  <div class="space-y-4 py-2">
     <DashboardQuickActions
     :total-hours-this-week="timesheetStore.totalHoursThisWeek" @show-quick-invoice="showQuickInvoiceModal = true" />
 
