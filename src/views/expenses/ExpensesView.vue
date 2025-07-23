@@ -1,8 +1,7 @@
 <template>
-  <div class="space-y-6">
-    <ExpenseHeader v-model:show-camera-modal="showCameraModal" />
+  <div class="space-y-4">
+
     <ExpenseStats />
-    <ExpenseFilters />
     <ExpenseList
       v-model:show-camera-modal="showCameraModal"
       v-model:show-receipt-modal="showReceiptModal"
@@ -86,9 +85,8 @@
 import { ref, onMounted } from 'vue'
 import { useExpenseStore } from '../../stores/expenses'
 import { useExpenseView } from '../../composables/useExpenseView'
-import ExpenseHeader from '../../components/expenses/ExpenseHeader.vue'
+
 import ExpenseStats from '../../components/expenses/ExpenseStats.vue'
-import ExpenseFilters from '../../components/expenses/ExpenseFilters.vue'
 import ExpenseList from '../../components/expenses/ExpenseList.vue'
 
 const expenseStore = useExpenseStore()

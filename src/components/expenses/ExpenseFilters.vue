@@ -1,12 +1,10 @@
 <template>
-  <div class="relative bg-white p-6 rounded-lg shadow flex flex-col gap-4 mt-4">
+  <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-4">
     <!-- Ligne avec champ de recherche et collapse des filtres -->
-    <div class="flex flex-col sm:flex-row gap-4 items-start">
+    <div class="flex flex-col sm:flex-row gap-3 items-start">
       <!-- Champ de recherche hors collapse -->
-      <div class="relative flex-1 min-w-0 z-10">
-        <label class="form-label">Rechercher (Description, Fournisseur)</label>
+      <div class="relative flex-1 ">
         <div class="relative">
-          <MagnifyingGlassIcon class="absolute left-3 top-1/2 transform -translate-y-1/2 h-5 w-5 text-gray-400" />
           <input
             v-model="searchQuery"
             type="text"
@@ -250,7 +248,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue';
 import { useExpenseStore } from '../../stores/expenses';
-import { MagnifyingGlassIcon } from '@heroicons/vue/24/outline';
 import { useAuthStore } from '../../stores/auth';
 import { debounce } from 'lodash';
 

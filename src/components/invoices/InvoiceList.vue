@@ -7,9 +7,8 @@
         </h3>
         <router-link
           to="/invoices/create"
-          class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2"
-        >
-          <PlusIcon class="h-4 w-4 sm:h-5 sm:w-5 mr-1" />
+          class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
+          <i class="fa fa-plus me-2"></i>
           Ajouter
         </router-link>
       </div>
@@ -19,8 +18,7 @@
         :filters="filters"
         :clients="clients"
         :users="users"
-        @update-filters="$emit('update-filters', $event)"
-      />
+        @update-filters="$emit('update-filters', $event)"/>
       <div v-if="loading" class="card-body">
         <div class="flex items-center justify-center py-6">
           <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -206,7 +204,7 @@ import type { Client } from '../../stores/clients'
 import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
-import { PlusIcon } from '@heroicons/vue/24/outline'
+
 import EmailModal from '../../components/invoices/EmailModal.vue'
 
 const props = defineProps<{

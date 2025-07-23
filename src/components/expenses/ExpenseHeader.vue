@@ -1,25 +1,17 @@
 <template>
     <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6 p-6 bg-white rounded-xl shadow-sm border border-gray-100">
-      <div>
-        <h1 class="text-3xl font-extrabold text-gray-900 tracking-tight mb-1">Dépenses</h1>
-        <p class="text-gray-500 text-base">Gérez vos dépenses et téléchargez vos reçus</p>
-      </div>
-      <div class="flex flex-col sm:flex-row gap-3">
-        <router-link
-          :to="{ name: 'CreateExpense' }"
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gray-100 text-gray-800 font-semibold hover:bg-gray-200 transition focus:outline-none focus:ring-2 focus:ring-gray-300 shadow-sm"
-        >
-          <PlusIcon class="h-5 w-5 mr-2 text-gray-600" />
-          Ajouter
-        </router-link>
-        <button
-          @click="showCameraModal = true"
-          class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg"
-        >
-          <CameraIcon class="h-5 w-5 mr-2 text-white" />
-          Scanner
-        </button>
-      </div>
+        <div>
+
+        </div>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button
+            @click="showCameraModal = true"
+            class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg"
+            >
+            <CameraIcon class="h-5 w-5 mr-2 text-white" />
+            Scanner
+            </button>
+        </div>
 
       <!-- Modal pour le scan -->
       <div v-if="showCameraModal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
@@ -76,93 +68,91 @@
     </div>
   </template>
 
-  <script setup lang="ts">
-  import { ref, onMounted, onUnmounted } from 'vue'
-  import { PlusIcon } from '@heroicons/vue/24/outline'
-  import { CameraIcon } from '@heroicons/vue/24/outline'
-  import { XMarkIcon } from '@heroicons/vue/24/outline'
-  import { defineEmits, defineExpose } from 'vue'
+<script setup lang="ts">
+    import { ref, onMounted, onUnmounted } from 'vue'
+    import { CameraIcon } from '@heroicons/vue/24/outline'
+    import { XMarkIcon } from '@heroicons/vue/24/outline'
+    import { defineEmits, defineExpose } from 'vue'
 
-  // Déstructurer emit à partir de defineEmits
-  const emit = defineEmits(['update:show-camera-modal'])
+    const emit = defineEmits(['update:show-camera-modal'])
 
-  const showCameraModal = ref(false)
-  const videoElement = ref<HTMLVideoElement | null>(null)
-  const capturedImage = ref<string | null>(null)
-  const isCapturing = ref(false)
-  const isProcessing = ref(false)
-  const hasCamera = ref(false)
+    const showCameraModal = ref(false)
+    const videoElement = ref<HTMLVideoElement | null>(null)
+    const capturedImage = ref<string | null>(null)
+    const isCapturing = ref(false)
+    const isProcessing = ref(false)
+    const hasCamera = ref(false)
 
-  const closeModal = () => {
-    showCameraModal.value = false
-    capturedImage.value = null
-    if (videoStream.value) {
-      videoStream.value.getTracks().forEach(track => track.stop())
+    const closeModal = () => {
+        showCameraModal.value = false
+        capturedImage.value = null
+        if (videoStream.value) {
+        videoStream.value.getTracks().forEach(track => track.stop())
+        }
     }
-  }
 
-  const videoStream = ref<MediaStream | null>(null)
+    const videoStream = ref<MediaStream | null>(null)
 
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true })
-      if (videoElement.value) {
-        videoElement.value.srcObject = stream
-      }
-      videoStream.value = stream
-      hasCamera.value = true
-    } catch (err) {
-      console.error('Erreur d’accès à la caméra:', err)
-      hasCamera.value = false
+    const startCamera = async () => {
+        try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: true })
+        if (videoElement.value) {
+            videoElement.value.srcObject = stream
+        }
+        videoStream.value = stream
+        hasCamera.value = true
+        } catch (err) {
+        console.error('Erreur d’accès à la caméra:', err)
+        hasCamera.value = false
+        }
     }
-  }
 
-  const captureImage = async () => {
-    if (!videoElement.value || !videoStream.value) return
-    isCapturing.value = true
-    const canvas = document.createElement('canvas')
-    canvas.width = videoElement.value.videoWidth
-    canvas.height = videoElement.value.videoHeight
-    const context = canvas.getContext('2d')
-    if (context) {
-      context.drawImage(videoElement.value, 0, 0, canvas.width, canvas.height)
-      capturedImage.value = canvas.toDataURL('image/png')
+    const captureImage = async () => {
+        if (!videoElement.value || !videoStream.value) return
+        isCapturing.value = true
+        const canvas = document.createElement('canvas')
+        canvas.width = videoElement.value.videoWidth
+        canvas.height = videoElement.value.videoHeight
+        const context = canvas.getContext('2d')
+        if (context) {
+        context.drawImage(videoElement.value, 0, 0, canvas.width, canvas.height)
+        capturedImage.value = canvas.toDataURL('image/png')
+        }
+        isCapturing.value = false
+        videoStream.value.getTracks().forEach(track => track.stop())
     }
-    isCapturing.value = false
-    videoStream.value.getTracks().forEach(track => track.stop())
-  }
 
-  const handleFileUpload = (event: Event) => {
-    const target = event.target as HTMLInputElement
-    const file = target.files?.[0]
-    if (file) {
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        capturedImage.value = e.target?.result as string
-      }
-      reader.readAsDataURL(file)
+    const handleFileUpload = (event: Event) => {
+        const target = event.target as HTMLInputElement
+        const file = target.files?.[0]
+        if (file) {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+            capturedImage.value = e.target?.result as string
+        }
+        reader.readAsDataURL(file)
+        }
     }
-  }
 
-  const sendImageToParent = () => {
-    if (capturedImage.value) {
-      isProcessing.value = true
-      // Simuler l'envoi à l'OCR ou au parent
-      const data = { picture: capturedImage.value }
-      emit('update:show-camera-modal', { showCameraModal: false, data })
-      isProcessing.value = false
+    const sendImageToParent = () => {
+        if (capturedImage.value) {
+        isProcessing.value = true
+        // Simuler l'envoi à l'OCR ou au parent
+        const data = { picture: capturedImage.value }
+        emit('update:show-camera-modal', { showCameraModal: false, data })
+        isProcessing.value = false
+        }
     }
-  }
 
-  onMounted(() => {
-    startCamera()
-  })
+    onMounted(() => {
+        startCamera()
+    })
 
-  onUnmounted(() => {
-    if (videoStream.value) {
-      videoStream.value.getTracks().forEach(track => track.stop())
-    }
-  })
+    onUnmounted(() => {
+        if (videoStream.value) {
+        videoStream.value.getTracks().forEach(track => track.stop())
+        }
+    })
 
-  defineExpose({ showCameraModal })
-  </script>
+    defineExpose({ showCameraModal })
+</script>

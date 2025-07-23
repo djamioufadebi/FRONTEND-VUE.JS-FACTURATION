@@ -1,10 +1,10 @@
 <template>
-    <div class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto px-2 py-3 sm:px-2 lg:px-4">
       <CreateExpenseHeader @update:show-camera-modal="handleCameraModalUpdate" />
       <div class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl">
-        <div class="p-8">
+        <div class="p-2">
           <ModeSelector v-model:mode="mode" />
-          <form @submit.prevent="handleSubmit" class="space-y-8">
+          <form @submit.prevent="handleSubmit" class="space-y-2">
             <UploadSection
               :mode="mode"
               :is-processing="isProcessing"
@@ -60,7 +60,6 @@
     notes: expenseStore.formData.notes
   })
 
-// Synchronisation bidirectionnelle avec debounce
   watch(form, (newForm) => {
     expenseStore.formData.description = newForm.description
     expenseStore.formData.amount = newForm.amount
