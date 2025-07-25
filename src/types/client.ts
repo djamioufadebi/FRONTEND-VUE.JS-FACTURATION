@@ -21,7 +21,7 @@ export interface Client {
     hourly_rate?: number;
     weekly_working_hours?: number;
     currency?: string;
-    contract_start_date?: string | undefined;
+    contract_start_date?: string ;
     contract_end_date?: string;
     city?: string;
     postal_code?: string;

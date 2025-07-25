@@ -1,64 +1,70 @@
 <template>
-  <div>
-    <div class="card">
-      <div class="card-header">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg font-medium text-gray-900">Résumé de la semaine</h3>
-          <router-link to="/timesheets" class="text-sm text-primary-600 hover:text-primary-500">
-            Voir tout
-          </router-link>
-        </div>
-      </div>
-      <div class="card-body">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="text-center">
-            <div class="text-3xl font-bold text-blue-600">{{ totalHoursThisWeek }}h</div>
-            <div class="text-sm text-gray-600">Heures travaillées</div>
-          </div>
-          <div class="text-center">
-            <div class="text-3xl font-bold text-green-600">{{ totalBillableHoursThisWeek }}h</div>
-            <div class="text-sm text-gray-600">Heures facturables</div>
-          </div>
-          <div class="text-center">
-            <div class="text-3xl font-bold text-primary-600">
-                <!-- {{ formatCurrency(totalAmountThisWeek) }} -->
-                {{ totalAmountThisWeek }} CAD
+    <div>
+        <div>
+            <div class="card mb-5">
+                <div class="card-header">
+                    <div class="flex items-center justify-between">
+                    <h3 class="text-lg font-medium text-gray-900">Résumé de la semaine</h3>
+                    <router-link to="/timesheets" class="text-sm text-primary-600 hover:text-primary-500">
+                        Voir tout
+                    </router-link>
+                    </div>
+                </div>
+
+                <div class="card-body">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <div class="text-center">
+                            <div class="text-xl font-bold text-blue-400">{{ totalHoursThisWeek }}h</div>
+                            <div class="text-sm text-gray-600">Heures travaillées</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-sm text-green-400">{{ totalBillableHoursThisWeek }}h</div>
+                            <div class="text-sm text-gray-600">Heures facturables</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-xl font-sm text-primary-400">
+                                {{ totalAmountThisWeek }} CAD
+                            </div>
+                            <div class="text-sm text-gray-600">À facturer</div>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div class="text-sm text-gray-600">À facturer</div>
-          </div>
         </div>
-      </div>
+        <div class="py-3">
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="text-lg font-medium text-gray-900">Résumé financier</h3>
+                </div>
+                <div class="card-body">
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-green-600">
+                                {{ totalRevenue }} CAD
+                            </div>
+                            <div class="text-sm text-gray-600">Revenus totaux</div>
+                        </div>
+
+                        <div class="text-center">
+                            <div class="text-3xl font-bold text-red-600">
+                                {{ totalExpenses }} CAD
+                            </div>
+                            <div class="text-sm text-gray-600">Dépenses totales</div>
+                        </div>
+
+                        <div class="text-center">
+                            <div class="text-3xl font-bold" :class="profit >= 0 ? 'text-green-600' : 'text-red-600'">
+                            {{ profit}} CAD
+                            </div>
+                            <div class="text-sm text-gray-600">Profit net</div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
-    <div class="card">
-      <div class="card-header">
-        <h3 class="text-lg font-medium text-gray-900">Résumé financier</h3>
-      </div>
-      <div class="card-body">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div class="text-center">
-            <div class="text-3xl font-bold text-green-600">
-                <!-- {{ formatCurrency(totalRevenue) }} -->
-                {{ totalRevenue }} CAD
-            </div>
-            <div class="text-sm text-gray-600">Revenus totaux</div>
-          </div>
-          <div class="text-center">
-            <div class="text-3xl font-bold text-red-600">
-                {{ totalExpenses }} CAD
-                <!-- {{ formatCurrency(totalExpenses) }} -->
-            </div>
-            <div class="text-sm text-gray-600">Dépenses totales</div>
-          </div>
-          <div class="text-center">
-            <div class="text-3xl font-bold" :class="profit >= 0 ? 'text-green-600' : 'text-red-600'">
-              {{ (profit) }} CAD
-            </div>
-            <div class="text-sm text-gray-600">Profit net</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
 </template>
 
 <script setup lang="ts">

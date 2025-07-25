@@ -1,5 +1,5 @@
 <template>
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 py-3">
     <div class="card">
       <div class="card-body">
         <div class="flex items-center justify-between">
@@ -18,7 +18,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Factures</p>
-            <p class="text-2xl font-bold text-gray-900">{{ invoicesCount }}</p>
+            <p class="text-xl font-bold text-gray-900">{{ invoicesCount }}</p>
           </div>
           <div class="h-12 w-12 bg-success-100 rounded-lg flex items-center justify-center">
              <DocumentTextIcon class="h-6 w-6 text-success-600" />
@@ -31,13 +31,13 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Revenus</p>
-            <p class="text-2xl font-bold text-gray-900">
-                <!-- {{ formatCurrency(totalRevenue) }} -->
+            <p class="text-xl font-sm text-gray-900">
                 {{ (totalRevenue) }} CAD
             </p>
           </div>
           <div class="h-12 w-12 bg-warning-100 rounded-lg flex items-center justify-center">
             <CurrencyDollarIcon class="h-6 w-6 text-warning-600" />
+
           </div>
         </div>
       </div>
@@ -47,8 +47,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Dépenses</p>
-            <p class="text-2xl font-bold text-red-600">
-                <!-- {{ formatCurrency(totalExpenses) }} -->
+            <p class="text-xl font-sm text-red-400">
                 {{ (totalExpenses) }} CAD
             </p>
           </div>

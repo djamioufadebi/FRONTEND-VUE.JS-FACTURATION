@@ -34,11 +34,10 @@ api.interceptors.request.use(async (config) => {
     .split('; ')
     .find((row) => row.startsWith('XSRF-TOKEN='))
     ?.split('=')[1];
-  console.log('XSRF-TOKEN trouvé:', !!token); // Débogage
   if (token) {
     config.headers['X-CSRF-TOKEN'] = decodeURIComponent(token);
   } else {
-    console.warn('Aucun XSRF-TOKEN trouvé, tentative de récupération...');
+
     await getCsrfCookie(); // Récupère le CSRF si absent
     const newToken = document.cookie
       .split('; ')
@@ -56,7 +55,6 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-      console.error('Erreur 401 détectée, déconnexion:', error.response.data);
       localStorage.removeItem('token');
       window.location.href = '/login';
     }

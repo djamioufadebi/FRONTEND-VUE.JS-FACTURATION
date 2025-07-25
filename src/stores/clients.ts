@@ -133,7 +133,7 @@ export const useClientStore = defineStore('clients', () => {
         currentClient.value = {
           id: clientData.id,
           name: clientData.name || 'Inconnu',
-          email: clientData.email || 'N/A',
+          email: clientData.email || '',
           phone: clientData.phone,
           address: clientData.address,
           user_id: clientData.user_id,

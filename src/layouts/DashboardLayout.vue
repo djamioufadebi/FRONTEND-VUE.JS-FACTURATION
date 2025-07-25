@@ -31,8 +31,6 @@
         <!-- Main Content -->
         <MainLayout />
 
-        <!-- Footer -->
-        <!-- <DashboardFooter /> -->
       </div>
 
       <!-- Mobile Overlay -->
@@ -51,7 +49,6 @@
   import { useSettingsStore } from '../stores/settings'
   import DashboardSidebar from './DashboardSidebar.vue'
   import DashboardHeader from './DashboardHeader.vue'
-  /* import DashboardFooter from './DashboardFooter.vue' */
   import MainLayout from './MainLayout.vue'
   import {
     HomeIcon,
@@ -60,9 +57,9 @@
     CurrencyDollarIcon,
     ChartBarIcon,
     CogIcon,
-    /* ClockIcon, */
+     ClockIcon,
     UserGroupIcon,
-    CalendarIcon,
+/*     CalendarIcon, */
     BuildingOfficeIcon
   } from '@heroicons/vue/24/outline'
 
@@ -74,12 +71,11 @@
 
   const navigationItems = [
     { name: 'Tableau de bord', path: '/dashboard', icon: HomeIcon },
-
-    /* { name: 'Feuilles de temps', path: '/timesheets', icon: ClockIcon }, */
     { name: 'Clients', path: '/clients', icon: UsersIcon },
     { name: 'Factures', path: '/invoices', icon: DocumentTextIcon },
     { name: 'Dépenses', path: '/expenses', icon: CurrencyDollarIcon },
-    { name: 'Calendrier', path: '/calendar', icon: CalendarIcon },
+         { name: 'Feuilles de temps', path: '/timesheets', icon: ClockIcon},
+    /* { name: 'Calendrier', path: '/calendar', icon: CalendarIcon }, */
     {
       name: 'Rapports',
       path: '/reports',
@@ -161,52 +157,46 @@
     }
   }
 
-  /* const getUserRolesDisplay = computed(() => {
-    if (!authStore.user?.roles || authStore.user.roles.length === 0) {
-    return 'Aucun rôle'
-    }
-    return authStore.user.roles.join(', ')
-  }) */
-
     const handleResize = () => {
-    if (window.innerWidth < 1024) {
-    sidebarOpen.value = false
-    } else {
-    sidebarOpen.value = true
-    }
-    }
-
-  const currentPageTitle = computed(() => {
-    const config = pageConfig[route.path as keyof typeof pageConfig]
-    return config?.title || 'PL'
-  })
-
-  const currentPageDescription = computed(() => {
-    const config = pageConfig[route.path as keyof typeof pageConfig]
-    return config?.description || ''
-  })
-
-  const toggleSidebar = () => {
-    sidebarOpen.value = !sidebarOpen.value
-  }
-
-  onMounted(() => {
-    settingsStore.loadPreferences()
-
-    // Handle responsive sidebar
-    const handleResize = () => {
-      if (window.innerWidth < 1024) {
+        if (window.innerWidth < 1024) {
         sidebarOpen.value = false
-      } else {
+        } else {
         sidebarOpen.value = true
-      }
+        }
     }
 
-    handleResize()
-    window.addEventListener('resize', handleResize)
-  })
+    const currentPageTitle = computed(() => {
+        const config = pageConfig[route.path as keyof typeof pageConfig]
+        return config?.title || 'PL'
+    })
 
-  onUnmounted(() => {
-    window.removeEventListener('resize', handleResize)
-  })
+    const currentPageDescription = computed(() => {
+        const config = pageConfig[route.path as keyof typeof pageConfig]
+        return config?.description || ''
+    })
+
+    const toggleSidebar = () => {
+        sidebarOpen.value = !sidebarOpen.value
+    }
+
+    onMounted(() => {
+        settingsStore.loadPreferences()
+
+        // Handle responsive sidebar
+        const handleResize = () => {
+            if (window.innerWidth < 1024) {
+                sidebarOpen.value = false
+            } else {
+                sidebarOpen.value = true
+            }
+        }
+
+        handleResize()
+        window.addEventListener('resize', handleResize)
+    })
+
+    onUnmounted(() => {
+        window.removeEventListener('resize', handleResize)
+    })
+
   </script>

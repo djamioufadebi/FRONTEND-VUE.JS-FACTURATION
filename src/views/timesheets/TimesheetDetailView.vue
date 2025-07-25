@@ -92,15 +92,6 @@ const newEntry = reactive({
 
 const timesheet = computed(() => timesheetStore.currentTimesheet);
 
-/* const weekStart = computed(() => timesheet.value?.date || new Date().toISOString().split('T')[0]); */
-
-/* const quickInvoiceForm = reactive({
-  client_id: '',
-  amount: 0,
-  description: '',
-  due_date: new Date().toISOString().split('T')[0],
-}); */
-
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
     weekday: 'short',

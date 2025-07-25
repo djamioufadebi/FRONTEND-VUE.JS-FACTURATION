@@ -8,7 +8,6 @@
             <p class="text-2xl font-bold text-gray-900">{{ totalHours }}h</p>
           </div>
           <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
-            <ClockIcon class="h-6 w-6 text-blue-600" />
           </div>
         </div>
       </div>
@@ -21,7 +20,6 @@
             <p class="text-2xl font-bold text-green-600">{{ totalBillableHours }}h</p>
           </div>
           <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
-            <CurrencyDollarIcon class="h-6 w-6 text-green-600" />
           </div>
         </div>
       </div>
@@ -34,7 +32,6 @@
             <p class="text-2xl font-bold text-primary-600">{{ formatCurrency(totalAmount) }}</p>
           </div>
           <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
-            <DocumentTextIcon class="h-6 w-6 text-primary-600" />
           </div>
         </div>
       </div>
@@ -47,7 +44,6 @@
             <p class="text-2xl font-bold text-purple-600">{{ efficiencyRate }}%</p>
           </div>
           <div class="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
-            <ChartBarIcon class="h-6 w-6 text-purple-600" />
           </div>
         </div>
       </div>
@@ -56,10 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { ClockIcon} from '@heroicons/vue/24/outline'
-import { CurrencyDollarIcon } from '@heroicons/vue/24/outline'
-import { DocumentTextIcon } from '@heroicons/vue/24/outline'
-import { ChartBarIcon } from '@heroicons/vue/24/outline'
+
 defineProps<{
   totalHours: number
   totalBillableHours: number

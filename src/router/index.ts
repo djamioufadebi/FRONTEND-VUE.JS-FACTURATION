@@ -57,7 +57,6 @@ const routes: RouteRecordRaw[] = [
         name: 'Timesheets',
         component: () => import(/* webpackChunkName: "timesheets" */ '../views/timesheets/TimesheetsView.vue')
       },
-      //Profils de l'utilisateur
       {
         path: 'profile',
         name: 'UserProfile',
