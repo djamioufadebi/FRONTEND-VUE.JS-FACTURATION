@@ -14,13 +14,13 @@
       <!-- Actions et boutons -->
       <div class="flex flex-col sm:flex-row gap-3">
         <!-- Bouton Facture Rapide -->
-        <!-- <button
+        <button
           @click="$emit('show-quick-invoice-modal')"
           class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-150 ease-in-out"
         >
           <BoltIcon class="h-5 w-5 mr-2" />
           Facture Rapide
-        </button> -->
+        </button>
 
 
         <button
@@ -35,7 +35,7 @@
 </template>
 
 <script setup lang="ts">
-/* import { BoltIcon } from '@heroicons/vue/24/outline' */
+import { BoltIcon } from '@heroicons/vue/24/outline'
 import {  PlusIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
 import { defineEmits } from 'vue'

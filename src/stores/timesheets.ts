@@ -265,12 +265,12 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     }
   }
 
-  const saveBatchEntries = async (timesheets: Timesheet[]) => {
+  const saveBatchEntries = async (timesheets: TimesheetInput[]) => {
     saving.value = true
     error.value = null
     try {
       console.log('Batch timesheets to save:', timesheets)
-      const payload = timesheets;
+      const payload = timesheets
       console.log('Batch payload sent:', payload)
       const response = await api.post('/timesheets/batch', payload)
       console.log('Batch save response:', response.data)
@@ -284,39 +284,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       saving.value = false
     }
   }
-
-/*     const saveBatchEntries = async (timesheets: Timesheet[], globalComment?: string) => {
-    saving.value = true
-    error.value = null
-    try {
-      console.log('Batch timesheets to save:', timesheets) // Log des timesheets avant envoi
-      const payload = {
-        timesheets: timesheets.map(t => ({
-          client_id: t.client_id,
-          date: t.date,
-          hours: t.hours,
-          description: t.description,
-          global_comment: globalComment,
-          status: t.status || 'draft',
-          start_time: t.start_time,
-          end_time: t.end_time,
-          is_billable: t.is_billable,
-          entries: t.entries
-        }))
-      }
-      console.log('Batch payload sent:', payload) // Log de la payload envoyée
-      const response = await api.post('/timesheets/batch', payload)
-      console.log('Batch save response:', response.data) // Log de la réponse API
-      await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
-      return response.data
-    } catch (err: any) {
-      console.log('Error saving batch timesheets', { error: err.response?.data })
-      error.value = err.response?.data?.message || 'Erreur lors de l\'enregistrement des timesheets en masse'
-      return null
-    } finally {
-      saving.value = false
-    }
-  } */
 
   const copyWeek = async (sourceWeek: Date) => {
     saving.value = true

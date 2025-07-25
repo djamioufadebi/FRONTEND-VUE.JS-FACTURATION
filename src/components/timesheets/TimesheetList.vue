@@ -49,7 +49,7 @@
           <tr v-for="timesheet in filteredTimesheets" :key="timesheet.id" class="hover:bg-gray-50 transition-colors">
             <td class="px-6 py-4 whitespace-nowrap">
               <div class="text-sm font-medium text-gray-900">
-                {{ formatWeekRange ? formatWeekRange(timesheet.date) : timesheet.date }}
+                {{    timesheet.date }}
               </div>
               <div class="text-sm text-gray-500">1 entrée</div>
             </td>
@@ -99,7 +99,6 @@ defineProps<{
   filteredTimesheets: any[]
   loading: boolean
   formatCurrency: (amount: number) => string
-  formatWeekRange: (date: string) => string
   getStatusClass: (status: string) => string
   getStatusLabel: (status: string) => string
 }>()

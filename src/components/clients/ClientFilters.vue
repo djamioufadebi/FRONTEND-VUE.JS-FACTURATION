@@ -46,6 +46,7 @@
     <!-- Panneau flottant des filtres -->
     <div
       v-if="isFilterPanelOpen"
+      ref="filterPanel"
       class="absolute top-16 right-4 z-50 bg-white p-4 rounded-lg shadow-lg w-full max-w-md max-h-[60vh] overflow-y-auto"
       :class="{ 'opacity-0 scale-95': !isFilterPanelOpen, 'opacity-100 scale-100': isFilterPanelOpen }"
       @click.stop
@@ -335,7 +336,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { debounce } from 'lodash';
 import type { Filters } from '../../stores/clients';
 
@@ -372,6 +373,7 @@ const typeFilter = defineModel<string>('typeFilter', { default: '' });
 const errors = ref<FilterErrors>({});
 const isFilterPanelOpen = ref(false);
 const activeAccordion = ref<string | null>(null);
+const filterPanel = ref<HTMLElement | null>(null);
 
 const toggleFilterPanel = () => {
   isFilterPanelOpen.value = !isFilterPanelOpen.value;
@@ -385,8 +387,11 @@ const setActiveAccordion = (key: string) => {
 };
 
 const handleOutsideClick = (event: MouseEvent) => {
-  if (isFilterPanelOpen.value) {
-    toggleFilterPanel();
+  if (isFilterPanelOpen.value && filterPanel.value) {
+    const panel = filterPanel.value;
+    if (!panel.contains(event.target as Node)) {
+      toggleFilterPanel();
+    }
   }
 };
 
@@ -476,6 +481,15 @@ const debounceEmit = debounce(() => {
     });
   }
 }, 500);
+
+// Gestion du clic à l'extérieur avec ajout et suppression d'écouteurs
+onMounted(() => {
+  document.addEventListener('click', handleOutsideClick);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleOutsideClick);
+});
 </script>
 
 <style scoped>
