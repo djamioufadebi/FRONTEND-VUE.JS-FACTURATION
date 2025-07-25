@@ -40,21 +40,21 @@
                     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
 
                         <div class="text-center">
-                            <div class="text-3xl font-bold text-green-600">
+                            <div class="text-xl font-sm text-green-600">
                                 {{ totalRevenue }} CAD
                             </div>
                             <div class="text-sm text-gray-600">Revenus totaux</div>
                         </div>
 
                         <div class="text-center">
-                            <div class="text-3xl font-bold text-red-600">
+                            <div class="text-xl font-sm text-red-600">
                                 {{ totalExpenses }} CAD
                             </div>
                             <div class="text-sm text-gray-600">Dépenses totales</div>
                         </div>
 
                         <div class="text-center">
-                            <div class="text-3xl font-bold" :class="profit >= 0 ? 'text-green-600' : 'text-red-600'">
+                            <div class="text-xl font-sm" :class="profit >= 0 ? 'text-green-600' : 'text-red-600'">
                             {{ profit}} CAD
                             </div>
                             <div class="text-sm text-gray-600">Profit net</div>

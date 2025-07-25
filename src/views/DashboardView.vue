@@ -19,14 +19,6 @@
 
     <DashboardCharts :initialize-charts="initializeCharts" />
 
-    <DashboardRecentActivity
-    :recent-invoices="recentInvoices"
-    :recent-expenses="recentExpenses"
-    :format-currency="formatCurrency"
-    :get-status-class="getStatusClass"
-    :get-status-label="getStatusLabel"
-    :get-category-info="expenseStore.getCategoryInfo" />
-
     <DashboardQuickInvoiceModal
       v-if="clientStore.clients.length > 0"
       :show="showQuickInvoiceModal"
@@ -46,7 +38,7 @@ import DashboardQuickActions from '../components/dashboard/DashboardQuickActions
 import DashboardStats from '../components/dashboard/DashboardStats.vue'
 import DashboardSummary from '../components/dashboard/DashboardSummary.vue'
 import DashboardCharts from '../components/dashboard/DashboardCharts.vue'
-import DashboardRecentActivity from '../components/dashboard/DashboardRecentActivity.vue'
+/* import DashboardRecentActivity from '../components/dashboard/DashboardRecentActivity.vue' */
 import DashboardQuickInvoiceModal from '../components/dashboard/DashboardQuickInvoiceModal.vue'
 
 
@@ -58,14 +50,6 @@ const timesheetStore = useTimesheetStore()
 const showQuickInvoiceModal = ref(false)
 
 
-const recentInvoices = computed(() => {
-  return invoiceStore.invoices?.data?.slice(-5).reverse() || []
-})
-
-const recentExpenses = computed(() => {
-  return expenseStore.expenses?.slice(-5).reverse() || []
-})
-
 const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses)
 
 const formatCurrency = (amount: number) => {
@@ -75,25 +59,7 @@ const formatCurrency = (amount: number) => {
   }).format(amount)
 }
 
-const getStatusClass = (status: string) => {
-  const classes = {
-    draft: 'bg-gray-100 text-gray-800',
-    sent: 'bg-blue-100 text-blue-800',
-    paid: 'bg-green-100 text-green-800',
-    overdue: 'bg-red-100 text-red-800'
-  }
-  return classes[status as keyof typeof classes] || classes.draft
-}
 
-const getStatusLabel = (status: string) => {
-  const labels = {
-    draft: 'Brouillon',
-    sent: 'Envoyée',
-    paid: 'Payée',
-    overdue: 'Échue'
-  }
-  return labels[status as keyof typeof labels] || status
-}
 
 
 const initializeCharts = async () => {
