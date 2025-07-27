@@ -1,5 +1,6 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
+
     <div class="card">
       <div class="card-body">
         <div class="flex items-center justify-between">
@@ -24,30 +25,7 @@
         </div>
       </div>
     </div>
-    <div class="card">
-      <div class="card-body">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Montant à facturer</p>
-            <p class="text-2xl font-bold text-primary-600">{{ formatCurrency(totalAmount) }}</p>
-          </div>
-          <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="card">
-      <div class="card-body">
-        <div class="flex items-center justify-between">
-          <div>
-            <p class="text-sm font-medium text-gray-600">Efficacité</p>
-            <p class="text-2xl font-bold text-purple-600">{{ efficiencyRate }}%</p>
-          </div>
-          <div class="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
-          </div>
-        </div>
-      </div>
-    </div>
+
   </div>
 </template>
 

@@ -19,8 +19,8 @@
         :format-currency="formatCurrency"
         :get-status-class="getStatusClass"
         :get-status-label="getStatusLabel"
-
       />
+
       <QuickInvoiceModal
         :show="showQuickInvoiceModal"
         :loading="timesheetStore.loading"
@@ -80,23 +80,6 @@
     return labels[status as keyof typeof labels] || status
   }
 
-/*   const createNewTimesheet = async () => {
-    const today = new Date()
-    const startOfWeek = new Date(today.setDate(today.getDate() - today.getDay()))
-    const weekStart = startOfWeek.toISOString().split('T')[0]
-    const timesheetData = {
-      client_id: clientStore.clients.length > 0 ? clientStore.clients[0].id : 0,
-      date: weekStart,
-      hours: 0,
-      description: 'Nouveau timesheet',
-      status: 'draft' as const,
-      entries: [] // Ajout de la propriété entries avec un tableau vide
-    }
-    const timesheet = await timesheetStore.createTimesheet(timesheetData)
-    if (timesheet) {
-      router.push(`/timesheets/${timesheet.id}`)
-    }
-  } */
 
  /*  const generateInvoice = async (timesheet: any) => {
     if (confirm('Générer une facture pour cette feuille de temps ?')) {

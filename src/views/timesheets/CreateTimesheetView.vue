@@ -1,19 +1,19 @@
 <template>
-  <div class="timesheets-page min-h-screen bg-gray-50 p-2">
+  <div class="timesheets-page min-h-screen bg-gray-100 p-2 sm:p-3">
     <!-- Header -->
-    <div class="page-header bg-white rounded-lg shadow-md p-3 mb-6">
-      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+    <div class="page-header bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-3">
         <div class="header-info">
-          <p class="page-subtitle text-sm text-gray-600">
+          <h2 class="page-subtitle text-xs sm:text-sm font-medium text-gray-700">
             Semaine du {{ format(timesheetsStore.currentWeekStart, 'dd MMMM') }} au
             {{ format(timesheetsStore.currentWeekEnd, 'dd MMMM yyyy', { locale: fr }) }}
-          </p>
+          </h2>
         </div>
-        <div class="header-actions flex gap-3">
+        <div class="header-actions flex gap-1 sm:gap-2">
           <button
             @click="showCopyModal = true"
             :disabled="timesheetsStore.loading || clientsStore.loading"
-            class="btn btn-secondary flex items-center gap-2"
+            class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium"
           >
             <i class="fas fa-copy"></i>
             <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
@@ -22,7 +22,7 @@
           <button
             @click="saveWeek"
             :disabled="timesheetsStore.saving || !timesheetRows.length"
-            class="btn btn-primary flex items-center gap-2"
+            class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium"
           >
             <i class="fas fa-save"></i>
             <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
@@ -31,24 +31,24 @@
         </div>
       </div>
       <!-- Week Navigation -->
-      <div class="week-navigation flex justify-between items-center mt-6 border-t pt-4">
+      <div class="week-navigation flex flex-col sm:flex-row justify-between items-center mt-2 sm:mt-4 border-t border-gray-200 pt-1 sm:pt-2">
         <button
           @click="timesheetsStore.previousWeek(); fetchData()"
           :disabled="timesheetsStore.loading || clientsStore.loading"
-          class="nav-btn flex items-center gap-1 text-sm text-gray-600 hover:text-blue-600 disabled:opacity-50"
+          class="nav-btn flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-blue-600 disabled:opacity-50 w-full sm:w-auto mb-1 sm:mb-0"
         >
           <i class="fa fa-chevron-left"></i>
           Précédente
         </button>
-        <div class="week-info text-center">
+        <div class="week-info text-center mb-1 sm:mb-0">
           <button
             @click="timesheetsStore.goToCurrentWeek(); fetchData()"
             :disabled="timesheetsStore.loading || clientsStore.loading"
-            class="current-week-btn px-4 py-2 text-sm text-blue-600 bg-blue-50 rounded-md hover:bg-blue-100 disabled:opacity-50"
+            class="current-week-btn px-2 sm:px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-50"
           >
             Semaine actuelle
           </button>
-          <div class="week-stats flex gap-4 text-sm text-gray-500 mt-2">
+          <div class="week-stats flex gap-1 sm:gap-2 text-xs mt-1 justify-center">
             <span>{{ timesheetsStore.weeklyTotal }}h total</span>
             <span>{{ Object.keys(timesheetsStore.weeklyTotalByClient).length }} clients</span>
           </div>
@@ -56,7 +56,7 @@
         <button
           @click="timesheetsStore.nextWeek(); fetchData()"
           :disabled="timesheetsStore.loading || clientsStore.loading"
-          class="nav-btn flex items-center gap-1 text-sm text-gray-600 hover:text-blue-600 disabled:opacity-50"
+          class="nav-btn flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-blue-600 disabled:opacity-50 w-full sm:w-auto"
         >
           Suivante
           <i class="fa fa-chevron-right"></i>
@@ -65,31 +65,31 @@
     </div>
 
     <!-- Client Selection -->
-    <div class="client-selection-card bg-white rounded-lg shadow-md p-6 mb-6">
-      <div class="flex justify-between items-center mb-4">
-        <h3 class="section-title text-lg font-semibold text-gray-900">Clients actifs</h3>
+    <div class="client-selection-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4">
+      <div class="flex justify-between items-center mb-2 sm:mb-3">
+        <h3 class="section-title text-xs sm:text-sm font-semibold text-gray-900">Clients actifs</h3>
       </div>
-      <div v-if="clientsStore.loading" class="text-center py-4">Chargement des clients...</div>
-      <div v-else-if="clientsStore.error" class="text-center py-4 text-red-500">{{ clientsStore.error }}</div>
-      <div v-else-if="!clientsStore.clients || clientsStore.clients.length === 0" class="text-center py-4 text-gray-500">Aucun client disponible</div>
-      <div v-else class="clients-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div v-if="clientsStore.loading" class="text-center py-2 sm:py-3">Chargement des clients...</div>
+      <div v-else-if="clientsStore.error" class="text-center py-2 sm:py-3 text-red-500">{{ clientsStore.error }}</div>
+      <div v-else-if="!clientsStore.clients || clientsStore.clients.length === 0" class="text-center py-2 sm:py-3 text-gray-500">Aucun client disponible</div>
+      <div v-else class="clients-grid grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2 sm:gap-3">
         <div
           v-for="client in clientsStore.clients"
           :key="client.id"
           @click="selectClient(client.id)"
           :class="[
-            'client-card p-4 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all',
-            selectedClientIds.includes(client.id) ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200' : ''
+            'client-card p-1 sm:p-2 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all duration-200',
+            selectedClientIds.includes(client.id) ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-200' : ''
           ]"
         >
           <div class="client-info flex justify-between items-center">
-            <div class="space-y-1">
-              <div class="client-name font-medium text-gray-900">{{ client.name }}</div>
-              <div class="client-rate text-sm text-green-600">{{ formatCurrency(client.hourly_rate || 0) }}/h</div>
+            <div class="space-y-0.5 sm:space-y-1">
+              <div class="client-name font-medium text-xs sm:text-sm text-gray-900">{{ client.name }}</div>
+              <div class="client-rate text-xs text-green-600">{{ formatCurrency(client.hourly_rate || 0) }}/h</div>
               <div class="client-hours text-xs text-gray-500">{{ client.weekly_working_hours || 0 }}h/semaine</div>
             </div>
-            <div v-if="selectedClientIds.includes(client.id)" class="selected-indicator w-5 h-5 bg-blue-600 text-white rounded-full flex items-center justify-center">
-              <Check class="w-4 h-4" />
+            <div v-if="selectedClientIds.includes(client.id)" class="selected-indicator w-3 sm:w-4 h-3 sm:h-4 bg-blue-600 text-white rounded-full flex items-center justify-center">
+              <Check class="w-2 sm:w-3 h-2 sm:h-3" />
             </div>
           </div>
         </div>
@@ -97,49 +97,48 @@
     </div>
 
     <!-- Timesheet Grid -->
-    <div class="timesheet-grid-card bg-white rounded-lg shadow-md p-6 mb-6">
-      <div class="grid-header flex justify-between items-center mb-6">
-        <h3 class="section-title text-lg font-semibold text-gray-900">Saisie des heures</h3>
-        <button @click="addTimesheetRow" class="btn btn-outline flex items-center gap-2" :disabled="timesheetsStore.loading || clientsStore.loading || !clientsStore.clients?.length">
-          <Plus class="w-4 h-4" />
+    <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4">
+      <div class="grid-header flex flex-col sm:flex-row justify-between items-start sm:items-center mb-2 sm:mb-4">
+        <h3 class="section-title text-xs sm:text-sm font-semibold text-gray-900">Saisie des heures</h3>
+        <button @click="addTimesheetRow" class="btn btn-outline flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium" :disabled="timesheetsStore.loading || clientsStore.loading || !clientsStore.clients?.length">
+          <Plus class="w-3 sm:w-4 h-3 sm:h-4" />
           Ajouter ligne
         </button>
       </div>
       <div class="timesheet-grid overflow-x-auto">
-        <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(0,1fr))] gap-2 pb-2 border-b border-gray-200">
-          <div class="client-column-header text-sm font-medium text-gray-900 p-3">Client</div>
+        <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr))] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr))] gap-1 sm:gap-2 pb-1 sm:pb-2 border-b-2 border-gray-200">
+          <div class="client-column-header text-xs font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg">Client</div>
           <div
             v-for="day in timesheetsStore.weekDays"
             :key="day.date"
-            :class="['day-column-header text-center p-3 space-y-1', day.isWeekend ? 'bg-gray-50 rounded' : '']"
+            :class="['day-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-t', day.isWeekend ? 'bg-gray-100' : '']"
           >
-            <div class="day-name text-sm font-medium text-gray-900">{{ day.shortName }}</div>
+            <div class="day-name text-xs font-medium text-gray-900">{{ day.shortName }}</div>
             <div class="day-number text-xs text-gray-500">{{ day.dayNumber }}</div>
           </div>
+          <div class="total-column-header text-xs font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tr-lg">Total</div>
         </div>
         <div
           v-for="(row, rowIndex) in timesheetRows"
           :key="rowIndex"
-          class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(0,1fr))] gap-2 py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors group"
+          class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr))] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr))] gap-1 sm:gap-2 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200"
         >
-          <div class="client-column p-2">
-            <div class="client-project-selector space-y-2">
-              <select
-                v-model="row.client_id"
-                @change="handleClientSelection(rowIndex)"
-                class="client-select w-full text-sm border border-gray-300 rounded-md focus:ring-blue-500 focus:border-blue-500"
-              >
-                <option value="">Sélectionner un client</option>
-                <option v-for="client in clientsStore.clients" :key="client.id" :value="client.id">
-                  {{ client.name }}
-                </option>
-              </select>
-            </div>
+          <div class="client-column p-1 sm:p-2">
+            <select
+              v-model="row.client_id"
+              @change="handleClientSelection(rowIndex)"
+              class="client-select w-full px-1 sm:px-2 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+            >
+              <option value="">Sélectionner un client</option>
+              <option v-for="client in clientsStore.clients" :key="client.id" :value="client.id">
+                {{ client.name }}
+              </option>
+            </select>
           </div>
           <div
             v-for="day in timesheetsStore.weekDays"
             :key="day.date"
-            :class="['day-column p-1', day.isWeekend ? 'bg-gray-50 rounded' : '']"
+            :class="['day-column p-0.5 sm:p-1', day.isWeekend ? 'bg-gray-50 rounded' : '']"
           >
             <TimesheetCell
               :date="day.date"
@@ -150,58 +149,80 @@
               @delete="deleteEntry"
             />
           </div>
-          <div class="total-column p-2 text-center">
-            <div class="row-total space-y-1">
-              <div class="total-hours text-lg font-bold text-gray-900">{{ getRowTotal(rowIndex) }}h</div>
-              <div class="total-amount text-sm text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
+          <div class="total-column p-1 sm:p-2 text-center">
+            <div class="row-total space-y-0.5 sm:space-y-1">
+              <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ getRowTotal(rowIndex) }}h</div>
+              <div class="total-amount text-xs text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
             </div>
           </div>
-          <div class="row-actions absolute right-2 top-2 opacity-0 group-hover:opacity-100 transition-opacity">
-            <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-1 text-red-400 hover:text-red-600" v-if="timesheetRows.length > 1">
-              <i class="fa fa-trash"></i>
+          <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1">
+            <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 0" title="Supprimer la ligne">
+              <Trash2 class="w-3 sm:w-4 h-3 sm:h-4" />
             </button>
           </div>
         </div>
-        <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(0,1fr))] gap-2 pt-4 border-t-2 border-gray-300 bg-gray-50 rounded-lg">
-          <div class="client-column p-3">
-            <strong class="text-sm font-medium text-gray-900">Total semaine</strong>
+        <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr))] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr))] gap-1 sm:gap-2 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
+          <div class="client-column p-1 sm:p-2">
+            <strong class="text-xs font-medium text-gray-900">Total semaine</strong>
           </div>
           <div
             v-for="day in timesheetsStore.weekDays"
             :key="day.date"
-            :class="['day-column p-2 text-center', day.isWeekend ? 'bg-gray-50 rounded' : '']"
+            :class="['day-column p-0.5 sm:p-1 text-center', day.isWeekend ? 'bg-gray-100 rounded' : '']"
           >
-            <div class="daily-total text-sm font-medium text-gray-900">{{ getDayTotal(day.date) }}h</div>
+            <div class="daily-total text-xs sm:text-sm font-medium text-gray-900">{{ getDayTotal(day.date) }}h</div>
           </div>
-          <div class="total-column p-3 text-center">
-            <div class="grand-total space-y-1">
-              <div class="total-hours text-lg font-bold text-gray-900">{{ timesheetsStore.weeklyTotal }}h</div>
-              <div class="total-amount text-sm text-green-600 font-medium">{{ formatCurrency(getWeeklyAmount()) }}</div>
+          <div class="total-column p-1 sm:p-2 text-center">
+            <div class="grand-total space-y-0.5 sm:space-y-1">
+              <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ timesheetsStore.weeklyTotal }}h</div>
+              <div class="total-amount text-xs text-green-600 font-medium">{{ formatCurrency(getWeeklyAmount()) }}</div>
             </div>
           </div>
         </div>
       </div>
+      <!-- Duplication des boutons en bas -->
+      <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
+        <button
+          @click="showCopyModal = true"
+          :disabled="timesheetsStore.loading || clientsStore.loading"
+          class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto"
+        >
+          <i class="fas fa-copy"></i>
+          <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
+          <span v-else>Copier semaine</span>
+        </button>
+        <button
+          @click="saveWeek"
+          :disabled="timesheetsStore.saving || !timesheetRows.length"
+          class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto"
+        >
+          <i class="fas fa-save"></i>
+          <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
+          <span v-else>Sauvegarder</span>
+        </button>
+      </div>
     </div>
+
     <!-- Weekly Summary -->
-    <div class="weekly-summary-card bg-white rounded-lg shadow-md p-6">
-      <h3 class="section-title text-lg font-semibold text-gray-900 mb-4">Résumé de la semaine</h3>
-      <div class="summary-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="weekly-summary-card bg-white rounded-lg shadow p-2 sm:p-3">
+      <h3 class="section-title text-xs sm:text-sm font-semibold text-gray-900 mb-2 sm:mb-3">Résumé de la semaine</h3>
+      <div class="summary-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
         <div
           v-for="(summary, clientId) in timesheetsStore.weeklyTotalByClient"
           :key="clientId"
-          class="client-summary p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow"
+          class="client-summary p-1 sm:p-2 border border-gray-200 rounded-lg hover:shadow transition-shadow duration-200"
         >
-          <div class="client-summary-header flex items-center gap-2 mb-3">
-            <Building2 class="w-5 h-5 text-blue-600" />
-            <span class="client-name text-sm font-medium text-gray-900">{{ summary.client_name || getClientName(clientId) || 'Client inconnu' }}</span>
+          <div class="client-summary-header flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
+            <Building2 class="w-4 sm:w-5 h-4 sm:h-5 text-blue-600" />
+            <span class="client-name text-xs sm:text-sm font-medium text-gray-900">{{ summary.client_name || getClientName(clientId) || 'Client inconnu' }}</span>
           </div>
           <div class="client-summary-stats flex justify-between">
             <div class="stat text-center">
-              <span class="stat-value text-lg font-bold text-gray-900">{{ summary.hours }}h</span>
+              <span class="stat-value text-xs sm:text-sm font-bold text-gray-900">{{ summary.hours }}h</span>
               <span class="stat-label text-xs text-gray-500">Heures</span>
             </div>
             <div class="stat text-center">
-              <span class="stat-value text-lg font-bold text-gray-900">{{ formatCurrency(summary.amount || 0) }}</span>
+              <span class="stat-value text-xs sm:text-sm font-bold text-gray-900">{{ formatCurrency(summary.amount || 0) }}</span>
               <span class="stat-label text-xs text-gray-500">Montant</span>
             </div>
           </div>
@@ -224,31 +245,31 @@
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
         </TransitionChild>
         <div class="fixed inset-0 z-10 overflow-y-auto">
-          <div class="flex min-h-full items-end justify-center p-4 text-center sm:items-center sm:p-0">
+          <div class="flex min-h-full items-center justify-center p-2 sm:p-3 text-center">
             <TransitionChild
               as="template"
               enter="ease-out duration-300"
-              enter-from="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              enter-from="opacity-0 translate-y-4 sm:scale-95"
               enter-to="opacity-100 translate-y-0 sm:scale-100"
               leave="ease-in duration-200"
               leave-from="opacity-100 translate-y-0 sm:scale-100"
-              leave-to="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95"
+              leave-to="opacity-0 translate-y-4 sm:scale-95"
             >
-              <DialogPanel class="modal-panel relative bg-white rounded-lg p-6 text-left shadow-xl w-full max-w-md">
-                <div class="modal-header flex items-start gap-4 mb-4">
-                  <div class="modal-icon flex h-12 w-12 items-center justify-center rounded-full bg-blue-100">
-                    <i class="fa fa-copy text-blue-600"></i>
+              <DialogPanel class="modal-panel bg-white rounded-lg p-2 sm:p-3 text-left shadow w-full max-w-xs sm:max-w-sm transform transition-all">
+                <div class="modal-header flex items-start gap-1 sm:gap-2 mb-1 sm:mb-2">
+                  <div class="modal-icon flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full bg-blue-100">
+                    <i class="fa fa-copy text-blue-600 text-base sm:text-lg"></i>
                   </div>
                   <div class="modal-title-section">
-                    <DialogTitle as="h3" class="modal-title text-lg font-medium text-gray-900">Copier une semaine</DialogTitle>
-                    <p class="modal-description text-sm text-gray-500">Sélectionnez la semaine à copier dans la semaine actuelle.</p>
+                    <DialogTitle as="h3" class="modal-title text-xs sm:text-sm font-semibold text-gray-900">Copier une semaine</DialogTitle>
+                    <p class="modal-description text-xs text-gray-500">Sélectionnez la semaine à copier dans la semaine actuelle.</p>
                   </div>
                 </div>
-                <div class="modal-actions flex gap-3">
+                <div class="modal-actions flex gap-1 sm:gap-2">
                   <button
                     type="button"
                     @click="copyPreviousWeek"
-                    class="btn btn-primary flex-1"
+                    class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all"
                     :disabled="timesheetsStore.loading || clientsStore.loading"
                   >
                     Semaine précédente
@@ -256,7 +277,7 @@
                   <button
                     type="button"
                     @click="showCopyModal = false"
-                    class="btn btn-secondary flex-1"
+                    class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all"
                   >
                     Annuler
                   </button>
@@ -275,18 +296,20 @@ import { ref, computed, onMounted, watch } from 'vue'
 import { format, subWeeks } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { Dialog } from '@headlessui/vue'
-import {  DialogPanel } from '@headlessui/vue'
-import { DialogTitle } from '@headlessui/vue'
+import { DialogPanel } from '@headlessui/vue'
+import {  DialogTitle } from '@headlessui/vue'
 import {  TransitionChild } from '@headlessui/vue'
-import {  TransitionRoot } from '@headlessui/vue'
+import {   TransitionRoot } from '@headlessui/vue'
+import { Trash2 } from 'lucide-vue-next'
 import { Check } from 'lucide-vue-next'
 import { Plus } from 'lucide-vue-next'
-import {  Building2 } from 'lucide-vue-next'
+import { Building2 } from 'lucide-vue-next'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
 import TimesheetCell from './TimesheetCell.vue'
 import type { TimesheetEntry, TimesheetInput } from '../../stores/timesheets'
 import { useToastStore } from '../../stores/toast'
+import { useRouter } from 'vue-router'
 
 const toastStore = useToastStore()
 const timesheetsStore = useTimesheetStore()
@@ -295,6 +318,8 @@ const showCopyModal = ref(false)
 const globalComment = ref('')
 const clientSearch = ref('')
 const selectedClientIds = ref<number[]>([])
+
+const router = useRouter() // Initialisation du router
 
 interface TimesheetRow {
   client_id: number | null
@@ -353,7 +378,7 @@ const addTimesheetRow = () => {
 }
 
 const removeTimesheetRow = (index: number) => {
-  if (timesheetRows.value.length > 1) {
+  if (timesheetRows.value.length > 0) {
     const row = timesheetRows.value[index]
     if (row.client_id) selectedClientIds.value = selectedClientIds.value.filter(id => id !== row.client_id)
     timesheetRows.value.splice(index, 1)
@@ -406,14 +431,14 @@ const updateEntry = async (entryData: TimesheetEntry) => {
   await fetchData()
 }
 
-const deleteEntry = async (entryId: number) => {
-  await timesheetsStore.deleteEntry(entryId)
+const deleteEntry = (entryId: number) => {
   timesheetRows.value.forEach(row => {
     Object.keys(row.entries).forEach(date => {
-      if (row.entries[date]?.id === entryId) delete row.entries[date]
+      if (row.entries[date]?.id === entryId) {
+        delete row.entries[date]
+      }
     })
   })
-  await fetchData()
 }
 
 const saveWeek = async () => {
@@ -446,6 +471,7 @@ const saveWeek = async () => {
   await timesheetsStore.saveBatchEntries(timesheetsData);
   toastStore.showToast('Feuille de temps créé avec succès !', 'success');
   await fetchData();
+  router.push({ name: 'Timesheets' });
 };
 
 const copyPreviousWeek = async () => {
@@ -491,3 +517,33 @@ watch(clientSearch, () => {
   selectedClientIds.value = selectedClientIds.value.filter(id => filteredClients.value.some(c => c.id === id))
 })
 </script>
+
+<style scoped>
+.btn {
+  @apply px-2 sm:px-3 py-1 rounded transition-colors duration-200;
+}
+
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
+}
+
+.btn-primary:disabled {
+  @apply bg-blue-400 cursor-not-allowed;
+}
+
+.btn-secondary {
+  @apply bg-gray-200 text-gray-700 hover:bg-gray-300;
+}
+
+.btn-secondary:disabled {
+  @apply bg-gray-100 cursor-not-allowed;
+}
+
+.btn-outline {
+  @apply border border-blue-500 text-blue-500 hover:bg-blue-50;
+}
+
+.btn-outline:disabled {
+  @apply border-gray-300 text-gray-400 hover:bg-transparent;
+}
+</style>
