@@ -38,57 +38,63 @@
       </div>
       <div v-else class="overflow-x-auto">
         <div class="card-body p-0">
-          <table class="min-w-full divide-y divide-gray-200">
+          <table class="min-w-full divide-y divide-gray-100">
             <thead class="bg-gray-50">
               <tr>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Date
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Heures totales
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Heures facturables
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Montant
                 </th>
-                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Statut
                 </th>
-                <th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">
+                <th class="px-3 py-1 text-right text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Actions
                 </th>
               </tr>
             </thead>
-            <tbody class="bg-white divide-y divide-gray-200">
+            <tbody class="bg-white divide-y divide-gray-100">
               <tr v-for="timesheet in filteredTimesheets" :key="timesheet.id" class="hover:bg-gray-50 transition-colors">
-                <td class="px-6 py-4 whitespace-nowrap">
-                  <div class="text-sm font-medium text-gray-900">
-                    {{ timesheet.date }}
+                <td class="px-3 py-2 whitespace-nowrap">
+                  <div class="text-xs font-medium text-gray-900">
+                    <router-link
+                      :to="`/timesheets/${timesheet.id}/show`"
+                      class="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
+                    >
+                      {{ timesheet.date }}
+                    </router-link>
                   </div>
-                  <div class="text-sm text-gray-500">
+                  <div class="text-xs text-gray-500">
                     {{ timesheet.entries.length }} entrée{{ timesheet.entries.length === 1 ? '' : 's' }}
                   </div>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
                   {{ timesheet.total_hours }}h
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
                   {{ timesheet.is_billable ? timesheet.total_hours : 0 }}h
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
+                <td class="px-3 py-2 whitespace-nowrap text-xs font-medium text-gray-900">
                   {{ formatCurrency(timesheet.is_billable ? timesheet.total_amount : 0) }}
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap">
+                <td class="px-3 py-2 whitespace-nowrap">
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium"
-                    :class="getStatusClass(timesheet.status)">
+                    class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
+                    :class="getStatusClass(timesheet.status)"
+                  >
                     {{ getStatusLabel(timesheet.status) }}
                   </span>
                 </td>
-                <td class="px-6 py-4 whitespace-nowrap text-right">
-                  <div class="flex items-center justify-end space-x-3">
+                <td class="px-3 py-2 whitespace-nowrap text-right">
+                  <div class="flex items-center justify-end space-x-2">
                     <DropdownButton
                       button-text="Actions"
                       :items="[
@@ -97,12 +103,14 @@
                         { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
                         { label: 'Générer PDF', action: () => downloadPDF(timesheet.id), colorClass: 'text-blue-600' },
                       ]"
-                      class="w-32" />
+                      class="w-28"
+                    />
                     <button
                       v-if="timesheet.status === 'approved' && timesheet.is_billable"
-                      @click="$emit('generate-invoice', timesheet)"
-                      class="px-3 py-1 text-sm font-medium text-green-600 hover:text-green-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded"
-                      aria-label="Générer une facture">
+                      @click="generateInvoice(timesheet)"
+                      class="px-2 py-1 text-xs font-medium text-green-600 hover:text-green-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded"
+                      aria-label="Générer une facture"
+                    >
                       Facturer
                     </button>
                   </div>
@@ -110,15 +118,29 @@
               </tr>
             </tbody>
           </table>
-          <div class="flex justify-between items-center mt-4">
-            <select v-model="perPage" @change="setPerPage(perPage)" class="border-gray-300 rounded-md shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50">
+          <div class="flex justify-between items-center mt-3">
+            <select
+              v-model="perPage"
+              @change="setPerPage(perPage)"
+              class="border-gray-300 rounded-md shadow-sm text-xs focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+            >
               <option v-for="pageSize in [5, 10, 20, 50]" :key="pageSize" :value="pageSize">{{ pageSize }} par page</option>
             </select>
-            <div class="flex space-x-2">
-              <button @click="setPage(currentPage - 1)" :disabled="currentPage === 1" class="px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50" aria-label="Page précédente">
+            <div class="flex space-x-1">
+              <button
+                @click="setPage(currentPage - 1)"
+                :disabled="currentPage === 1"
+                class="px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50"
+                aria-label="Page précédente"
+              >
                 Précédent
               </button>
-              <button @click="setPage(currentPage + 1)" :disabled="filteredTimesheets.length < perPage" class="px-3 py-1 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50" aria-label="Page suivante">
+              <button
+                @click="setPage(currentPage + 1)"
+                :disabled="filteredTimesheets.length < perPage"
+                class="px-2 py-1 text-xs font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300 disabled:opacity-50"
+                aria-label="Page suivante"
+              >
                 Suivant
               </button>
             </div>
@@ -126,7 +148,7 @@
         </div>
       </div>
     </div>
-    </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -138,10 +160,11 @@ import TimesheetFilters from './TimesheetFilters.vue'
 import { useRouter } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { TimesheetEntry } from '../../stores/timesheets'
+import { useToastStore } from '../../stores/toast'
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
-
+const toastStore = useToastStore()
 defineProps<{
   filteredTimesheets: {
     id: number
@@ -159,16 +182,13 @@ defineProps<{
   getStatusLabel: (status: string) => string
 }>()
 
-defineEmits(['create-new-timesheet', 'generate-invoice'])
+const emit = defineEmits(['create-new-timesheet', 'generate-invoice'])
 
 const { currentPage } = timesheetStore
 const { perPage } = timesheetStore
 const { setPage } = timesheetStore
 const { setPerPage } = timesheetStore
-
-const downloadPDF = (timesheetId: number) => {
-  console.log(`Téléchargement PDF pour la timesheet ${timesheetId} initié`)
-}
+const { generateTimesheetInvoice } = timesheetStore
 
 const navigateToCreate = () => {
   router.push({ name: 'createTimesheet' })
@@ -177,6 +197,15 @@ const navigateToCreate = () => {
 const deleteTimesheet = async (timesheetId: number) => {
   if (confirm('Voulez-vous vraiment supprimer cette feuille de temps ?')) {
     await timesheetStore.deleteTimesheet(timesheetId)
+    toastStore.showToast('Feuille de temps supprimée avec succès !', 'success')
   }
+}
+
+const downloadPDF = (timesheetId: number) => {
+  generateTimesheetInvoice(timesheetId, true)
+}
+
+const generateInvoice = (timesheet: any) => {
+  emit('generate-invoice', timesheet)
 }
 </script>
