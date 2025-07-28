@@ -93,7 +93,7 @@ const mappedTimesheets = computed((): {
     total_amount: timesheet.total_amount,
     status: timesheet.status,
     client: timesheet.client ? { hourly_rate: parseFloat(timesheet.client.hourly_rate || '0') } : undefined,
-    entries: timesheet.entries // Passer les entrées telles quelles
+    entries: timesheet.entries
   }))
 })
 
