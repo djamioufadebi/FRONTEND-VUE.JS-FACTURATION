@@ -1,93 +1,93 @@
 <template>
-  <div class="container mx-auto p-4 sm:p-6 max-w-4xl">
-    <div v-if="loading" class="flex items-center justify-center h-64">
-      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
-      <span class="ml-2 text-gray-600">Chargement...</span>
+  <div class="p-4 sm:p-6">
+    <div v-if="loading" class="flex items-center justify-start h-64">
+      <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-700"></div>
+      <span class="ml-3 text-gray-600 font-medium">Chargement en cours...</span>
     </div>
-    <div v-else-if="error" class="text-center text-red-500 p-4 bg-red-50 rounded-lg">
+    <div v-else-if="error" class="p-5 bg-red-50 border-l-4 border-red-500 rounded-r-lg text-red-700">
       {{ error }}
     </div>
-    <div v-else-if="timesheet" class="bg-white shadow-lg rounded-lg overflow-hidden">
+    <div v-else-if="timesheet" class="bg-white shadow-xl rounded-lg overflow-hidden border border-gray-100">
       <!-- Header -->
-      <div class="bg-blue-600 text-white p-4 sm:p-6">
-        <h3 class="text-xl sm:text-2xl font-semibold">Détails de la Feuille de Temps #{{ timesheet.id }}</h3>
-        <p class="text-sm mt-1">Statut: <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium" :class="getStatusClass(timesheet.status)">{{ getStatusLabel(timesheet.status) }}</span></p>
+      <div class="bg-blue-700 text-white p-6 sm:p-8">
+        <h3 class="text-2xl sm:text-3xl font-semibold tracking-tight">Détails de la Feuille de Temps #{{ timesheet.id }}</h3>
+        <p class="text-sm mt-2">Statut: <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" :class="getStatusClass(timesheet.status)">{{ getStatusLabel(timesheet.status) }}</span></p>
       </div>
 
       <!-- General Info -->
-      <div class="p-4 sm:p-6 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div class="p-6 sm:p-8 space-y-8">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
           <div>
-            <h4 class="text-lg font-medium text-gray-700">Informations Générales</h4>
-            <div class="mt-2 space-y-2 text-sm text-gray-600">
-              <p><strong>Date :</strong> {{ formatDate(timesheet.date) }}</p>
-              <p><strong>Heures Totales :</strong> {{ timesheet.total_hours }}h</p>
-              <p><strong>Montant Total :</strong> {{ formatCurrency(parseFloat(timesheet.total_amount)) }}</p>
-              <p><strong>Facturable :</strong> {{ timesheet.is_billable ? 'Oui' : 'Non' }}</p>
-              <p><strong>Description :</strong> {{ timesheet.description || 'Aucune' }}</p>
-              <p><strong>Commentaire Global :</strong> {{ timesheet.global_comment || 'Aucun' }}</p>
+            <h4 class="text-xl font-semibold text-gray-800">Informations Générales</h4>
+            <div class="mt-4 space-y-3 text-sm text-gray-600">
+              <p><strong class="text-gray-900">Date :</strong> {{ formatDate(timesheet.date) }}</p>
+              <p><strong class="text-gray-900">Heures Totales :</strong> {{ timesheet.total_hours }}h</p>
+              <p><strong class="text-gray-900">Montant Total :</strong> {{ formatCurrency(parseFloat(timesheet.total_amount)) }}</p>
+              <p><strong class="text-gray-900">Facturable :</strong> {{ timesheet.is_billable ? 'Oui' : 'Non' }}</p>
+              <p><strong class="text-gray-900">Description :</strong> {{ timesheet.description || 'Aucune' }}</p>
+              <p><strong class="text-gray-900">Commentaire Global :</strong> {{ timesheet.global_comment || 'Aucun' }}</p>
             </div>
           </div>
           <div>
-            <h4 class="text-lg font-medium text-gray-700">Horaires</h4>
-            <div class="mt-2 space-y-2 text-sm text-gray-600">
-              <p><strong>Début :</strong> {{ timesheet.start_time || 'N/A' }}</p>
-              <p><strong>Fin :</strong> {{ timesheet.end_time || 'N/A' }}</p>
-              <p><strong>Créé le :</strong> {{ formatDateTime(timesheet.created_at) }}</p>
-              <p><strong>Mis à jour le :</strong> {{ formatDateTime(timesheet.updated_at) }}</p>
+            <h4 class="text-xl font-semibold text-gray-800">Horaires</h4>
+            <div class="mt-4 space-y-3 text-sm text-gray-600">
+              <p><strong class="text-gray-900">Début :</strong> {{ timesheet.start_time || 'N/A' }}</p>
+              <p><strong class="text-gray-900">Fin :</strong> {{ timesheet.end_time || 'N/A' }}</p>
+              <p><strong class="text-gray-900">Créé le :</strong> {{ formatDateTime(timesheet.created_at) }}</p>
+              <p><strong class="text-gray-900">Mis à jour le :</strong> {{ formatDateTime(timesheet.updated_at) }}</p>
             </div>
           </div>
         </div>
 
         <!-- User Info -->
-        <div class="bg-gray-50 p-4 rounded-lg">
-          <h4 class="text-lg font-medium text-gray-700 mb-2">Utilisateur</h4>
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+          <h4 class="text-xl font-semibold text-gray-800 mb-3">Utilisateur</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
-            <p><strong>Nom :</strong> {{ timesheet.user.first_name }} {{ timesheet.user.last_name }}</p>
-            <p><strong>Email :</strong> {{ timesheet.user.email }}</p>
-            <p><strong>Comptable :</strong> {{ timesheet.user.accountant_email || 'N/A' }}</p>
-            <p><strong>Actif :</strong> {{ timesheet.user.is_active ? 'Oui' : 'Non' }}</p>
+            <p><strong class="text-gray-900">Nom :</strong> {{ timesheet.user.first_name }} {{ timesheet.user.last_name }}</p>
+            <p><strong class="text-gray-900">Email :</strong> {{ timesheet.user.email }}</p>
+            <p><strong class="text-gray-900">Comptable :</strong> {{ timesheet.user.accountant_email || 'N/A' }}</p>
+            <p><strong class="text-gray-900">Actif :</strong> {{ timesheet.user.is_active ? 'Oui' : 'Non' }}</p>
           </div>
         </div>
 
         <!-- Client Info -->
-        <div class="bg-gray-50 p-4 rounded-lg">
-          <h4 class="text-lg font-medium text-gray-700 mb-2">Client</h4>
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+          <h4 class="text-xl font-semibold text-gray-800 mb-3">Client</h4>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-600">
-            <p><strong>Nom :</strong> {{ timesheet.client.name }}</p>
-            <p><strong>Email :</strong> {{ timesheet.client.email }}</p>
-            <p><strong>Téléphone :</strong> {{ timesheet.client.phone }}</p>
-            <p><strong>Adresse :</strong> {{ timesheet.client.address }}, {{ timesheet.client.city }}, {{ timesheet.client.postal_code }}, {{ timesheet.client.country }}</p>
-            <p><strong>Taux Horaire :</strong> {{ timesheet.client.hourly_rate_formatted }}</p>
-            <p><strong>Statut :</strong> {{ timesheet.client.status }}</p>
+            <p><strong class="text-gray-900">Nom :</strong> {{ timesheet.client.name }}</p>
+            <p><strong class="text-gray-900">Email :</strong> {{ timesheet.client.email }}</p>
+            <p><strong class="text-gray-900">Téléphone :</strong> {{ timesheet.client.phone }}</p>
+            <p><strong class="text-gray-900">Adresse :</strong> {{ timesheet.client.address }}, {{ timesheet.client.city }}, {{ timesheet.client.postal_code }}, {{ timesheet.client.country }}</p>
+            <p><strong class="text-gray-900">Taux Horaire :</strong> {{ timesheet.client.hourly_rate_formatted }}</p>
+            <p><strong class="text-gray-900">Statut :</strong> {{ timesheet.client.status }}</p>
           </div>
         </div>
 
         <!-- Entries Section (Collapsible) -->
-        <div class="bg-gray-50 p-4 rounded-lg">
-          <h4 class="text-lg font-medium text-gray-700 mb-2 flex justify-between items-center cursor-pointer" @click="isEntriesOpen = !isEntriesOpen">
+        <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
+          <h4 class="text-xl font-semibold text-gray-800 mb-3 flex justify-between items-center cursor-pointer" @click="isEntriesOpen = !isEntriesOpen">
             Entrées ({{ timesheet.entries.length }})
-            <span :class="{'transform rotate-180': isEntriesOpen}" class="transition-transform">
-              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <span :class="{'transform rotate-180': isEntriesOpen}" class="transition-transform duration-200">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
               </svg>
             </span>
           </h4>
           <transition name="slide">
-            <div v-if="isEntriesOpen" class="mt-4 space-y-4">
-              <div v-for="(entry, index) in timesheet.entries" :key="entry.id" class="bg-white p-3 rounded-lg shadow-sm border border-gray-200 hover:bg-gray-50 transition-colors">
+            <div v-if="isEntriesOpen" class="mt-5 space-y-5">
+              <div v-for="(entry, index) in timesheet.entries" :key="entry.id" class="bg-white p-4 rounded-lg shadow-md border-l-4 border-blue-700 hover:bg-gray-50 transition-colors duration-200">
                 <div class="flex justify-between items-center">
-                  <span class="text-sm font-medium text-gray-700">Entrée #{{ index + 1 }}</span>
-                  <span class="text-xs text-gray-500">{{ formatDate(entry.date) }}</span>
+                  <span class="text-base font-medium text-gray-800">Entrée #{{ index + 1 }}</span>
+                  <span class="text-sm text-gray-500">{{ formatDate(entry.date) }}</span>
                 </div>
-                <div class="mt-2 grid grid-cols-1 sm:grid-cols-2 gap-2 text-sm text-gray-600">
-                  <p><strong>Heures :</strong> {{ entry.hours }}h</p>
-                  <p><strong>Total :</strong> {{ formatCurrency(parseFloat(entry.total.replace(/,/g, ''))) }}</p>
-                  <p><strong>Taux Horaire :</strong> {{ formatCurrency(parseFloat(entry.hourly_rate.replace(/,/g, ''))) }}</p>
-                  <p><strong>Facturable :</strong> {{ entry.is_billable ? 'Oui' : 'Non' }}</p>
-                  <p><strong>Début :</strong> {{ entry.start_time }}</p>
-                  <p><strong>Fin :</strong> {{ entry.end_time }}</p>
-                  <p><strong>Statut :</strong> {{ getStatusLabel(entry.status) }}</p>
+                <div class="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm text-gray-600">
+                  <p><strong class="text-gray-900">Heures :</strong> {{ entry.hours }}h</p>
+                  <p><strong class="text-gray-900">Total :</strong> {{ formatCurrency(parseFloat(entry.total.replace(/,/g, ''))) }}</p>
+                  <p><strong class="text-gray-900">Taux Horaire :</strong> {{ formatCurrency(parseFloat(entry.hourly_rate.replace(/,/g, ''))) }}</p>
+                  <p><strong class="text-gray-900">Facturable :</strong> {{ entry.is_billable ? 'Oui' : 'Non' }}</p>
+                  <p><strong class="text-gray-900">Début :</strong> {{ entry.start_time }}</p>
+                  <p><strong class="text-gray-900">Fin :</strong> {{ entry.end_time }}</p>
+                  <p><strong class="text-gray-900">Statut :</strong> {{ getStatusLabel(entry.status) }}</p>
                 </div>
               </div>
             </div>
@@ -95,9 +95,11 @@
         </div>
 
         <!-- Actions -->
-        <div class="flex justify-end space-x-4 p-4 bg-gray-50 rounded-lg">
-          <button @click="$router.push('/timesheets')" class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">Retour</button>
-          <button @click="editTimesheet" class="px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md">Modifier</button>
+        <div class="p-6 bg-gray-50 rounded-lg border-t border-gray-200">
+          <div class="flex justify-end space-x-6">
+            <button @click="$router.push('/timesheets')" class="px-5 py-2.5 text-sm font-semibold text-gray-800 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Retour</button>
+            <button @click="editTimesheet" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition-colors duration-200">Modifier</button>
+          </div>
         </div>
       </div>
     </div>
@@ -105,7 +107,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 
@@ -160,7 +162,7 @@ const getStatusClass = (status: string) => {
     draft: 'bg-gray-100 text-gray-800',
     submitted: 'bg-blue-100 text-blue-800',
     approved: 'bg-green-100 text-green-800',
-    invoiced: 'bg-purple-100 text-purple-800'
+    invoiced: 'bg-amber-100 text-amber-800'
   }
   return classes[status as keyof typeof classes] || 'bg-gray-100 text-gray-800'
 }
@@ -182,7 +184,7 @@ const editTimesheet = () => {
 
 <style scoped>
 .slide-enter-active, .slide-leave-active {
-  transition: max-height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+  transition: max-height 0.4s ease-in-out, opacity 0.4s ease-in-out;
 }
 .slide-enter-from, .slide-leave-to {
   max-height: 0;
