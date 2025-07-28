@@ -21,17 +21,25 @@ export interface TimesheetEntry {
   end_time?: string
 }
 
+export interface QuickInvoice {
+  id?: number
+  client_id: number
+  amount: number
+  description: string
+  due_date: string
+}
+
 export interface TimesheetInput {
-  client_id: number;
-  date: string;
-  hours: number;
-  description?: string;
-  global_comment?: string;
-  status: string;
-  start_time?: string;
-  end_time?: string;
-  is_billable: boolean;
-  entries: TimesheetEntry[];
+  client_id: number
+  date: string
+  hours: number
+  description?: string
+  global_comment?: string
+  status: string
+  start_time?: string
+  end_time?: string
+  is_billable: boolean
+  entries: TimesheetEntry[]
 }
 
 export interface User {
@@ -81,7 +89,7 @@ export interface Timesheet {
   end_time?: string
   description?: string
   global_comment?: string
-  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected'
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected'| 'invoiced'
   is_billable: boolean
   created_at: string
   updated_at: string | null
@@ -109,22 +117,15 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   const saving = ref(false)
   const error = ref<string | null>(null)
   const selectedTimesheet = ref<Timesheet | null>(null)
+  const currentPage = ref(1)
+  const perPage = ref(10)
 
   const currentWeekStart = computed(() => startOfWeek(currentWeek.value, { weekStartsOn: 1 }))
   const currentWeekEnd = computed(() => endOfWeek(currentWeek.value, { weekStartsOn: 1 }))
 
-  // Calculs mis à jour pour utiliser timesheets directement
-  const totalHoursThisWeek = computed(() => {
-    return timesheets.value.reduce((sum, t) => sum + parseFloat(t.hours || '0'), 0)
-  })
-
-  const totalBillableHoursThisWeek = computed(() => {
-    return timesheets.value.filter(t => t.is_billable).reduce((sum, t) => sum + parseFloat(t.hours || '0'), 0)
-  })
-
-  const totalAmountThisWeek = computed(() => {
-    return timesheets.value.reduce((sum, t) => sum + t.total_amount, 0)
-  })
+  const totalHoursThisWeek = computed(() => timesheets.value.reduce((sum, t) => sum + parseFloat(t.hours || '0'), 0))
+  const totalBillableHoursThisWeek = computed(() => timesheets.value.filter(t => t.is_billable).reduce((sum, t) => sum + parseFloat(t.hours || '0'), 0))
+  const totalAmountThisWeek = computed(() => timesheets.value.reduce((sum, t) => sum + t.total_amount, 0))
 
   const weekDays = computed(() => {
     const days = []
@@ -151,56 +152,33 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     return entries
   })
 
-  const weeklyTotal = computed(() => {
-    return Object.values(currentWeekEntries.value).reduce((sum, timesheets) => sum + timesheets.reduce((acc, t) => acc + parseFloat(t.hours || '0'), 0), 0)
-  })
+  const weeklyTotal = computed(() => Object.values(currentWeekEntries.value).reduce((sum, timesheets) => sum + timesheets.reduce((acc, t) => acc + parseFloat(t.hours || '0'), 0), 0))
 
   const weeklyTotalByClient = computed(() => {
     if (!timesheets.value.length) return {}
-
     const totals: { [key: number]: { hours: number; amount: number; client_name: string } } = {}
     timesheets.value.forEach(timesheet => {
       const clientId = timesheet.client_id
       if (!totals[clientId]) {
-        totals[clientId] = {
-          hours: 0,
-          amount: 0,
-          client_name: timesheet.client.name
-        }
+        totals[clientId] = { hours: 0, amount: 0, client_name: timesheet.client.name }
       }
       totals[clientId].hours += parseFloat(timesheet.hours || '0')
       totals[clientId].amount += timesheet.total_amount || 0
     })
-
     return totals
   })
 
-  const fetchTimesheets = async (filters?: { date_from?: string; date_to?: string; status?: string; page?: number; limit?: number; client_id?: number; is_billable?: boolean; description?: string; global_comment?: string; start_time?: string; end_time?: string; sort_by?: string; sort_order?: string; per_page?: number }) => {
+  const fetchTimesheets = async (filters: { date_from?: string; date_to?: string; status?: string; page?: number; limit?: number; client_id?: number; is_billable?: boolean; description?: string; global_comment?: string; start_time?: string; end_time?: string; sort_by?: string; sort_order?: string; per_page?: number } = {}) => {
     loading.value = true
     error.value = null
-
     try {
-      const params = new URLSearchParams()
-      if (filters?.date_from) params.append('date_from', filters.date_from)
-      else params.append('date_from', format(currentWeekStart.value, 'yyyy-MM-dd'))
-      if (filters?.date_to) params.append('date_to', filters.date_to)
-      else params.append('date_to', format(currentWeekEnd.value, 'yyyy-MM-dd'))
-      if (filters?.status) params.append('status', filters.status)
-      if (filters?.page) params.append('page', filters.page.toString())
-      if (filters?.limit) params.append('limit', filters.limit.toString())
-      if (filters?.client_id) params.append('client_id', filters.client_id.toString())
-      if (filters?.is_billable !== undefined) params.append('is_billable', filters.is_billable.toString())
-      if (filters?.description) params.append('description', filters.description)
-      if (filters?.global_comment) params.append('global_comment', filters.global_comment)
-      if (filters?.start_time) params.append('start_time', filters.start_time)
-      if (filters?.end_time) params.append('end_time', filters.end_time)
-      if (filters?.sort_by) params.append('sort_by', filters.sort_by)
-      if (filters?.sort_order) params.append('sort_order', filters.sort_order)
-      if (filters?.per_page) params.append('per_page', filters.per_page.toString())
-
+      const params = new URLSearchParams({
+        page: filters.page?.toString() || currentPage.value.toString(),
+        per_page: filters.per_page?.toString() || perPage.value.toString(),
+        ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== undefined))
+      })
       const response = await api.get(`/timesheets?${params.toString()}`)
-      console.log('API response for fetchTimesheets:', response.data) // Log de la réponse API
-
+      console.log('API response for fetchTimesheets:', response.data)
       if (response.data && Array.isArray(response.data.data)) {
         timesheets.value = response.data.data
       } else {
@@ -221,7 +199,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     error.value = null
     try {
       const response = await api.get('/timesheets/weekly')
-      console.log('API response for fetchWeeklyTimesheets:', response.data) // Log de la réponse API
+      console.log('API response for fetchWeeklyTimesheets:', response.data)
       weeklyTimesheets.value = Array.isArray(response.data.data) ? response.data.data : []
     } catch (err: any) {
       console.log('Error fetching weekly timesheets', { error: err.response?.data })
@@ -238,7 +216,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     try {
       const method = entry.id ? 'put' : 'post'
       const url = entry.id ? `/timesheets/${entry.timesheet_id}/entries/${entry.id}` : `/timesheets/${entry.timesheet_id}/entries`
-      console.log('Saving entry with data:', entry) // Log des données avant envoi
       const payload = {
         client_id: entry.client_id,
         date: entry.date,
@@ -253,7 +230,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         end_time: entry.end_time
       }
       const response = await api[method](url, payload)
-      console.log('SaveEntry response:', response.data) // Log de la réponse API
+      console.log('SaveEntry response:', response.data)
       await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
       return response.data
     } catch (err: any) {
@@ -269,9 +246,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     saving.value = true
     error.value = null
     try {
-      console.log('Batch timesheets to save:', timesheets)
       const payload = timesheets
-      console.log('Batch payload sent:', payload)
       const response = await api.post('/timesheets/batch', payload)
       console.log('Batch save response:', response.data)
       await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
@@ -293,9 +268,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         source_week: format(sourceWeek, 'yyyy-MM-dd'),
         target_week: format(currentWeekStart.value, 'yyyy-MM-dd')
       }
-      console.log('Copy week payload:', payload) // Log de la payload
       const response = await api.post('/timesheets/copy', payload)
-      console.log('Copy week response:', response.data) // Log de la réponse
+      console.log('Copy week response:', response.data)
       await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
       return response.data
     } catch (err: any) {
@@ -313,7 +287,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (!entry || !entry.timesheet_id) {
         return false
       }
-      console.log('Deleting entry with ID:', entryId) // Log avant suppression
+      console.log('Deleting entry with ID:', entryId)
       await api.delete(`/timesheets/${entry.timesheet_id}/entries/${entryId}`)
       await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
       return true
@@ -322,6 +296,75 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       error.value = err.response?.data?.message || 'Erreur lors de la suppression de l\'entrée'
       return false
     }
+  }
+
+  const deleteTimesheet = async (timesheetId: number) => {
+    try {
+      console.log('Deleting timesheet with ID:', timesheetId)
+      await api.delete(`/timesheets/${timesheetId}`)
+      await fetchTimesheets({ date_from: currentWeekStart.value.toISOString().split('T')[0], date_to: currentWeekEnd.value.toISOString().split('T')[0] })
+      return true
+    } catch (err: any) {
+      console.log('Error deleting timesheet', { error: err.response?.data })
+      error.value = err.response?.data?.message || 'Erreur lors de la suppression de la feuille de temps'
+      return false
+    }
+  }
+
+  const generateInvoiceFromTimesheet = async (timesheetId: number, clientId?: number): Promise<QuickInvoice | null> => {
+    loading.value = true
+    error.value = null
+    try {
+      const response = await api.post(`/timesheets/${timesheetId}/generate-invoice`, { client_id: clientId })
+      const invoice = response.data.data as QuickInvoice
+      if (invoice && 'id' in invoice) {
+        const timesheet = timesheets.value.find(t => t.id === timesheetId)
+        if (timesheet) {
+          timesheet.status = 'invoiced'
+          timesheet.entries.forEach(entry => {
+            if (!clientId || entry.client_id === clientId) {
+              entry.is_billable = true
+              entry.status = 'invoiced'
+            }
+          })
+          recalculateTimesheet(timesheet)
+        }
+        return invoice
+      }
+      return null
+    } catch (err: any) {
+      console.log('Error generating invoice', { error: err.response?.data })
+      error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchSummary = async (timesheetId: number) => {
+    try {
+      loading.value = true
+      error.value = null
+      const response = await api.get(`/timesheets/${timesheetId}/summary`)
+      return response.data.data
+    } catch (err: any) {
+      console.log('Error fetching summary', { error: err.response?.data })
+      error.value = err.response?.data?.message || 'Erreur lors de la récupération du résumé'
+      return null
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const getWeekDates = (weekStart: string) => {
+    const start = new Date(weekStart)
+    const dates = []
+    for (let i = 0; i < 7; i++) {
+      const date = new Date(start)
+      date.setDate(start.getDate() + i)
+      dates.push(date.toISOString().split('T')[0])
+    }
+    return dates
   }
 
   const setCurrentWeek = (date: Date) => {
@@ -342,8 +385,20 @@ export const useTimesheetStore = defineStore('timesheets', () => {
 
   const recalculateTimesheet = (timesheet: Timesheet) => {
     if (!timesheet.entries) return
-    timesheet.hours = timesheet.entries.reduce((sum, e) => sum + (e.hours || 0), 0).toString()
+    timesheet.total_hours = timesheet.entries.reduce((sum, e) => sum + (e.hours || 0), 0)
+    timesheet.total_billable_hours = timesheet.entries.filter(e => e.is_billable).reduce((sum, e) => sum + (e.hours || 0), 0)
+    timesheet.total_amount = timesheet.entries.reduce((sum, e) => sum + (e.total || 0), 0)
     timesheet.is_billable = timesheet.entries.every(e => e.is_billable)
+  }
+
+  const setPerPage = (value: number) => {
+    perPage.value = value
+    fetchTimesheets()
+  }
+
+  const setPage = (page: number) => {
+    currentPage.value = page
+    fetchTimesheets()
   }
 
   return {
@@ -353,6 +408,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     loading,
     saving,
     error,
+    currentPage,
+    perPage,
+    fetchSummary,
+    getWeekDates,
+    generateInvoiceFromTimesheet,
     totalHoursThisWeek,
     totalBillableHoursThisWeek,
     totalAmountThisWeek,
@@ -369,10 +429,13 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     saveBatchEntries,
     copyWeek,
     deleteEntry,
+    deleteTimesheet,
     setCurrentWeek,
     previousWeek,
     nextWeek,
     goToCurrentWeek,
-    recalculateTimesheet
+    recalculateTimesheet,
+    setPerPage,
+    setPage
   }
 })

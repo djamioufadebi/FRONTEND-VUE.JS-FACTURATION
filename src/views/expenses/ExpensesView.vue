@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-4">
-
     <ExpenseStats />
     <ExpenseList
       v-model:show-camera-modal="showCameraModal"
