@@ -89,7 +89,7 @@ export interface Timesheet {
   end_time?: string
   description?: string
   global_comment?: string
-  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected'| 'invoiced'
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
   is_billable: boolean
   created_at: string
   updated_at: string | null
@@ -189,6 +189,28 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       console.log('Error fetching timesheets', { error: err.response?.data })
       error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
       timesheets.value = []
+    } finally {
+      loading.value = false
+    }
+  }
+
+  const fetchTimesheet = async (id: number): Promise<Timesheet | null> => {
+    loading.value = true
+    error.value = null
+    try {
+      const response = await api.get(`/timesheets/${id}`)
+      console.log('API response for fetchTimesheet:', response.data)
+      const data = response.data
+      if (data && 'id' in data) {
+        selectedTimesheet.value = data
+        return data
+      }
+      throw new Error('Invalid timesheet data')
+    } catch (err: any) {
+      console.log('Error fetching timesheet', { error: err.response?.data, timesheetId: id })
+      error.value = err.response?.data?.message || `Erreur lors de la récupération de la feuille de temps #${id}`
+      selectedTimesheet.value = null
+      return null
     } finally {
       loading.value = false
     }
@@ -424,6 +446,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     weeklyTotal,
     weeklyTotalByClient,
     fetchTimesheets,
+    fetchTimesheet,
     fetchWeeklyTimesheets,
     saveEntry,
     saveBatchEntries,

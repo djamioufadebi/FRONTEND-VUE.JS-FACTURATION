@@ -34,6 +34,7 @@ import { useClientStore } from '../../stores/clients'
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
 import TimesheetList from '../../components/timesheets/TimesheetList.vue'
 import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
+import { TimesheetEntry } from '../../stores/timesheets'
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
@@ -74,7 +75,16 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || status
 }
 
-const mappedTimesheets = computed(() => {
+const mappedTimesheets = computed((): {
+  id: number
+  date: string
+  total_hours: number
+  is_billable: boolean
+  total_amount: number
+  status: string
+  client?: { hourly_rate?: number }
+  entries: TimesheetEntry[]
+}[] => {
   return timesheetStore.timesheets.map(timesheet => ({
     id: timesheet.id,
     date: timesheet.date,
@@ -83,7 +93,7 @@ const mappedTimesheets = computed(() => {
     total_amount: timesheet.total_amount,
     status: timesheet.status,
     client: timesheet.client ? { hourly_rate: parseFloat(timesheet.client.hourly_rate || '0') } : undefined,
-    entries: timesheet.entries.map(entry => ({ length: entry.length || 1 }))
+    entries: timesheet.entries // Passer les entrées telles quelles
   }))
 })
 
