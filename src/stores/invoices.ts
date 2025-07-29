@@ -33,6 +33,7 @@ export interface Invoice {
   lines: InvoiceItem[]
   created_at: string
   updated_at: string
+  include_taxes?: boolean
 }
 
 export const useInvoiceStore = defineStore('invoices', () => {
@@ -43,6 +44,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const currentInvoice = ref<Invoice | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const showSpontaneousModal = ref(false)
   const currentPage = ref(1)
   const perPage = ref(10)
   const reportData = ref<{
@@ -52,6 +54,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     overdue_invoices: number
     invoices: Invoice[]
   } | null>(null)
+  const saving = ref(false)
 
   const TPS_RATE = 5.0
   const TVQ_RATE = 9.975
@@ -81,10 +84,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
       const validFilters = Object.fromEntries(
         Object.entries(filters).filter(([_, value]) => value !== null && value !== ''),
       )
-
       const response = await api.get('/invoices', { params: validFilters })
-      console.log('Raw API Response:', response.data)
-
       if (response.data && typeof response.data === 'object') {
         if (Array.isArray(response.data.data)) {
           invoices.value = {
@@ -330,31 +330,30 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-    const generateReport = async (filters: {
-        start_date: string;
-        end_date: string;
-        client_id?: number | undefined;
-        category?: string;
-        }) => {
-        try {
-            loading.value = true;
-            error.value = null;
-            const response = await api.get('/reports/invoices', {
-            params: filters,
-            headers: {
-                Authorization: `Bearer ${localStorage.getItem('token') || 'no-token'}`,
-            },
-            });
-            console.log('Réponse:', response.data);
-            reportData.value = response.data;
-        } catch (err: any) {
-            console.error('Erreur détaillée:', err.response || err);
-            error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport';
-            reportData.value = null;
-        } finally {
-            loading.value = false;
-        }
+  const generateReport = async (filters: {
+    start_date: string;
+    end_date: string;
+    client_id?: number | undefined;
+    category?: string;
+  }) => {
+    try {
+      loading.value = true;
+      error.value = null;
+      const response = await api.get('/reports/invoices', {
+        params: filters,
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem('token') || 'no-token'}`,
+        },
+      });
+      reportData.value = response.data;
+    } catch (err: any) {
+      console.error('Erreur détaillée:', err.response || err);
+      error.value = err.response?.data?.message || 'Erreur lors de la génération du rapport';
+      reportData.value = null;
+    } finally {
+      loading.value = false;
     }
+  }
 
   const exportReportPDF = async (filters: {
     start_date: string
@@ -460,6 +459,57 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
+  const createSpontaneousInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
+    try {
+      saving.value = true
+      error.value = null
+
+      const authStore = useAuthStore()
+      if (!authStore.token) {
+        error.value = 'Aucun token d\'authentification disponible.'
+        return null
+      }
+
+      const subtotal = invoiceData.lines?.reduce((sum, line) => sum + (line.quantity * line.unit_price), 0) || 0
+      const { totalTax, total } = calculateTaxes(subtotal)
+      const userId = authStore.user?.id || 0
+
+      const dataToSend = {
+        user_id: userId,
+        client_id: invoiceData.client_id,
+        invoice_date: invoiceData.invoice_date,
+        issue_date: invoiceData.invoice_date,
+        due_date: invoiceData.due_date,
+        status: 'draft',
+        lines: invoiceData.lines,
+        include_taxes: invoiceData.include_taxes ?? true,
+        subtotal,
+        tax_rate: TOTAL_TAX_RATE,
+        tax_amount: totalTax,
+        total_ttc: total,
+      }
+
+      const response = await api.post('/invoices/spontaneous', dataToSend, {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+      })
+
+      const newInvoice = response.data.data || response.data
+      if (newInvoice && 'id' in newInvoice) {
+        invoices.value.data.push(newInvoice as Invoice)
+        invoices.value.meta.total += 1
+        showSpontaneousModal.value = false // Fermer le modal après succès
+        return newInvoice as Invoice
+      }
+      return null
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Erreur lors de la création de la facture spontanée'
+      console.error('Détails de l\'erreur:', err.response || err)
+      return null
+    } finally {
+      saving.value = false
+    }
+  }
+
   const calculateTaxes = (subtotal: number) => {
     const tpsAmount = subtotal * (TPS_RATE / 100)
     const tvqAmount = subtotal * (TVQ_RATE / 100)
@@ -471,6 +521,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   return {
     invoices,
     currentInvoice,
+    showSpontaneousModal,
     loading,
     error,
     currentPage,
@@ -482,6 +533,8 @@ export const useInvoiceStore = defineStore('invoices', () => {
     TVQ_RATE,
     TOTAL_TAX_RATE,
     reportData,
+    saving,
+    createSpontaneousInvoice,
     fetchInvoices,
     fetchInvoice,
     createInvoice,

@@ -5,20 +5,20 @@
         <h3 class="text-base sm:text-lg font-semibold text-gray-900">
           Liste des factures ({{ total }})
         </h3>
-        <router-link
-          to="/invoices/create"
-          class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
-          <i class="fa fa-plus me-2"></i>
-          Ajouter
-        </router-link>
+        <div>
+          <button @click="invoicesStore.showSpontaneousModal = true" class="btn btn-outline inline-flex items-center px-3 py-1.5 rounded-md bg-yellow-600 hover:bg-yellow-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 me-3">
+            <FileText class="w-4 h-4 mr-2" />
+            Facture spontanée
+          </button>
+          <router-link to="/invoices/create" class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
+            <i class="fa fa-plus me-2"></i>
+            Facture simple
+          </router-link>
+        </div>
       </div>
     </div>
     <div class="card-body">
-      <InvoiceFilters
-        :filters="filters"
-        :clients="clients"
-        :users="users"
-        @update-filters="$emit('update-filters', $event)"/>
+      <InvoiceFilters :filters="filters" :clients="clients" :users="users" @update-filters="$emit('update-filters', $event)"/>
       <div v-if="loading" class="card-body">
         <div class="flex items-center justify-center py-6">
           <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -39,51 +39,18 @@
             <table class="min-w-full divide-y divide-gray-100">
               <thead class="bg-gray-50">
                 <tr>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Facture
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Client
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Date
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Montant
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Statut
-                  </th>
-                  <th
-                    scope="col"
-                    class="px-4 py-2 text-right text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider"
-                  >
-                    Actions
-                  </th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Facture</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Montant</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
+                  <th scope="col" class="px-4 py-2 text-right text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
               <tbody class="bg-white divide-y divide-gray-100">
                 <tr v-for="invoice in invoices" :key="invoice.id" class="hover:bg-gray-50 transition-colors">
                   <td class="px-4 py-3 whitespace-nowrap">
-                    <router-link
-                      :to="`/invoices/${invoice.id}/show`"
-                      class="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
-                    >
+                    <router-link :to="`/invoices/${invoice.id}/show`" class="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
                       {{ invoice.invoice_number }}
                     </router-link>
                     <div class="text-xs sm:text-sm text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</div>
@@ -98,24 +65,18 @@
                     <div class="text-xs sm:text-sm font-medium text-gray-900">{{ invoice.total_ttc || 0 }}</div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
-                    <span
-                      class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                      :class="getStatusClass(invoice.status)"
-                    >
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="getStatusClass(invoice.status)">
                       {{ getStatusLabel(invoice.status) }}
                     </span>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap text-right">
-                    <DropdownButton
-                      button-text="Actions"
-                      :items="[
-                        { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}/show` },
-                        { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
-                        { label: 'Envoyer', action: () => openEmailModal(invoice.id, invoice.client?.email), colorClass: 'text-green-600' },
-                        { label: 'Générer PDF', action: () => $emit('download-pdf', invoice.id), colorClass: 'text-green-600' },
-                        { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
-                      ]"
-                    />
+                    <DropdownButton button-text="Actions" :items="[
+                      { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}/show` },
+                      { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
+                      { label: 'Envoyer', action: () => openEmailModal(invoice.id, invoice.client?.email), colorClass: 'text-green-600' },
+                      { label: 'Générer PDF', action: () => $emit('download-pdf', invoice.id), colorClass: 'text-green-600' },
+                      { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
+                    ]"/>
                   </td>
                 </tr>
               </tbody>
@@ -127,33 +88,25 @@
                 <div class="flex justify-between items-center">
                   <div>
                     <p class="text-xs font-medium text-gray-900">
-                      <router-link
-                        :to="`/invoices/${invoice.id}/show`"
-                        class="text-blue-600 hover:text-blue-800 hover:underline"
-                      >
+                      <router-link :to="`/invoices/${invoice.id}/show`" class="text-blue-600 hover:text-blue-800 hover:underline">
                         {{ invoice.invoice_number }}
                       </router-link>
                     </p>
                     <p class="text-xs text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</p>
                   </div>
-                  <DropdownButton
-                    button-text="Actions"
-                    :items="[
-                      { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}/show` },
-                      { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
-                      { label: 'Envoyer', action: () => openEmailModal(invoice.id, invoice.client?.email), colorClass: 'text-green-600' },
-                      { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice.id), colorClass: 'text-green-600' },
-                      { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
-                    ]"
-                  />
+                  <DropdownButton button-text="Actions" :items="[
+                    { label: 'Voir', type: 'router-link', to: `/invoices/${invoice.id}/show` },
+                    { label: 'Modifier', type: 'router-link', to: `/invoices/${invoice.id}/edit`, colorClass: 'text-yellow-600' },
+                    { label: 'Envoyer', action: () => openEmailModal(invoice.id, invoice.client?.email), colorClass: 'text-green-600' },
+                    { label: 'Télécharger PDF', action: () => $emit('download-pdf', invoice.id), colorClass: 'text-green-600' },
+                    { label: 'Supprimer', action: () => $emit('delete-invoice', invoice), colorClass: 'text-red-600' }
+                  ]"/>
                 </div>
                 <div class="mt-2 space-y-1">
                   <p class="text-xs text-gray-900 font-medium">Client: {{ invoice.client?.name }}</p>
                   <p class="text-xs text-gray-500">Date: {{ formatDate(invoice.issue_date) }}</p>
                   <p class="text-xs font-medium text-gray-900">Montant: {{ invoice.total_ttc || 0 }}</p>
-                  <span
-                    class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
-                    :class="getStatusClass(invoice.status)">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="getStatusClass(invoice.status)">
                     {{ getStatusLabel(invoice.status) }}
                   </span>
                 </div>
@@ -167,44 +120,39 @@
           Page {{ currentPage }} sur {{ lastPage }}
         </div>
         <div class="flex space-x-1">
-          <button
-            :disabled="currentPage === 1"
-            @click="$emit('update-page', currentPage - 1)"
-            class="btn-secondary px-2 py-1 text-xs sm:text-sm rounded-md"
-          >
+          <button :disabled="currentPage === 1" @click="$emit('update-page', currentPage - 1)" class="btn-secondary px-2 py-1 text-xs sm:text-sm rounded-md">
             Précédent
           </button>
-          <button
-            :disabled="currentPage === lastPage"
-            @click="$emit('update-page', currentPage + 1)"
-            class="btn-primary px-2 py-1 text-xs sm:text-sm rounded-md"
-          >
+          <button :disabled="currentPage === lastPage" @click="$emit('update-page', currentPage + 1)" class="btn-primary px-2 py-1 text-xs sm:text-sm rounded-md">
             Suivant
           </button>
         </div>
       </div>
 
-      <EmailModal
-        v-if="showEmailModal"
-        :show="showEmailModal"
-        :loading="loading"
-        :default-email="selectedEmail || ''"
-        @send-email="handleSendEmail"
-        @close="showEmailModal = false"
-      />
+      <EmailModal v-if="showEmailModal" :show="showEmailModal" :loading="loading" :default-email="selectedEmail || ''" @send-email="handleSendEmail" @close="showEmailModal = false" />
+
+      <div>
+        <SpontaneousInvoiceModal v-if="invoicesStore.showSpontaneousModal" @close="invoicesStore.showSpontaneousModal = false" @save="handleSpontaneousInvoice"/>
+      </div>
+
     </div>
   </div>
+
 </template>
 
 <script setup lang="ts">
-import { computed, defineProps, defineEmits, ref } from 'vue'
+import { computed, defineProps, defineEmits, ref, onMounted } from 'vue'
 import { DocumentTextIcon } from '@heroicons/vue/24/outline'
 import InvoiceFilters from './InvoiceFilters.vue'
 import type { Client } from '../../stores/clients'
 import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
+import { useClientStore } from '../../stores/clients'
+import { useTimesheetStore } from '../../stores/timesheets'
+import { useInvoiceStore } from '../../stores/invoices'
+import SpontaneousInvoiceModal from './SpontaneousInvoiceModal.vue'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
-
+import { FileText } from 'lucide-vue-next'
 import EmailModal from '../../components/invoices/EmailModal.vue'
 
 const props = defineProps<{
@@ -235,6 +183,21 @@ const currentPage = computed(() => props.currentPage)
 const lastPage = computed(() => props.lastPage)
 const total = computed(() => props.total)
 
+const invoicesStore = useInvoiceStore()
+const clientsStore = useClientStore()
+const timesheetsStore = useTimesheetStore()
+
+const handleSpontaneousInvoice = async (invoiceData: any) => {
+  try {
+    await invoicesStore.createSpontaneousInvoice(invoiceData)
+    invoicesStore.showSpontaneousModal = false
+    await invoicesStore.fetchInvoices() // Rafraîchir la liste après création
+  } catch (error) {
+    console.error('Erreur lors de la création de la facture spontanée:', error)
+    // Afficher une alerte ou un message à l'utilisateur si nécessaire
+  }
+}
+
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
     day: 'numeric',
@@ -251,6 +214,12 @@ const getStatusClass = (status: string) => {
     overdue: 'bg-red-100 text-red-800'
   }
   return classes[status as keyof typeof classes] || classes.draft
+}
+
+const markAsPaid = async (invoice: Invoice) => {
+  if (invoice.id && confirm('Marquer cette facture comme payée ?')) {
+    await invoicesStore.markAsPaid(invoice.id)
+  }
 }
 
 const getStatusLabel = (status: string) => {
@@ -270,6 +239,13 @@ const openEmailModal = (invoiceId: number, email: string | undefined) => {
 }
 
 const handleSendEmail = () => {
-
+  // Logique d'envoi d'email à implémenter
 }
+
+onMounted(async () => {
+  await Promise.all([
+    invoicesStore.fetchInvoices(),
+    clientsStore.fetchClients()
+  ])
+})
 </script>
