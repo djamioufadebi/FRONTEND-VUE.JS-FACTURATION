@@ -1,7 +1,14 @@
 <template>
-  <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-4">
-    <!-- Bouton pour ouvrir/fermer les filtres -->
-    <div class="flex items-center justify-end gap-2">
+  <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-1">
+    <!-- Zone de recherche doit être reduite et boutons -->
+    <div class="flex items-start justify-end gap-2">
+      <input
+        v-model="globalSearch"
+        type="text"
+        placeholder="Rechercher..."
+        class="form-input text-[14px] w-full sm:max-w-xs z-8"
+        @input="applyGlobalSearch"
+      />
       <button
         ref="filterButton"
         @click.stop="toggleFilterPanel"
@@ -137,6 +144,47 @@
             </div>
           </div>
         </div>
+
+        <!-- Sous-catégorie Client -->
+        <div class="accordion-item">
+          <button
+            class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
+            :aria-expanded="activeAccordion === 'client'"
+            @click.stop="setActiveAccordion('client')"
+          >
+            Client
+            <span class="transition-transform duration-300" :class="{ 'rotate-180': activeAccordion === 'client' }">
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-5"
+              >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+              </svg>
+            </span>
+          </button>
+          <div
+            class="accordion-content w-full overflow-hidden transition-[height] duration-300"
+            :class="{ 'hidden': activeAccordion !== 'client' }"
+          >
+            <div class="p-3">
+              <div class="grid grid-cols-1 gap-3">
+                <div>
+                  <label class="form-label text-[12px]">Client</label>
+                  <select v-model="clientFilter" class="form-input text-[14px] py-2" @change="applyFilters">
+                    <option value="">Tous</option>
+                    <option v-for="client in clientsStore.clients" :key="client.id" :value="client.id">
+                      {{ client.name }}
+                    </option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -146,13 +194,17 @@
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue';
 import { debounce } from 'lodash';
 import { useTimesheetStore } from '../../stores/timesheets';
+import { useClientStore } from '../../stores/clients'; // Ajout du store des clients
 
 const timesheetStore = useTimesheetStore();
+const clientsStore = useClientStore(); // Initialisation du store des clients
 
 const periodFilter = ref('current');
 const statusFilter = ref('');
+const clientFilter = ref(''); // Nouveau filtre pour le client
 const customStartDate = ref('');
 const customEndDate = ref('');
+const globalSearch = ref(''); // Champ de recherche globale
 const isFilterPanelOpen = ref(false);
 const activeAccordion = ref<string | null>(null);
 const filterButton = ref<HTMLElement | null>(null);
@@ -176,6 +228,7 @@ const isValidEndDate = computed(() => {
 const applyFilters = () => {
   const filters: Record<string, string> = {};
   if (statusFilter.value) filters['status'] = statusFilter.value;
+  if (clientFilter.value) filters['client_id'] = clientFilter.value; // Filtre par client
   if (periodFilter.value === 'custom' && customStartDate.value && customEndDate.value && isValidStartDate.value && isValidEndDate.value) {
     filters['start_date'] = customStartDate.value;
     filters['end_date'] = customEndDate.value;
@@ -212,11 +265,19 @@ const validateAndApplyFilters = () => {
   }
 };
 
+const applyGlobalSearch = debounce(() => {
+  const filters: Record<string, string> = {};
+  if (globalSearch.value) filters['search'] = globalSearch.value; // Filtre global
+  timesheetStore.fetchTimesheets(filters);
+}, 300);
+
 const resetFilters = () => {
   periodFilter.value = 'current';
   statusFilter.value = '';
+  clientFilter.value = ''; // Réinitialisation du filtre client
   customStartDate.value = '';
   customEndDate.value = '';
+  globalSearch.value = ''; // Réinitialisation de la recherche globale
   if (isFilterPanelOpen.value) {
     toggleFilterPanel();
   }
@@ -244,8 +305,21 @@ const handleOutsideClick = (event: MouseEvent) => {
   }
 };
 
-// Ajout des écouteurs d'événements
-onMounted(() => {
+// Chargement initial des clients
+onMounted(async () => {
+  await clientsStore.fetchClients({
+    searchQuery: '',
+    statusFilter: '',
+    dateFilter: '',
+    contractDateFilter: '',
+    contractEndDateFilter: '',
+    hourlyRateFilter: null,
+    currencyFilter: '',
+    cityFilter: '',
+    postalCodeFilter: '',
+    countryFilter: '',
+    typeFilter: ''
+  }, 1, 50); // Ajustez les paramètres selon vos besoins
   document.addEventListener('click', handleOutsideClick);
 });
 
@@ -254,7 +328,7 @@ onUnmounted(() => {
 });
 
 watch(
-  [periodFilter, statusFilter, customStartDate, customEndDate],
+  [periodFilter, statusFilter, clientFilter, customStartDate, customEndDate],
   debounce(() => {
     validateAndApplyFilters();
   }, 300)

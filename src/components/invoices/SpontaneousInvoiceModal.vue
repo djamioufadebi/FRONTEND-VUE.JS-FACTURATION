@@ -216,7 +216,7 @@ import { X } from 'lucide-vue-next'
 import { Plus } from 'lucide-vue-next'
 import { useClientStore } from '../../stores/clients'
 import { useInvoiceStore } from '../../stores/invoices'
-import type { InvoiceLine } from '../../stores/invoices'
+import type { InvoiceItem } from '../../stores/invoices'
 import { useToastStore } from '../../stores/toast'
 
 const toastStore = useToastStore()
@@ -270,7 +270,7 @@ const form = reactive({
   date_to: '',
   frequency: 'weekly' as 'weekly' | 'monthly',
   include_taxes: true,
-  lines: [] as InvoiceLine[]
+  lines: [] as InvoiceItem[]
 })
 
 const newClient = reactive({
@@ -298,7 +298,7 @@ const isInvoiceValid = computed(() => {
   return !isNaN(hourlyRate) && hourlyRate > 0 && !isNaN(weeklyHours) && weeklyHours >= 0
 })
 
-const subtotal = computed(() => form.lines[0]?.total_amount || 0)
+const subtotal = computed(() => form.lines[0]?.total || 0)
 const taxes = computed(() => {
   const result = invoicesStore.calculateTaxes(subtotal.value)
   return {
@@ -362,7 +362,7 @@ const generateInvoice = () => {
     description: `Services pour ${selectedClient.value.name} (${form.frequency === 'weekly' ? 'semaine' : 'mois'})`,
     quantity,
     unit_price: unitPrice,
-    total_amount: totalAmount
+    total: totalAmount
   }]
 
   calculateDateTo()

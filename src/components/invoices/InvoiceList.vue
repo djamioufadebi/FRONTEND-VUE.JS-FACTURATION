@@ -185,7 +185,7 @@ const total = computed(() => props.total)
 
 const invoicesStore = useInvoiceStore()
 const clientsStore = useClientStore()
-const timesheetsStore = useTimesheetStore()
+//const timesheetsStore = useTimesheetStore()
 
 const handleSpontaneousInvoice = async (invoiceData: any) => {
   try {
@@ -216,11 +216,6 @@ const getStatusClass = (status: string) => {
   return classes[status as keyof typeof classes] || classes.draft
 }
 
-const markAsPaid = async (invoice: Invoice) => {
-  if (invoice.id && confirm('Marquer cette facture comme payée ?')) {
-    await invoicesStore.markAsPaid(invoice.id)
-  }
-}
 
 const getStatusLabel = (status: string) => {
   const labels = {
@@ -237,6 +232,12 @@ const openEmailModal = (invoiceId: number, email: string | undefined) => {
   selectedEmail.value = email || ''
   showEmailModal.value = true
 }
+
+//const markAsPaid = async (invoice: Invoice) => {
+ // if (invoice.id && confirm('Marquer cette facture comme payée ?')) {
+ //   await invoicesStore.markAsPaid(invoice.id)
+ // }
+//}
 
 const handleSendEmail = () => {
   // Logique d'envoi d'email à implémenter
