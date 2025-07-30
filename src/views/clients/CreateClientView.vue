@@ -110,28 +110,6 @@
                 <p v-if="errors.hourly_rate" id="hourly_rate-error" class="mt-1 text-sm text-red-600">{{ errors.hourly_rate }}</p>
               </div>
               <div>
-                <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-                <select
-                  id="currency"
-                  v-model="form.currency"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.currency }"
-                  aria-label="Devise du client (ex: EUR, CAD, XOF)"
-                  :aria-describedby="errors.currency ? 'currency-error' : undefined"
-                >
-                  <option value="">Sélectionner une devise</option>
-                  <option value="EUR">EUR</option>
-                  <option value="CAD">CAD</option>
-                  <option value="XOF">XOF</option>
-                </select>
-                <p class="text-xs text-gray-500 mt-1">Sélectionner la devise (EUR, CAD, XOF...)</p>
-                <p v-if="errors.currency" id="currency-error" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
-              </div>
-            </div>
-
-            <!-- Heures hebdomadaires et Date de contrat -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
                 <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Horaires hebdomadaires</label>
                 <input
                   id="weekly_working_hours"
@@ -146,6 +124,27 @@
                 />
                 <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error" class="mt-1 text-sm text-red-600">{{ errors.weekly_working_hours }}</p>
               </div>
+              <!-- <div>
+                <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
+                <select
+                  id="currency"
+                  v-model="form.currency"
+                  class="mt-1 form-input w-full"
+                  :class="{ 'border-red-500': errors.currency }"
+                  aria-label="Devise du client (ex: EUR, CAD, XOF)"
+                  :aria-describedby="errors.currency ? 'currency-error' : undefined"
+                >
+                  <option value="">Sélectionner une devise</option>
+                  <option value="CAD">CAD</option>
+                </select>
+                <p class="text-xs text-gray-500 mt-1">Sélectionner la devise (EUR, CAD, XOF...)</p>
+                <p v-if="errors.currency" id="currency-error" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
+              </div> -->
+            </div>
+
+            <!-- Heures hebdomadaires et Date de contrat -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
               <div>
                 <label for="contract_start_date" class="block text-sm font-medium text-gray-700">Date début de contrat</label>
                 <input
@@ -159,10 +158,7 @@
                 />
                 <p v-if="errors.contract_start_date" id="contract_start_date-error" class="mt-1 text-sm text-red-600">{{ errors.contract_start_date }}</p>
               </div>
-            </div>
 
-            <!-- Code postal, Ville et Pays -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
                 <input
@@ -176,6 +172,12 @@
                 />
                 <p v-if="errors.postal_code" id="postal_code-error" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
               </div>
+
+            </div>
+
+            <!-- Code postal, Ville et Pays -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+
               <div>
                 <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
                 <input
@@ -189,10 +191,7 @@
                 />
                 <p v-if="errors.city" id="city-error" class="mt-1 text-sm text-red-600">{{ errors.city }}</p>
               </div>
-            </div>
 
-            <!-- Pays et Statut -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
                 <input
@@ -206,6 +205,11 @@
                 />
                 <p v-if="errors.country" id="country-error" class="mt-1 text-sm text-red-600">{{ errors.country }}</p>
               </div>
+
+            </div>
+
+            <!-- Pays et Statut -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700">Statut</label>
                 <div class="flex space-x-6">
@@ -290,7 +294,7 @@ const form = ref<Partial<Client>>({
   status: 'active',
   user_id: undefined,
   hourly_rate: undefined,
-  currency: '',
+  currency: 'CAD',
   contract_start_date: '',
   weekly_working_hours: undefined,
 });

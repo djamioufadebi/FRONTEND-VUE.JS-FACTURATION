@@ -1,22 +1,20 @@
 <template>
   <div class="relative p-4 rounded-lg shadow flex flex-col gap-3 mt-3" @click="handleOutsideClick">
     <!-- Ligne avec champ de recherche et boutons -->
-    <div class="flex flex-col sm:flex-row gap-2 items-start justify-between">
-      <!-- Champ de recherche -->
-      <div class="relative w-full sm:max-w-xs z-10">
-        <div class="relative">
-          <input
-            v-model="filters.search_query"
-            type="text"
-            placeholder="Numéro, client..."
-            class="pl-12 pr-3 py-2 form-input text-[14px]"
-            @input="debounceSearch"
-          />
+    <div class="flex flex-col sm:flex-row gap-2 items-start justify-end">
+      <!-- Conteneur des boutons à droite (avec champ de recherche) -->
+      <div class="flex items-start gap-2 z-20">
+        <div class="relative w-full sm:max-w-xs z-10">
+          <div class="relative">
+            <input
+              v-model="filters.search_query"
+              type="text"
+              placeholder="Numéro, client..."
+              class="pl-6 pr-3 py-0 form-input text-[14px]"
+              @input="debounceSearch"
+            />
+          </div>
         </div>
-      </div>
-
-      <!-- Conteneur des boutons à droite -->
-      <div class="flex gap-2 z-20">
         <!-- Bouton Filtres -->
         <button
           ref="filterButton"

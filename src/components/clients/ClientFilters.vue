@@ -1,23 +1,21 @@
 <template>
   <div class="relative p-3 flex flex-col gap-4 mt-2" @click="handleOutsideClick">
-    <div class="flex flex-col sm:flex-row gap-4 items-start">
-      <!-- Champ de recherche -->
-      <div class="relative flex-1 min-w-0 z-10">
-        <input
-          v-model="searchQuery"
-          type="text"
-          id="searchQuery"
-          placeholder="Rechercher..."
-          class="pl-10 pr-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-          :class="{ 'border-red-500': errors.searchQuery }"
-          aria-label="Rechercher un client"
-          @input="debounceEmit"
-        />
-        <p v-if="errors.searchQuery" class="mt-1 text-xs text-red-600">{{ errors.searchQuery }}</p>
-      </div>
-
-      <!-- Bouton Filtres -->
-      <div class="relative z-20">
+    <div class="flex flex-col sm:flex-row gap-4 items-end justify-end">
+      <!-- Bouton Filtres (avec champ de recherche) -->
+      <div class="relative z-20 flex items-end gap-4">
+        <div class="relative flex-1 min-w-0 sm:w-1/3 sm:flex-shrink-0 z-10">
+          <input
+            v-model="searchQuery"
+            type="text"
+            id="searchQuery"
+            placeholder="Rechercher..."
+            class="pl-8 pr-1 py-1 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+            :class="{ 'border-red-500': errors.searchQuery }"
+            aria-label="Rechercher un client"
+            @input="debounceEmit"
+          />
+          <p v-if="errors.searchQuery" class="mt-1 text-xs text-red-600">{{ errors.searchQuery }}</p>
+        </div>
         <button
           @click.stop="toggleFilterPanel"
           class="btn-secondary flex items-center gap-2"

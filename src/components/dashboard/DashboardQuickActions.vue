@@ -4,7 +4,7 @@
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-blue-100 rounded-lg flex items-center justify-center mr-3">
-            <ClockIcon class="h-6 w-6 text-blue-600" />
+            <ClockIcon class="h-6 w-6 text-blue-800" />
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Temps cette semaine</p>
@@ -17,7 +17,7 @@
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-green-100 rounded-lg flex items-center justify-center mr-3">
-            <BoltIcon class="h-6 w-6 text-green-600" />
+            <BoltIcon class="h-6 w-6 text-green-800" />
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Facture rapide</p>
@@ -30,7 +30,7 @@
       <div class="card-body">
         <div class="flex items-center">
           <div class="h-10 w-10 bg-red-100 rounded-lg flex items-center justify-center mr-3">
-            <PlusIcon class="h-6 w-6 text-red-600" />
+            <PlusIcon class="h-6 w-6 text-red-700" />
           </div>
           <div>
             <p class="text-sm font-medium text-gray-600">Nouvelle dépense</p>

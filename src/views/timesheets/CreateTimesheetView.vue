@@ -66,33 +66,39 @@
 
     <!-- Client Selection -->
     <div class="client-selection-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4">
-      <div class="flex justify-between items-center mb-2 sm:mb-3">
+      <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-3 mb-2 sm:mb-3">
         <h3 class="section-title text-xs sm:text-sm font-semibold text-gray-900">Clients actifs</h3>
+        <div class="w-full sm:w-1/2">
+          <input
+            v-model="clientSearch"
+            type="text"
+            placeholder="Rechercher un client..."
+            class="w-full px-2 sm:px-3 py-1 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all mb-2 sm:mb-0"
+          />
+        </div>
       </div>
       <div v-if="clientsStore.loading" class="text-center py-2 sm:py-3">Chargement des clients...</div>
       <div v-else-if="clientsStore.error" class="text-center py-2 sm:py-3 text-red-500">{{ clientsStore.error }}</div>
       <div v-else-if="!clientsStore.clients || clientsStore.clients.length === 0" class="text-center py-2 sm:py-3 text-gray-500">Aucun client disponible</div>
-      <div v-else class="clients-grid grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-3 gap-2 sm:gap-3">
-        <div
-          v-for="client in clientsStore.clients"
-          :key="client.id"
-          @click="selectClient(client.id)"
-          :class="[
-            'client-card p-1 sm:p-2 border border-gray-200 rounded-lg cursor-pointer hover:border-blue-300 hover:bg-blue-50 transition-all duration-200',
-            selectedClientIds.includes(client.id) ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-200' : ''
-          ]"
+      <div v-else class="client-selection-container">
+        <select
+          v-model="selectedClientIds"
+          multiple
+          @change="handleClientSelectionFromDropdown"
+          class="w-full px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all h-32 sm:h-40 overflow-y-auto"
         >
-          <div class="client-info flex justify-between items-center">
-            <div class="space-y-0.5 sm:space-y-1">
-              <div class="client-name font-medium text-xs sm:text-sm text-gray-900">{{ client.name }}</div>
-              <div class="client-rate text-xs text-green-600">{{ formatCurrency(client.hourly_rate || 0) }}/h</div>
-              <div class="client-hours text-xs text-gray-500">{{ client.weekly_working_hours || 0 }}h/semaine</div>
-            </div>
-            <div v-if="selectedClientIds.includes(client.id)" class="selected-indicator w-3 sm:w-4 h-3 sm:h-4 bg-blue-600 text-white rounded-full flex items-center justify-center">
-              <Check class="w-2 sm:w-3 h-2 sm:h-3" />
-            </div>
-          </div>
-        </div>
+          <option v-for="client in filteredClients" :key="client.id" :value="client.id" :disabled="selectedClientIds.includes(client.id)">
+            {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
+          </option>
+        </select>
+        <button
+          @click="addSelectedClients"
+          :disabled="timesheetsStore.loading || clientsStore.loading || !selectedClientIds.length"
+          class="btn btn-primary mt-2 w-full sm:w-auto flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium"
+        >
+          <Plus class="w-3 sm:w-4 h-3 sm:h-4" />
+          Ajouter clients sélectionnés
+        </button>
       </div>
     </div>
 
@@ -207,10 +213,12 @@
     <div class="weekly-summary-card bg-white rounded-lg shadow p-2 sm:p-3">
       <h3 class="section-title text-xs sm:text-sm font-semibold text-gray-900 mb-2 sm:mb-3">Résumé de la semaine</h3>
       <div class="summary-grid grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 sm:gap-3">
+        <!-- Aide-moi à rendre cliquable cette partie pour permettre de cliquer pour se rediriger vers la liste de détails de chaque sommaire de chaque client -->
         <div
           v-for="(summary, clientId) in timesheetsStore.weeklyTotalByClient"
           :key="clientId"
           class="client-summary p-1 sm:p-2 border border-gray-200 rounded-lg hover:shadow transition-shadow duration-200"
+          @click="navigateToClientDetails(clientId)"
         >
           <div class="client-summary-header flex items-center gap-1 sm:gap-2 mb-1 sm:mb-2">
             <Building2 class="w-4 sm:w-5 h-4 sm:h-5 text-blue-600" />
@@ -297,11 +305,10 @@ import { format, subWeeks } from 'date-fns'
 import { fr } from 'date-fns/locale'
 import { Dialog } from '@headlessui/vue'
 import { DialogPanel } from '@headlessui/vue'
-import {  DialogTitle } from '@headlessui/vue'
-import {  TransitionChild } from '@headlessui/vue'
-import {   TransitionRoot } from '@headlessui/vue'
+import { DialogTitle } from '@headlessui/vue'
+import { TransitionChild } from '@headlessui/vue'
+import { TransitionRoot } from '@headlessui/vue'
 import { Trash2 } from 'lucide-vue-next'
-import { Check } from 'lucide-vue-next'
 import { Plus } from 'lucide-vue-next'
 import { Building2 } from 'lucide-vue-next'
 import { useTimesheetStore } from '../../stores/timesheets'
@@ -319,7 +326,7 @@ const globalComment = ref('')
 const clientSearch = ref('')
 const selectedClientIds = ref<number[]>([])
 
-const router = useRouter() // Initialisation du router
+const router = useRouter()
 
 interface TimesheetRow {
   client_id: number | null
@@ -328,7 +335,17 @@ interface TimesheetRow {
 
 const timesheetRows = ref<TimesheetRow[]>([])
 
-const filteredClients = computed(() => clientsStore.clients || [])
+const filteredClients = computed(() => {
+  if (!clientsStore.clients || !clientSearch.value) return clientsStore.clients || []
+  return clientsStore.clients.filter(client =>
+    client.name.toLowerCase().includes(clientSearch.value.toLowerCase())
+  )
+})
+
+
+const navigateToClientDetails = (clientId: number) => {
+  router.push({ name: 'TimesheetDetail', params: { id: clientId } });
+};
 
 const selectClient = (clientId: number) => {
   if (!selectedClientIds.value.includes(clientId)) {
@@ -498,12 +515,25 @@ const fetchData = async () => {
       typeFilter: ''
     }, 1, 50)
   ])
-  console.log('Fetched timesheets:', timesheetsStore.timesheets)
 }
 
 const formatCurrency = (amount: number) => {
   return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
 }
+
+const handleClientSelectionFromDropdown = () => {
+  // Placeholder, la logique est gérée par addSelectedClients
+};
+
+const addSelectedClients = () => {
+  selectedClientIds.value.forEach(clientId => {
+    if (!timesheetRows.value.some(row => row.client_id === clientId)) {
+      addTimesheetRowForClient(clientId);
+    }
+  });
+  // Réinitialiser la sélection après ajout (optionnel)
+  selectedClientIds.value = [];
+};
 
 onMounted(async () => {
   await fetchData()

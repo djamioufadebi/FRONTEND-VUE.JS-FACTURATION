@@ -8,7 +8,7 @@
             <p class="text-2xl font-bold text-gray-900">{{ clientsCount }}</p>
           </div>
           <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
-            <UsersIcon class="h-6 w-6 text-primary-600" />
+            <UsersIcon class="h-6 w-6 text-primary-800" />
           </div>
         </div>
       </div>
@@ -20,8 +20,8 @@
             <p class="text-sm font-medium text-gray-600">Factures</p>
             <p class="text-xl font-bold text-gray-900">{{ invoicesCount }}</p>
           </div>
-          <div class="h-12 w-12 bg-success-100 rounded-lg flex items-center justify-center">
-             <DocumentTextIcon class="h-6 w-6 text-success-600" />
+          <div class="h-12 w-12 bg-success-300 rounded-lg flex items-center justify-center">
+             <DocumentTextIcon class="h-6 w-6 text-success-800" />
           </div>
         </div>
       </div>

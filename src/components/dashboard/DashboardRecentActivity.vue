@@ -4,7 +4,7 @@
       <div class="card-header">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900">Factures récentes</h3>
-          <router-link to="Invoices" class="text-sm text-primary-600 hover:text-primary-500">
+          <router-link to="Invoices" class="text-sm text-primary-800 hover:text-primary-700">
             Voir tout
           </router-link>
         </div>
@@ -12,7 +12,7 @@
       <div class="card-body">
         <div v-if="recentInvoices.length === 0" class="text-center py-8">
           <p class="mt-2 text-sm text-gray-500">Aucune facture récente</p>
-          <router-link :to="{ name: 'CreateInvoice' }" class="mt-2 inline-flex items-center text-sm text-primary-400 hover:text-primary-300">
+          <router-link :to="{ name: 'CreateInvoice' }" class="mt-2 inline-flex items-center text-sm text-primary-800 hover:text-primary-600">
             Créer une facture
           </router-link>
         </div>
@@ -39,7 +39,7 @@
       <div class="card-header">
         <div class="flex items-center justify-between">
           <h3 class="text-lg font-medium text-gray-900">Dépenses récentes</h3>
-          <router-link :to="{ name: 'CreateExpense' }" class="text-sm text-primary-600 hover:text-primary-500">
+          <router-link :to="{ name: 'CreateExpense' }" class="text-sm text-primary-800 hover:text-primary-700">
             Voir tout
           </router-link>
         </div>
@@ -47,23 +47,28 @@
       <div class="card-body">
         <div v-if="recentExpenses.length === 0" class="text-center py-8">
           <p class="mt-2 text-sm text-gray-400">Aucune dépense récente</p>
-          <router-link :to="{name : 'CreateExpense'}" class="mt-2 inline-flex items-center text-sm text-primary-400 hover:text-primary-300">
+          <router-link :to="{name : 'CreateExpense'}" class="mt-2 inline-flex items-center text-sm text-primary-800 hover:text-primary-700">
             Ajouter une dépense
           </router-link>
         </div>
         <div v-else class="space-y-4">
-          <div v-for="expense in recentExpenses" :key="expense.id" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
-            <div>
-              <p class="font-sm text-gray-900">{{ expense.description }}</p>
-              <p class="text-sm text-gray-500">{{ expense.supplier || 'Fournisseur non spécifié' }}</p>
+            <div v-for="expense in recentExpenses" :key="expense.id" class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+
+                <div>
+                    <p class="font-sm text-gray-900">{{ expense.description }}</p>
+                    <p class="text-sm text-gray-500">{{ expense.supplier || 'Fournisseur non spécifié' }}</p>
+                </div>
+
+                <div class="text-right">
+
+                    <p class="font-sm text-gray-900">{{ expense.amount }} CAD</p>
+                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
+                    {{ expense.category }}
+                    </span>
+
+                </div>
+
             </div>
-            <div class="text-right">
-              <p class="font-sm text-gray-900">{{ expense.amount }} CAD</p>
-              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium">
-                {{ expense.category }}
-              </span>
-            </div>
-          </div>
         </div>
       </div>
     </div>

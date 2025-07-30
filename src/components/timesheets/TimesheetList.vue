@@ -8,12 +8,13 @@
         @click="navigateToCreate"
         class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out disabled:opacity-50"
         :disabled="loading"
-        aria-label="Créer une nouvelle feuille de temps">
+        aria-label="Créer une nouvelle feuille de temps"
+      >
         <PlusIcon class="h-5 w-5 mr-2" />
         Nouvelle Feuille
       </button>
     </div>
-    <div class="p-4 sm:p-6">
+    <div class="p-1 sm:p-6">
       <!-- Permanent Filters Section -->
       <div class="bg-gray-50 p-4 rounded-lg shadow-sm mb-6">
         <TimesheetFilters />
@@ -32,7 +33,8 @@
         <button
           @click="$emit('create-new-timesheet')"
           class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
-          aria-label="Créer une feuille de temps">
+          aria-label="Créer une feuille de temps"
+        >
           Créer une feuille de temps
         </button>
       </div>
@@ -46,9 +48,6 @@
                 </th>
                 <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Heures totales
-                </th>
-                <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
-                  Heures facturables
                 </th>
                 <th class="px-3 py-1 text-left text-xs font-normal text-gray-500 uppercase tracking-wider">
                   Montant
@@ -78,9 +77,6 @@
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
                   {{ timesheet.total_hours }}h
-                </td>
-                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
-                  {{ timesheet.is_billable ? timesheet.total_hours : 0 }}h
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap text-xs font-medium text-gray-900">
                   {{ formatCurrency(timesheet.is_billable ? timesheet.total_amount : 0) }}
@@ -173,7 +169,7 @@ defineProps<{
     is_billable: boolean
     total_amount: number
     status: string
-    client?: { hourly_rate?: number }
+    client: { hourly_rate?: number; name?: string }
     entries: TimesheetEntry[]
   }[]
   loading: boolean
@@ -208,4 +204,5 @@ const downloadPDF = (timesheetId: number) => {
 const generateInvoice = (timesheet: any) => {
   emit('generate-invoice', timesheet)
 }
+
 </script>

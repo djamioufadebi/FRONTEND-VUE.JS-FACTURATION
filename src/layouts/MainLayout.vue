@@ -1,11 +1,12 @@
 <template>
-    <main class="flex-1 p-5 overflow-y-auto custom-scrollbar">
-      <div class="max-w-7xl mx-auto">
+  <main class="flex-1 overflow-y-auto custom-scrollbar">
+    <div class="px-4 sm:px-4 lg:px-6 py-4 sm:py-4 lg:py-6">
+      <div class="max-w-xs sm:max-w-md md:max-w-2xl lg:max-w-4xl xl:max-w-7xl mx-auto">
         <router-view />
       </div>
-    </main>
-  </template>
+    </div>
+  </main>
+</template>
 
-  <script setup lang="ts">
-
-  </script>
+<script setup lang="ts">
+</script>

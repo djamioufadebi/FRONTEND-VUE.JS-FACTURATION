@@ -1,113 +1,126 @@
 <template>
-  <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-4">
-    <!-- Ligne avec champ de recherche et collapse des filtres -->
-    <div class="flex flex-col sm:flex-row gap-3 items-start">
-      <!-- Champ de recherche hors collapse -->
-      <div class="relative flex-1 ">
-        <div class="relative">
-          <input
-            v-model="searchQuery"
-            type="text"
-            placeholder="Description, fournisseur..."
-            class="pl-10 form-input"
-            @input="applyFilters"
-          />
+  <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-4" @click="handleOutsideClick">
+    <!-- Ligne avec champ de recherche et boutons -->
+    <div class="flex flex-col sm:flex-row gap-2 items-start justify-end">
+      <!-- Conteneur des boutons à droite (avec champ de recherche) -->
+      <div class="flex items-start gap-2 z-20">
+        <div class="relative w-full sm:max-w-xs z-5">
+          <div class="relative">
+            <input
+              v-model="searchQuery"
+              type="text"
+              placeholder="Description, fournisseur..."
+              class="pl-5 form-input"
+              @input="applyFilters"
+            />
+          </div>
         </div>
+        <!-- Bouton Filtres -->
+        <button
+          ref="filterButton"
+          @click.stop="toggleFilterPanel"
+          class="btn-secondary flex items-center gap-1 text-[14px] px-3 py-2"
+          :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            fill="none"
+            viewBox="0 0 24 24"
+            stroke-width="1.5"
+            stroke="currentColor"
+            class="size-5"
+          >
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+          </svg>
+          Filtres
+        </button>
+
+        <!-- Bouton Réinitialiser -->
+        <button @click="resetFilters" class="btn-secondary text-[14px] px-3 py-2">Réinitialiser</button>
       </div>
+    </div>
 
-      <!-- Collapse des filtres flottant -->
-      <div class="flex-1 min-w-0 z-20">
-        <details class="group relative">
-          <summary
-            class="flex items-center justify-between border-b border-gray-300 pb-1 text-gray-700 transition-colors hover:border-gray-400 hover:text-gray-900 [&::-webkit-details-marker]:hidden"
-          >
-            <span class="text-sm font-medium">Filtres</span>
-            <span class="transition-transform group-open:-rotate-180">
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 20 20"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-              >
-                <path
-                  fill-rule="evenodd"
-                  d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                  clip-rule="evenodd"
-                />
-              </svg>
-            </span>
-          </summary>
-
-          <div
-            class="absolute top-full left-0 w-full divide-y divide-gray-300 rounded border border-gray-300 bg-white shadow-lg mt-2 p-4 z-30 transition-all duration-300 ease-in-out group-open:max-h-96 group-open:opacity-100 group-closed:max-h-0 group-closed:opacity-0 overflow-y-auto"
-          >
-            <!-- Sous-catégorie Date -->
-            <details class="group relative">
-              <summary
-                class="flex items-center justify-between px-4 py-3 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
-              >
-                <span class="text-sm font-medium">Date</span>
-                <span class="transition-transform group-open:-rotate-180">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    class="size-5"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </span>
-              </summary>
-              <div class="p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-2 gap-6">
+    <!-- Panneau flottant des filtres -->
+    <div
+      v-if="isFilterPanelOpen"
+      ref="filterPanel"
+      class="absolute top-16 right-2 z-50 bg-white p-3 rounded-lg shadow-lg w-full max-w-md max-h-[60vh]"
+      :class="{ 'opacity-0 scale-95': !isFilterPanelOpen, 'opacity-100 scale-100': isFilterPanelOpen }"
+      @click.stop
+      style="transition: opacity 0.4s ease-out, transform 0.4s ease-out;"
+    >
+      <div class="h-full overflow-y-auto">
+        <div class="accordion divide-y divide-gray-200">
+          <!-- Sous-catégorie Date -->
+          <div class="accordion-item">
+            <button
+              class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
+              :aria-expanded="activeAccordion === 'date'"
+              @click.stop="setActiveAccordion('date')"
+            >
+              Date
+              <span class="transition-transform duration-300" :class="{ 'rotate-180': activeAccordion === 'date' }">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="size-5"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="accordion-content w-full overflow-hidden transition-[height] duration-300"
+              :class="{ 'hidden': activeAccordion !== 'date' }"
+            >
+              <div class="p-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="form-label">Date de début</label>
-                    <input v-model="startDate" type="date" class="form-input" @change="applyFilters" />
+                    <label class="form-label text-[12px]">Date de début</label>
+                    <input v-model="startDate" type="date" class="form-input text-[14px] py-2" @change="applyFilters" />
                   </div>
                   <div>
-                    <label class="form-label">Date de fin</label>
-                    <input v-model="endDate" type="date" class="form-input" @change="applyFilters" />
+                    <label class="form-label text-[12px]">Date de fin</label>
+                    <input v-model="endDate" type="date" class="form-input text-[14px] py-2" @change="applyFilters" />
                   </div>
                 </div>
               </div>
-            </details>
+            </div>
+          </div>
 
-            <!-- Sous-catégorie Statut -->
-            <details class="group relative">
-              <summary
-                class="flex items-center justify-between px-4 py-3 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
-              >
-                <span class="text-sm font-medium">Statut</span>
-                <span class="transition-transform group-open:-rotate-180">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    class="size-5"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </span>
-              </summary>
-              <div class="p-4">
-                <div class="grid grid-cols-1 gap-6">
+          <!-- Sous-catégorie Statut -->
+          <div class="accordion-item">
+            <button
+              class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
+              :aria-expanded="activeAccordion === 'status'"
+              @click.stop="setActiveAccordion('status')"
+            >
+              Statut
+              <span class="transition-transform duration-300" :class="{ 'rotate-180': activeAccordion === 'status' }">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="size-5"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="accordion-content w-full overflow-hidden transition-[height] duration-300"
+              :class="{ 'hidden': activeAccordion !== 'status' }"
+            >
+              <div class="p-3">
+                <div class="grid grid-cols-1 gap-3">
                   <div>
-                    <label class="form-label">Statut</label>
-                    <select v-model="statusFilter" class="form-input" @change="applyFilters">
+                    <label class="form-label text-[12px]">Statut</label>
+                    <select v-model="statusFilter" class="form-input text-[14px] py-2" @change="applyFilters">
                       <option value="">Tous</option>
                       <option v-for="status in statuses" :key="status" :value="status">
                         {{ statusLabels[status] || status }}
@@ -116,56 +129,59 @@
                   </div>
                 </div>
               </div>
-            </details>
+            </div>
+          </div>
 
-            <!-- Sous-catégorie Montant -->
-            <details class="group relative">
-              <summary
-                class="flex items-center justify-between px-4 py-3 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
-              >
-                <span class="text-sm font-medium">Montant</span>
-                <span class="transition-transform group-open:-rotate-180">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    class="size-5"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </span>
-              </summary>
-              <div class="p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
+          <!-- Sous-catégorie Montant -->
+          <div class="accordion-item">
+            <button
+              class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
+              :aria-expanded="activeAccordion === 'amount'"
+              @click.stop="setActiveAccordion('amount')"
+            >
+              Montant
+              <span class="transition-transform duration-300" :class="{ 'rotate-180': activeAccordion === 'amount' }">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="size-5"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="accordion-content w-full overflow-hidden transition-[height] duration-300"
+              :class="{ 'hidden': activeAccordion !== 'amount' }"
+            >
+              <div class="p-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                   <div>
-                    <label class="form-label">Montant Min</label>
+                    <label class="form-label text-[12px]">Montant Min</label>
                     <input
                       v-model.number="amountMin"
                       type="number"
                       placeholder="Min"
-                      class="form-input"
+                      class="form-input text-[14px] py-2"
                       @change="applyFilters"
                     />
                   </div>
                   <div>
-                    <label class="form-label">Montant Max</label>
+                    <label class="form-label text-[12px]">Montant Max</label>
                     <input
                       v-model.number="amountMax"
                       type="number"
                       placeholder="Max"
-                      class="form-input"
+                      class="form-input text-[14px] py-2"
                       @change="applyFilters"
                     />
                   </div>
                   <div>
-                    <label class="form-label">Devise</label>
-                    <select v-model="currencyFilter" class="form-input" @change="applyFilters">
+                    <label class="form-label text-[12px]">Devise</label>
+                    <select v-model="currencyFilter" class="form-input text-[14px] py-2" @change="applyFilters">
                       <option value="">Toutes</option>
                       <option v-for="currency in currencies" :key="currency" :value="currency">
                         {{ currency }}
@@ -174,36 +190,39 @@
                   </div>
                 </div>
               </div>
-            </details>
+            </div>
+          </div>
 
-            <!-- Sous-catégorie Autres -->
-            <details class="group relative">
-              <summary
-                class="flex items-center justify-between px-4 py-3 text-gray-700 transition-colors hover:text-gray-900 [&::-webkit-details-marker]:hidden"
-              >
-                <span class="text-sm font-medium">Autres</span>
-                <span class="transition-transform group-open:-rotate-180">
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    fill="none"
-                    viewBox="0 0 20 20"
-                    stroke-width="1.5"
-                    stroke="currentColor"
-                    class="size-5"
-                  >
-                    <path
-                      fill-rule="evenodd"
-                      d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z"
-                      clip-rule="evenodd"
-                    />
-                  </svg>
-                </span>
-              </summary>
-              <div class="p-4">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <!-- Sous-catégorie Autres -->
+          <div class="accordion-item">
+            <button
+              class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
+              :aria-expanded="activeAccordion === 'others'"
+              @click.stop="setActiveAccordion('others')"
+            >
+              Autres
+              <span class="transition-transform duration-300" :class="{ 'rotate-180': activeAccordion === 'others' }">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke-width="1.5"
+                  stroke="currentColor"
+                  class="size-5"
+                >
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+                </svg>
+              </span>
+            </button>
+            <div
+              class="accordion-content w-full overflow-hidden transition-[height] duration-300"
+              :class="{ 'hidden': activeAccordion !== 'others' }"
+            >
+              <div class="p-3">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label class="form-label">Catégorie</label>
-                    <select v-model="categoryFilter" class="form-input" @change="applyFilters">
+                    <label class="form-label text-[12px]">Catégorie</label>
+                    <select v-model="categoryFilter" class="form-input text-[14px] py-2" @change="applyFilters">
                       <option value="">Toutes les catégories</option>
                       <option v-for="category in expenseStore.categories" :key="category.id" :value="category.id">
                         {{ category.name }}
@@ -211,34 +230,29 @@
                     </select>
                   </div>
                   <div>
-                    <label class="form-label">Fournisseur</label>
+                    <label class="form-label text-[12px]">Fournisseur</label>
                     <input
                       v-model="supplierFilter"
                       type="text"
                       placeholder="Entrez un fournisseur"
-                      class="form-input"
+                      class="form-input text-[14px] py-2"
                       @input="applyFilters"
                     />
                   </div>
                   <div v-if="isAdmin">
-                    <label class="form-label">ID Utilisateur</label>
+                    <label class="form-label text-[12px]">ID Utilisateur</label>
                     <input
                       v-model.number="userIdFilter"
                       type="number"
                       placeholder="ID Utilisateur"
-                      class="form-input"
+                      class="form-input text-[14px] py-2"
                       @change="applyFilters"
                     />
                   </div>
                 </div>
               </div>
-            </details>
+            </div>
           </div>
-        </details>
-
-        <!-- Bouton Réinitialiser en dehors du collapse -->
-        <div class="mt-4">
-          <button @click="resetFilters" class="btn-secondary">Réinitialiser</button>
         </div>
       </div>
     </div>
@@ -275,7 +289,7 @@ const statusLabels: Record<Status, string> = {
   rejected: 'Rejeté'
 };
 
-const currencies = ['USD', 'EUR', 'GBP', 'XOF', 'CAD'];
+const currencies = ['USD', 'CAD'];
 
 const isAdmin = computed(() => {
   if (!authStore.isInitialized) return false;
@@ -283,6 +297,11 @@ const isAdmin = computed(() => {
   console.log('Roles disponibles dans isAdmin:', roles);
   return Array.isArray(roles) && roles.includes('admin');
 });
+
+const isFilterPanelOpen = ref(false);
+const activeAccordion = ref<string | null>(null);
+const filterButton = ref<HTMLElement | null>(null);
+const filterPanel = ref<HTMLElement | null>(null);
 
 const applyFilters = () => {
   const filters: Record<string, any> = {
@@ -312,7 +331,31 @@ const resetFilters = () => {
   startDate.value = '';
   endDate.value = '';
   userIdFilter.value = null;
+  if (isFilterPanelOpen.value) {
+    toggleFilterPanel();
+  }
   applyFilters();
+};
+
+const toggleFilterPanel = () => {
+  isFilterPanelOpen.value = !isFilterPanelOpen.value;
+  if (!isFilterPanelOpen.value) {
+    activeAccordion.value = null;
+  }
+};
+
+const setActiveAccordion = (key: string) => {
+  activeAccordion.value = activeAccordion.value === key ? null : key;
+};
+
+const handleOutsideClick = (event: MouseEvent) => {
+  if (isFilterPanelOpen.value && filterPanel.value) {
+    const panel = filterPanel.value;
+    const isFilterButtonClick = filterButton.value?.contains(event.target as Node);
+    if (!panel.contains(event.target as Node) && !isFilterButtonClick) {
+      toggleFilterPanel();
+    }
+  }
 };
 
 watch(
@@ -322,3 +365,27 @@ watch(
   }, 300)
 );
 </script>
+
+<style scoped>
+.accordion {
+  @apply divide-y divide-gray-200;
+}
+.accordion-item {
+  @apply py-2;
+}
+.accordion-toggle {
+  @apply w-full text-[14px] font-medium text-gray-700 hover:text-gray-900;
+}
+.accordion-content {
+  @apply w-full;
+}
+.form-input {
+  @apply w-full px-3 py-2 border border-gray-300 rounded text-[14px] focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+.form-label {
+  @apply block text-[12px] font-medium text-gray-500 mb-1;
+}
+.btn-secondary {
+  @apply bg-gray-200 text-gray-700 hover:bg-gray-300 rounded px-3 py-2 transition-colors;
+}
+</style>
