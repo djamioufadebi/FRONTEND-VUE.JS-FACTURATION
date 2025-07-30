@@ -13,9 +13,9 @@
         <button @click="startEditing" class="edit-btn p-1 rounded-full bg-gray-100 hover:bg-blue-100 text-blue-600 transition-colors" title="Modifier">
           <Edit class="w-4 h-4" />
         </button>
-        <button @click="deleteEntryCell" class="delete-btn p-1 rounded-full bg-gray-100 hover:bg-red-100 text-red-600 transition-colors" title="Supprimer">
+        <!-- <button @click="deleteEntryCell" class="delete-btn p-1 rounded-full bg-gray-100 hover:bg-red-100 text-red-600 transition-colors" title="Supprimer">
           <Trash2 class="w-4 h-4" />
-        </button>
+        </button> -->
       </div>
     </div>
 
@@ -61,7 +61,7 @@
             />
           </div>
         </div>
-        <div class="form-group">
+        <!-- <div class="form-group">
           <label class="form-label block text-xs font-medium text-gray-700">Montant</label>
           <input
             v-model="form.total"
@@ -69,8 +69,8 @@
             class="form-input w-full px-2 py-1 text-xs border border-gray-300 bg-gray-100 rounded-md cursor-not-allowed"
             readonly
           />
-        </div>
-        <div class="form-group">
+        </div>-->
+        <!-- <div class="form-group">
           <label class="flex items-center">
             <input
               v-model="form.is_billable"
@@ -79,7 +79,7 @@
             />
             <span class="ml-1 text-xs text-gray-700">Facturable</span>
           </label>
-        </div>
+        </div> -->
         <div class="form-actions flex justify-end gap-2">
           <button type="submit" class="save-btn flex items-center px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all" :disabled="saving">
             <Save class="w-4 h-4 mr-1" />
@@ -98,7 +98,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch, computed } from 'vue'
 import { Edit } from 'lucide-vue-next'
-import { Trash2 } from 'lucide-vue-next'
+/* import { Trash2 } from 'lucide-vue-next' */
 import { Plus } from 'lucide-vue-next'
 import { Save } from 'lucide-vue-next'
 import { X } from 'lucide-vue-next'
@@ -226,12 +226,11 @@ const saveEntry = async () => {
   }
 }
 
-const deleteEntryCell = () => {
+/* const deleteEntryCell = () => {
   if (props.entry?.id && confirm('Êtes-vous sûr de vouloir supprimer cette entrée ?')) {
-    // Suppression locale uniquement, pas d'appel au serveur
-    emit('delete', props.entry.id) // Émet l'événement pour informer le parent
+    emit('delete', props.entry.id)
   }
-}
+} */
 
 const formatTime = (time: string) => time ? time.slice(0, 5) : ''
 const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)

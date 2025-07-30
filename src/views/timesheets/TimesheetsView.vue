@@ -82,19 +82,25 @@ const mappedTimesheets = computed((): {
   is_billable: boolean
   total_amount: number
   status: string
-  client?:  { hourly_rate?: number | undefined; }
+  client: { hourly_rate?: number; name?: string }
   entries: TimesheetEntry[]
 }[] => {
-  return timesheetStore.timesheets.map(timesheet => ({
-    id: timesheet.id,
-    date: timesheet.date,
-    total_hours: timesheet.total_hours,
-    is_billable: timesheet.is_billable,
-    total_amount: timesheet.total_amount,
-    status: timesheet.status,
-    client: timesheet.client ? { hourly_rate: parseFloat(timesheet.client.hourly_rate || '0') } : undefined,
-    entries: timesheet.entries
-  }))
+  return timesheetStore.timesheets.map(timesheet => {
+    const client = timesheet.client || { hourly_rate: '0', name: 'Inconnu' }
+    return {
+      id: timesheet.id,
+      date: timesheet.date,
+      total_hours: timesheet.total_hours,
+      is_billable: timesheet.is_billable,
+      total_amount: timesheet.total_amount,
+      status: timesheet.status,
+      client: {
+        hourly_rate: client.hourly_rate ? parseFloat(client.hourly_rate) : 0,
+        name: client.name || 'Client inconnu'
+      },
+      entries: timesheet.entries
+    }
+  })
 })
 
 const generateInvoice = async (timesheet: any) => {
