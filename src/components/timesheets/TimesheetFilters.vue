@@ -71,11 +71,25 @@
                 </div>
                 <div v-if="periodFilter === 'custom'">
                   <label class="form-label text-[12px]">Date de début</label>
-                  <input v-model="customStartDate" type="date" class="form-input text-[14px] py-2" @change="applyFilters" />
+                  <input
+                    v-model="customStartDate"
+                    type="date"
+                    class="form-input text-[14px] py-2"
+                    :class="{ 'border-red-500': !isValidStartDate }"
+                    @change="validateAndApplyFilters"
+                  />
+                  <p v-if="!isValidStartDate" class="text-[10px] text-red-500 mt-1">Date de début invalide ou postérieure à la fin</p>
                 </div>
                 <div v-if="periodFilter === 'custom'">
                   <label class="form-label text-[12px]">Date de fin</label>
-                  <input v-model="customEndDate" type="date" class="form-input text-[14px] py-2" @change="applyFilters" />
+                  <input
+                    v-model="customEndDate"
+                    type="date"
+                    class="form-input text-[14px] py-2"
+                    :class="{ 'border-red-500': !isValidEndDate }"
+                    @change="validateAndApplyFilters"
+                  />
+                  <p v-if="!isValidEndDate" class="text-[10px] text-red-500 mt-1">Date de fin invalide ou antérieure au début</p>
                 </div>
               </div>
             </div>
@@ -129,7 +143,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue';
+import { ref, watch, onMounted, onUnmounted, computed } from 'vue';
 import { debounce } from 'lodash';
 import { useTimesheetStore } from '../../stores/timesheets';
 
@@ -144,10 +158,25 @@ const activeAccordion = ref<string | null>(null);
 const filterButton = ref<HTMLElement | null>(null);
 const filterPanel = ref<HTMLElement | null>(null);
 
+// Validation des dates
+const isValidStartDate = computed(() => {
+  if (!customStartDate.value) return true;
+  const start = new Date(customStartDate.value);
+  const end = customEndDate.value ? new Date(customEndDate.value) : new Date();
+  return !isNaN(start.getTime()) && start <= end;
+});
+
+const isValidEndDate = computed(() => {
+  if (!customEndDate.value) return true;
+  const end = new Date(customEndDate.value);
+  const start = customStartDate.value ? new Date(customStartDate.value) : new Date(0);
+  return !isNaN(end.getTime()) && end >= start;
+});
+
 const applyFilters = () => {
   const filters: Record<string, string> = {};
   if (statusFilter.value) filters['status'] = statusFilter.value;
-  if (periodFilter.value === 'custom' && customStartDate.value && customEndDate.value) {
+  if (periodFilter.value === 'custom' && customStartDate.value && customEndDate.value && isValidStartDate.value && isValidEndDate.value) {
     filters['start_date'] = customStartDate.value;
     filters['end_date'] = customEndDate.value;
   } else {
@@ -171,6 +200,16 @@ const applyFilters = () => {
     }
   }
   timesheetStore.fetchTimesheets(filters);
+};
+
+const validateAndApplyFilters = () => {
+  if (periodFilter.value === 'custom' && customStartDate.value && customEndDate.value) {
+    if (isValidStartDate.value && isValidEndDate.value) {
+      applyFilters();
+    }
+  } else {
+    applyFilters();
+  }
 };
 
 const resetFilters = () => {
@@ -205,10 +244,19 @@ const handleOutsideClick = (event: MouseEvent) => {
   }
 };
 
+// Ajout des écouteurs d'événements
+onMounted(() => {
+  document.addEventListener('click', handleOutsideClick);
+});
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleOutsideClick);
+});
+
 watch(
   [periodFilter, statusFilter, customStartDate, customEndDate],
   debounce(() => {
-    applyFilters();
+    validateAndApplyFilters();
   }, 300)
 );
 </script>

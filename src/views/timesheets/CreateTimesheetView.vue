@@ -347,12 +347,12 @@ const navigateToClientDetails = (clientId: number) => {
   router.push({ name: 'TimesheetDetail', params: { id: clientId } });
 };
 
-const selectClient = (clientId: number) => {
+/* const selectClient = (clientId: number) => {
   if (!selectedClientIds.value.includes(clientId)) {
     selectedClientIds.value.push(clientId)
     addTimesheetRowForClient(clientId)
   }
-}
+} */
 
 const addTimesheetRowForClient = (clientId: number) => {
   if (!timesheetRows.value.some(row => row.client_id === clientId)) {

@@ -82,7 +82,7 @@ const mappedTimesheets = computed((): {
   is_billable: boolean
   total_amount: number
   status: string
-  client?: { hourly_rate?: number }
+  client?:  { hourly_rate?: number | undefined; }
   entries: TimesheetEntry[]
 }[] => {
   return timesheetStore.timesheets.map(timesheet => ({
