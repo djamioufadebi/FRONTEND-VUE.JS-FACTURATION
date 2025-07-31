@@ -241,13 +241,4 @@ defineProps<{
   }
 }>()
 
-
-
-const formatCurrency = (amount: number) => {
-  return amount ? new Intl.NumberFormat('fr-CA', {
-    style: 'currency',
-    currency: 'CAD',
-    minimumFractionDigits: 2
-  }).format(amount) : '0.00'
-}
 </script>
