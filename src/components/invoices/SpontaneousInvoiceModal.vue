@@ -368,7 +368,7 @@ const generateInvoice = () => {
   calculateDateTo()
 }
 
-const saveInvoice = async () => {
+/* const saveInvoice = async () => {
   if (!selectedClient.value || !form.client_id || !isInvoiceValid.value) {
     error.value = 'Veuillez sélectionner un client avec un taux horaire et un horaire hebdomadaire valides'
     return
@@ -402,6 +402,44 @@ const saveInvoice = async () => {
     emit('close')
   } catch (err) {
     error.value = 'Erreur lors de la création de la facture'
+    console.error('Erreur lors de l\'enregistrement de la facture:', err)
+    form.lines = []
+  } finally {
+    saving.value = false
+  }
+} */
+
+const saveInvoice = async () => {
+  if (!selectedClient.value || !form.client_id || !isInvoiceValid.value || saving.value) {
+    error.value = 'Veuillez sélectionner un client avec un taux horaire et un horaire hebdomadaire valides ou attendre la fin de l\'enregistrement'
+    return
+  }
+
+  try {
+    saving.value = true
+    error.value = ''
+
+    const invoiceData = {
+      client_id: parseInt(form.client_id),
+      invoice_date: form.invoice_date,
+      due_date: form.due_date,
+      date_from: form.invoice_date,
+      date_to: form.date_to,
+      status: 'draft' as const,
+      lines: form.lines,
+      include_taxes: form.include_taxes,
+      subtotal: subtotal.value,
+      total_ttc: total.value,
+    }
+
+    const newInvoice = await invoicesStore.createSpontaneousInvoice(invoiceData)
+    if (newInvoice) {
+      emit('save', newInvoice)
+      toastStore.showToast('Facture spontanée créée avec succès !', 'success')
+      emit('close')
+    }
+  } catch (err) {
+    error.value = 'Erreur lors de la création de la facture: ' + (err instanceof Error ? err.message : String(err))
     console.error('Erreur lors de l\'enregistrement de la facture:', err)
     form.lines = []
   } finally {

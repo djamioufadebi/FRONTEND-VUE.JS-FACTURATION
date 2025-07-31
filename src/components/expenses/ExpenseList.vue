@@ -152,7 +152,8 @@ import ScannerView from './ScannerView.vue'
 
 const showCameraModal = ref(false)
 const expenseStore = useExpenseStore()
-const { deleteExpense, formatDate } = useExpenseView()
+const { deleteExpense} = useExpenseView()
+const {  formatDate } = useExpenseView()
 
 const filteredExpenses = computed(() => expenseStore.expenses)
 

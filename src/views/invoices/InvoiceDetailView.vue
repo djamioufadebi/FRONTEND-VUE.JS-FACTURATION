@@ -10,11 +10,15 @@
       @download-pdf="downloadPDF"
       @show-email-modal="showEmailModal = true"
     />
-    <InvoicePreview :invoice="invoice" />
+    <div>
+      <InvoicePreview v-if="!isSpontaneous" :invoice="invoice" />
+      <SpontaneousInvoicePreview v-else :invoice="invoice" />
+    </div>
     <InvoiceActions
       :invoice="invoice"
       @mark-as-sent="markAsSent"
-      @mark-as-paid="markAsPaid"/>
+      @mark-as-paid="markAsPaid"
+    />
 
     <EmailModal
       v-if="showEmailModal"
@@ -22,7 +26,8 @@
       :loading="invoiceStore.loading"
       :default-email="invoice.client?.email"
       @send-email="handleSendEmail"
-      @close="showEmailModal = false"/>
+      @close="showEmailModal = false"
+    />
   </div>
 
   <div v-else class="text-center py-8">
@@ -39,6 +44,7 @@ import { useRoute } from 'vue-router'
 import { useInvoiceStore } from '../../stores/invoices'
 import InvoiceDetailHeader from '../../components/invoices/InvoiceDetailHeader.vue'
 import InvoicePreview from '../../components/invoices/InvoicePreview.vue'
+import SpontaneousInvoicePreview from '../../components/invoices/SpontaneousInvoicePreview.vue'
 import InvoiceActions from '../../components/invoices/InvoiceActions.vue'
 import EmailModal from '../../components/invoices/EmailModal.vue'
 
@@ -47,6 +53,10 @@ const invoiceStore = useInvoiceStore()
 const showEmailModal = ref(false)
 
 const invoice = computed(() => invoiceStore.currentInvoice)
+
+const isSpontaneous = computed(() => {
+  return invoice.value?.spontaneous ?? false
+})
 
 onMounted(async () => {
   const invoiceId = parseInt(route.params.id as string)
@@ -68,21 +78,7 @@ const downloadPDF = async () => {
 }
 
 const handleSendEmail = async () => {
-  // La logique est maintenant gérée dans EmailModal
 }
-
-/* const exportReport = async (format: string) => {
-  const blob = await invoiceStore.exportReport(format)
-  if (blob) {
-    const link = document.createElement('a')
-    link.href = window.URL.createObjectURL(blob)
-    link.download = `rapport-${format}-${new Date().toISOString().split('T')[0]}.${format}`
-    link.click()
-    window.URL.revokeObjectURL(link.href)
-  } else if (invoiceStore.error) {
-    alert(invoiceStore.error)
-  }
-} */
 
 const markAsSent = async () => {
   const success = await invoiceStore.markAsSent(invoice.value?.id || 0)

@@ -40,9 +40,10 @@
               <thead class="bg-gray-50">
                 <tr>
                   <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Facture</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
                   <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Client</th>
-                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
-                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Montant</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">HT</th>
+                  <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">TTC</th>
                   <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Statut</th>
                   <th scope="col" class="px-4 py-2 text-right text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
@@ -56,10 +57,19 @@
                     <div class="text-xs sm:text-sm text-gray-500">Échéance: {{ formatDate(invoice.due_date) }}</div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
+                    <span class="inline-flex items-center px-2 py-1 rounded-full text-xs sm:text-sm font-medium"
+                          :class="{
+                            'bg-blue-100 text-blue-800': !invoice.spontaneous,
+                            'bg-yellow-100 text-yellow-800': invoice.spontaneous
+                          }">
+                      {{ invoice.spontaneous==true ? "Spontané": "simple"  }}
+                    </span>
+                  </td>
+                  <td class="px-4 py-3 whitespace-nowrap">
                     <div class="text-xs sm:text-sm text-gray-900 font-medium">{{ invoice.client?.name }}</div>
                   </td>
-                  <td class="px-4 py-3 whitespace-nowrap text-xs sm:text-sm text-gray-500">
-                    {{ formatDate(invoice.issue_date) }}
+                  <td class="px-4 py-3 whitespace-nowrap">
+                    <div class="text-xs sm:text-sm font-medium text-gray-900">{{ invoice.total_ht || 0 }}</div>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
                     <div class="text-xs sm:text-sm font-medium text-gray-900">{{ invoice.total_ttc || 0 }}</div>
@@ -104,10 +114,16 @@
                 </div>
                 <div class="mt-2 space-y-1">
                   <p class="text-xs text-gray-900 font-medium">Client: {{ invoice.client?.name }}</p>
-                  <p class="text-xs text-gray-500">Date: {{ formatDate(invoice.issue_date) }}</p>
                   <p class="text-xs font-medium text-gray-900">Montant: {{ invoice.total_ttc || 0 }}</p>
                   <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium" :class="getStatusClass(invoice.status)">
                     {{ getStatusLabel(invoice.status) }}
+                  </span>
+                  <span class="inline-flex items-center px-2 py-1 rounded-full text-xs font-medium"
+                        :class="{
+                          'bg-blue-100 text-blue-800': !invoice.spontaneous,
+                          'bg-yellow-100 text-yellow-800': invoice.spontaneous
+                        }">
+                    {{ invoice.spontaneous==true ? "Spontané": "simple"  }}
                   </span>
                 </div>
               </div>
@@ -137,7 +153,6 @@
 
     </div>
   </div>
-
 </template>
 
 <script setup lang="ts">
@@ -148,7 +163,6 @@ import type { Client } from '../../stores/clients'
 import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
 import { useClientStore } from '../../stores/clients'
-//import { useTimesheetStore } from '../../stores/timesheets'
 import { useInvoiceStore } from '../../stores/invoices'
 import SpontaneousInvoiceModal from './SpontaneousInvoiceModal.vue'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
@@ -185,7 +199,6 @@ const total = computed(() => props.total)
 
 const invoicesStore = useInvoiceStore()
 const clientsStore = useClientStore()
-//const timesheetsStore = useTimesheetStore()
 
 const handleSpontaneousInvoice = async (invoiceData: any) => {
   try {
@@ -194,7 +207,6 @@ const handleSpontaneousInvoice = async (invoiceData: any) => {
     await invoicesStore.fetchInvoices() // Rafraîchir la liste après création
   } catch (error) {
     console.error('Erreur lors de la création de la facture spontanée:', error)
-    // Afficher une alerte ou un message à l'utilisateur si nécessaire
   }
 }
 
@@ -216,7 +228,6 @@ const getStatusClass = (status: string) => {
   return classes[status as keyof typeof classes] || classes.draft
 }
 
-
 const getStatusLabel = (status: string) => {
   const labels = {
     draft: 'Brouillon',
@@ -232,12 +243,6 @@ const openEmailModal = (invoiceId: number, email: string | undefined) => {
   selectedEmail.value = email || ''
   showEmailModal.value = true
 }
-
-//const markAsPaid = async (invoice: Invoice) => {
- // if (invoice.id && confirm('Marquer cette facture comme payée ?')) {
- //   await invoicesStore.markAsPaid(invoice.id)
- // }
-//}
 
 const handleSendEmail = () => {
   // Logique d'envoi d'email à implémenter

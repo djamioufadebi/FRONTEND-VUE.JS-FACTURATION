@@ -8,11 +8,13 @@ export interface InvoiceItem {
   description: string
   quantity: number
   unit_price: number
+
   total: number
 }
 export interface Invoice {
   user_id: number
   total_ttc: number
+  total_ht: number
   id: number
   invoice_number: string
   invoice_date: string
@@ -34,6 +36,7 @@ export interface Invoice {
   created_at: string
   updated_at: string
   include_taxes?: boolean
+  spontaneous?: boolean
 }
 
 export const useInvoiceStore = defineStore('invoices', () => {
