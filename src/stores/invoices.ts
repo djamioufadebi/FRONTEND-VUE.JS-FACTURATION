@@ -8,7 +8,11 @@ export interface InvoiceItem {
   description: string
   quantity: number
   unit_price: number
-
+  date_from?: string
+  date_to?: string
+  hours?: string
+  rate?: string
+  total_amount?: number
   total: number
 }
 export interface Invoice {
@@ -23,6 +27,9 @@ export interface Invoice {
     id: number
     name: string
     email: string
+    phone: string
+    address: string
+    city: string
   }
   issue_date: string
   due_date: string
@@ -32,6 +39,9 @@ export interface Invoice {
   tax_amount: number
   total: number
   notes?: string
+  period_start?: string
+  period_end?: string
+
   lines: InvoiceItem[]
   created_at: string
   updated_at: string

@@ -1,6 +1,7 @@
 <template>
-  <div class="relative p-3 flex flex-col gap-4 mt-2" @click="handleOutsideClick">
-    <div class="flex flex-col sm:flex-row gap-4 items-end justify-end">
+  <div class="relative p-3 flex flex-col gap-4 mt-2 dark:text-white" @click="handleOutsideClick">
+    <div class="flex flex-col sm:flex-row gap-4 items-end justify-end dark:hover:text-gray-300
+hover:bg-gray-400 ">
       <!-- Bouton Filtres (avec champ de recherche) -->
       <div class="relative z-20 flex items-end gap-4">
         <div class="relative flex-1 min-w-0 sm:w-1/3 sm:flex-shrink-0 z-10">

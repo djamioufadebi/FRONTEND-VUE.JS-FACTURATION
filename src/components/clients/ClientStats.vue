@@ -5,22 +5,22 @@
       </div>
       <div class="card-body">
         <div v-if="stats " class="space-y-4">
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-500">Factures totales</span>
+          <div class="flex items-center justify-between dark:text-white">
+            <span class="text-sm font-medium text-gray-500 dark:text-white">Factures totales</span>
             <span class="text-lg font-bold text-gray-900">{{ stats.total_invoices }}</span>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-500">Montant total</span>
+          <div class="flex items-center justify-between dark:text-white">
+            <span class="text-sm font-medium text-gray-500 dark:text-white">Montant total</span>
             <span class="text-lg font-bold text-gray-900">{{ stats.total_amount.toFixed(2) }} {{ client.currency || '' }}</span>
           </div>
           <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-500">Dernière facture</span>
+            <span class="text-sm font-medium text-gray-500 dark:text-white">Dernière facture</span>
             <span class="text-sm text-gray-900">
               {{ stats.last_invoice ? formatDate(stats.last_invoice.issue_date) : 'Aucune' }}
             </span>
           </div>
-          <div class="flex items-center justify-between">
-            <span class="text-sm font-medium text-gray-500">Feuilles de temps</span>
+          <div class="flex items-center justify-between dark:text-white">
+            <span class="text-sm font-medium text-gray-500vdark:text-white">Feuilles de temps</span>
             <span class="text-lg font-bold text-gray-900">{{ client.timesheets_count || 0 }}</span>
           </div>
         </div>

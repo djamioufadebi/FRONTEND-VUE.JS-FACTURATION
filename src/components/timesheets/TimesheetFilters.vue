@@ -1,6 +1,5 @@
 <template>
   <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-1">
-    <!-- Zone de recherche doit être reduite et boutons -->
     <div class="flex items-start justify-end gap-2">
       <input
         v-model="globalSearch"
@@ -29,8 +28,6 @@
       </button>
       <button @click="resetFilters" class="btn-secondary text-[14px] px-3 py-2">Réinitialiser</button>
     </div>
-
-    <!-- Panneau flottant des filtres -->
     <div
       v-if="isFilterPanelOpen"
       ref="filterPanel"
@@ -40,7 +37,6 @@
       style="transition: opacity 0.4s ease-out, transform 0.4s ease-out;"
     >
       <div class="accordion divide-y divide-gray-200">
-        <!-- Sous-catégorie Période -->
         <div class="accordion-item">
           <button
             class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
@@ -70,9 +66,11 @@
                 <div>
                   <label class="form-label text-[12px]">Période</label>
                   <select v-model="periodFilter" class="form-input text-[14px] py-2" @change="applyFilters">
-                    <option value="current">Semaine actuelle</option>
-                    <option value="last">Semaine dernière</option>
-                    <option value="month">Ce mois</option>
+                    <option value="">Tous</option>
+                    <option value="current_week">Semaine actuelle</option>
+                    <option value="last_week">Semaine dernière</option>
+                    <option value="current_month">Ce mois</option>
+                    <option value="last_month">Mois dernier</option>
                     <option value="custom">Personnalisée</option>
                   </select>
                 </div>
@@ -102,8 +100,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Sous-catégorie Statut -->
         <div class="accordion-item">
           <button
             class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
@@ -133,7 +129,7 @@
                 <div>
                   <label class="form-label text-[12px]">Statut</label>
                   <select v-model="statusFilter" class="form-input text-[14px] py-2" @change="applyFilters">
-                    <option value="">Tous</option>
+                    <option value="all">Tous</option>
                     <option value="draft">Brouillon</option>
                     <option value="submitted">Soumise</option>
                     <option value="approved">Approuvée</option>
@@ -144,8 +140,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Sous-catégorie Client -->
         <div class="accordion-item">
           <button
             class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
@@ -194,17 +188,17 @@
 import { ref, watch, onMounted, onUnmounted, computed } from 'vue';
 import { debounce } from 'lodash';
 import { useTimesheetStore } from '../../stores/timesheets';
-import { useClientStore } from '../../stores/clients'; // Ajout du store des clients
+import { useClientStore } from '../../stores/clients';
 
 const timesheetStore = useTimesheetStore();
-const clientsStore = useClientStore(); // Initialisation du store des clients
+const clientsStore = useClientStore();
 
-const periodFilter = ref('current');
+const periodFilter = ref('');
 const statusFilter = ref('');
-const clientFilter = ref(''); // Nouveau filtre pour le client
+const clientFilter = ref('');
 const customStartDate = ref('');
 const customEndDate = ref('');
-const globalSearch = ref(''); // Champ de recherche globale
+const globalSearch = ref('');
 const isFilterPanelOpen = ref(false);
 const activeAccordion = ref<string | null>(null);
 const filterButton = ref<HTMLElement | null>(null);
@@ -227,31 +221,15 @@ const isValidEndDate = computed(() => {
 
 const applyFilters = () => {
   const filters: Record<string, string> = {};
-  if (statusFilter.value) filters['status'] = statusFilter.value;
-  if (clientFilter.value) filters['client_id'] = clientFilter.value; // Filtre par client
+  if (statusFilter.value && statusFilter.value !== 'all') filters['status'] = statusFilter.value;
+  if (clientFilter.value) filters['client_id'] = clientFilter.value;
   if (periodFilter.value === 'custom' && customStartDate.value && customEndDate.value && isValidStartDate.value && isValidEndDate.value) {
     filters['start_date'] = customStartDate.value;
     filters['end_date'] = customEndDate.value;
-  } else {
-    const now = new Date();
-    const startOfWeek = new Date(now.setDate(now.getDate() - now.getDay())).toISOString().split('T')[0];
-    const startOfLastWeek = new Date(new Date(startOfWeek).getTime() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-    switch (periodFilter.value) {
-      case 'current':
-        filters['start_date'] = startOfWeek;
-        filters['end_date'] = new Date(startOfWeek).toISOString().split('T')[0];
-        break;
-      case 'last':
-        filters['start_date'] = startOfLastWeek;
-        filters['end_date'] = new Date(startOfLastWeek).toISOString().split('T')[0];
-        break;
-      case 'month':
-        filters['start_date'] = startOfMonth;
-        filters['end_date'] = new Date(now).toISOString().split('T')[0];
-        break;
-    }
+  } else if (periodFilter.value) {
+    filters['period'] = periodFilter.value;
   }
+  if (globalSearch.value) filters['search'] = globalSearch.value;
   timesheetStore.fetchTimesheets(filters);
 };
 
@@ -267,28 +245,24 @@ const validateAndApplyFilters = () => {
 
 const applyGlobalSearch = debounce(() => {
   const filters: Record<string, string> = {};
-  if (globalSearch.value) filters['search'] = globalSearch.value; // Filtre global
+  if (globalSearch.value) filters['search'] = globalSearch.value;
   timesheetStore.fetchTimesheets(filters);
 }, 300);
 
 const resetFilters = () => {
-  periodFilter.value = 'current';
+  periodFilter.value = '';
   statusFilter.value = '';
-  clientFilter.value = ''; // Réinitialisation du filtre client
+  clientFilter.value = '';
   customStartDate.value = '';
   customEndDate.value = '';
-  globalSearch.value = ''; // Réinitialisation de la recherche globale
-  if (isFilterPanelOpen.value) {
-    toggleFilterPanel();
-  }
+  globalSearch.value = '';
+  if (isFilterPanelOpen.value) toggleFilterPanel();
   applyFilters();
 };
 
 const toggleFilterPanel = () => {
   isFilterPanelOpen.value = !isFilterPanelOpen.value;
-  if (!isFilterPanelOpen.value) {
-    activeAccordion.value = null;
-  }
+  if (!isFilterPanelOpen.value) activeAccordion.value = null;
 };
 
 const setActiveAccordion = (key: string) => {
@@ -299,13 +273,10 @@ const handleOutsideClick = (event: MouseEvent) => {
   if (isFilterPanelOpen.value && filterPanel.value) {
     const panel = filterPanel.value;
     const isFilterButtonClick = filterButton.value?.contains(event.target as Node);
-    if (!panel.contains(event.target as Node) && !isFilterButtonClick) {
-      toggleFilterPanel();
-    }
+    if (!panel.contains(event.target as Node) && !isFilterButtonClick) toggleFilterPanel();
   }
 };
 
-// Chargement initial des clients
 onMounted(async () => {
   await clientsStore.fetchClients({
     searchQuery: '',
@@ -319,7 +290,7 @@ onMounted(async () => {
     postalCodeFilter: '',
     countryFilter: '',
     typeFilter: ''
-  }, 1, 50); // Ajustez les paramètres selon vos besoins
+  }, 1, 50);
   document.addEventListener('click', handleOutsideClick);
 });
 
@@ -327,12 +298,7 @@ onUnmounted(() => {
   document.removeEventListener('click', handleOutsideClick);
 });
 
-watch(
-  [periodFilter, statusFilter, clientFilter, customStartDate, customEndDate],
-  debounce(() => {
-    validateAndApplyFilters();
-  }, 300)
-);
+watch([periodFilter, statusFilter, clientFilter, customStartDate, customEndDate], debounce(() => validateAndApplyFilters(), 300));
 </script>
 
 <style scoped>
@@ -358,3 +324,4 @@ watch(
   @apply bg-gray-200 text-gray-700 hover:bg-gray-300 rounded px-3 py-2 transition-colors;
 }
 </style>
+

@@ -60,7 +60,7 @@
                 class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
                 >
                 <option value="">Sélectionner une devise</option>
-                <option value="CAD">CAD</option>
+                <option value="CAD" selected>CAD</option>
               </select>
             </div>
           </div>
@@ -166,6 +166,7 @@
         </form>
 
         <div v-else class="space-y-6">
+
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <dt class="text-sm font-medium text-gray-500">Nom</dt>

@@ -1,11 +1,12 @@
 
 <template>
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 dark:text-white">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 sm:gap-6">
         <!-- Titre et sous-titre -->
         <div>
           <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 leading-tight">{{ client.name }}</h1>
-          <p class="text-gray-600 mt-1 text-sm sm:text-base">Détails du client</p>
+          <p class="text-gray-600 mt-1 text-sm sm:text-base dark:hover:text-gray-300
+hover:bg-gray-100 ">Détails du client</p>
         </div>
 
         <!-- Boutons d'action -->

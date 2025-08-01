@@ -1,12 +1,12 @@
 <template>
-  <div class="card">
+  <div class="card dark:text-white">
     <div class="card-header">
       <div class="flex items-center justify-between">
-        <h3 class="text-base sm:text-lg font-semibold text-gray-900">
+        <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white dark:hover:text-gray-300">
           Liste des factures ({{ total }})
         </h3>
         <div>
-          <button @click="invoicesStore.showSpontaneousModal = true" class="btn btn-outline inline-flex items-center px-3 py-1.5 rounded-md bg-yellow-600 hover:bg-yellow-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 me-3">
+          <button @click="invoicesStore.showSpontaneousModal = true" class="btn btn-outline inline-flex items-center px-3 py-1.5 rounded-md bg-yellow-600 hover:bg-yellow-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 me-3 dark:text-white dark:hover:text-gray-300">
             <FileText class="w-4 h-4 mr-2" />
             Facture spontanée
           </button>
@@ -33,11 +33,11 @@
           <router-link to="/invoices/create" class="mt-2 btn-primary text-xs sm:text-sm">Ajouter</router-link>
         </div>
       </div>
-      <div v-else class="mb-2 pt-2">
+      <div v-else class="mb-2 pt-2 ">
         <div class="min-w-full divide-y divide-gray-100">
           <div class="hidden sm:block">
             <table class="min-w-full divide-y divide-gray-100">
-              <thead class="bg-gray-50">
+              <thead class="bg-gray-50 dark:text-white dark:hover:text-gray-300">
                 <tr>
                   <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Facture</th>
                   <th scope="col" class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Type</th>
@@ -48,7 +48,7 @@
                   <th scope="col" class="px-4 py-2 text-right text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
                 </tr>
               </thead>
-              <tbody class="bg-white divide-y divide-gray-100">
+              <tbody class="bg-white divide-y divide-gray-100 dark:text-white dark:hover:text-gray-400">
                 <tr v-for="invoice in invoices" :key="invoice.id" class="hover:bg-gray-50 transition-colors">
                   <td class="px-4 py-3 whitespace-nowrap">
                     <router-link :to="`/invoices/${invoice.id}/show`" class="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline">
@@ -92,7 +92,7 @@
               </tbody>
             </table>
           </div>
-          <div class="sm:hidden">
+          <div class="sm:hidden dark:text-white dark:hover:text-gray-300">
             <div v-for="invoice in invoices" :key="invoice.id" class="border-b border-gray-100 py-3">
               <div class="px-3">
                 <div class="flex justify-between items-center">

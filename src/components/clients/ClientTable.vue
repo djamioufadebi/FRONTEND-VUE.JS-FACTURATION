@@ -4,7 +4,7 @@
     <span class="ml-1 text-[10px] text-gray-600">Chargement...</span>
   </div>
 
-  <div v-else-if="filteredClients.length === 0" class="card-body text-center py-3">
+  <div v-else-if="filteredClients.length === 0" class="card-body text-center py-3 dark:text-white dark:bg-gray-500">
     <UsersIcon class="mx-auto h-6 w-6 text-gray-400" />
     <p class="mt-1 text-[12px] text-gray-900">Aucun client trouvé</p>
     <p class="text-[10px] text-gray-500">Ajoutez un client. Erreur: {{ error || 'Aucune erreur spécifique' }}</p>
@@ -13,8 +13,8 @@
     </router-link>
   </div>
 
-  <div v-else class="card-body">
-    <table class="min-w-full divide-y divide-gray-100 bg-white rounded-lg shadow-sm">
+  <div v-else class="card-body dark:text-white dark:bg-gray-500">
+    <table class="min-w-full divide-y divide-gray-100 bg-white rounded-lg shadow-sm dark:text-white dark:hover:text-gray-300 dark:bg-gray-500">
       <thead class="bg-gray-50">
 
         <tr>
@@ -38,7 +38,7 @@
             </th>
         </tr>
       </thead>
-      <tbody class="divide-y divide-gray-100">
+      <tbody class="divide-y divide-gray-100 dark:text-white dark:hover:text-gray-300 dark:bg-gray-500 ">
         <tr
           v-for="client in filteredClients"
           :key="client.id"
@@ -59,7 +59,7 @@
               </div>
             </div>
           </td>
-          <td class="px-1 py-1 whitespace-nowrap sm:table-cell hidden">
+          <td class="px-1 py-1 whitespace-nowrap sm:table-cell hidden dark:text-white">
             <div class="text-[12px] text-gray-900">{{ client.email || 'N/A' }}</div>
             <div class="text-[10px] text-gray-500">{{ client.phone || 'N/A' }}</div>
           </td>

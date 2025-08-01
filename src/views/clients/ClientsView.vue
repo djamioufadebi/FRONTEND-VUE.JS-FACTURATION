@@ -4,10 +4,10 @@
       <div class="card">
 
         <div class="card-header flex items-center justify-between flex-wrap gap-4">
-            <h3 class="text-lg font-medium text-gray-900">
+            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
                 Liste des clients ({{ clientStore.clientsCount }} / {{ clientStore.pagination.total }})
             </h3>
-            <router-link to="/clients/create" class="btn-primary">
+            <router-link to="/clients/create" class="btn-primary dark:text-white">
                 <PlusIcon class="h-5 w-5 mr-2" />
                 Ajouter
             </router-link>

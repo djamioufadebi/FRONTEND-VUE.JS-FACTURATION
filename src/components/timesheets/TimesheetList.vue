@@ -31,11 +31,11 @@
         <p class="mt-2 text-lg text-gray-900">Aucune feuille de temps</p>
         <p class="text-gray-500">Créez votre première feuille de temps</p>
         <button
-          @click="$emit('create-new-timesheet')"
+          @click="navigateToCreate"
           class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
           aria-label="Créer une feuille de temps"
         >
-          Créer une feuille de temps
+          Créer feuille de temps
         </button>
       </div>
       <div v-else class="overflow-x-auto">

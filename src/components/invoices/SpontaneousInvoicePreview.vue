@@ -44,8 +44,8 @@
         <div class="mb-6">
           <h4 class="text-lg font-semibold text-gray-800">Période :</h4>
           <div class="text-gray-700 space-x-2">
-            <span>Du :</span> <span class="font-medium">{{ (invoice.period?.from || invoice.period_start?.toISOString()) || '1-Jan-25' }}</span>
-            <span>Au :</span> <span class="font-medium">{{ (invoice.period?.to || invoice.period_end?.toISOString()) || '31-Jan-25' }}</span>
+            <span>Du :</span> <span class="font-medium">{{ invoice.period_start || '1-Jan-25' }}</span>
+            <span>Au :</span> <span class="font-medium">{{  invoice.period_end || '31-Jan-25' }}</span>
           </div>
         </div>
 
@@ -65,9 +65,9 @@
               <tr v-for="line in invoice.lines" :key="line.id" class="border-b border-gray-200 hover:bg-gray-50 transition-colors">
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_from) || 'N/A' }}</td>
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_to) || 'N/A' }}</td>
-                <td class="py-2 px-4 text-center text-gray-800">{{ line.hours || 0 }}</td>
-                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.rate || invoice.client?.hourly_rate) || '5.00 CAD' }}</td>
-                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount) || '0.00 CAD' }}</td>
+                <td class="py-2 px-4 text-center text-gray-800">{{ line.quantity || 0 }}</td>
+                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.rate || invoice.client?.hourly_rate) }}</td>
+                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount) }}</td>
               </tr>
             </tbody>
           </table>
@@ -79,7 +79,7 @@
           <div class="w-80 space-y-4">
             <div class="flex justify-between text-gray-700">
               <span>Sous-total HT :</span>
-              <span class="font-medium">{{ formatCurrency(invoice.total_ht || calculatedSubtotal) }} CAD</span>
+              <span class="font-medium">{{ formatCurrency(invoice.total_ht ) }} CAD</span>
             </div>
             <div class="flex justify-between text-gray-700">
               <span>TPS (5%) :</span>
@@ -111,14 +111,14 @@ const props = defineProps<{
     invoice_number?: string
     total_ttc?: number
     total_ht?: number
-    period_start?: Date
-    period_end?: Date
+    period_start?: string
+    period_end?: string
     notes?: string
     total_hours?: number
     issue_date?: string
     client?: { name?: string; address?: string; phone?: string; hourly_rate?: number; attention?: string; email?: string; city?: string }
     period?: { from?: string; to?: string }
-    lines?: { id?: number; date_from?: string; date_to?: string; hours?: number; rate?: number; total_amount?: number }[]
+    lines?: { id?: number; date_from?: string; date_to?: string; hours?: number; quantity?: number; rate?: number; total_amount?: number }[]
   }
 }>()
 

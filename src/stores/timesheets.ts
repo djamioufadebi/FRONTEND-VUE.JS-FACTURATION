@@ -172,33 +172,66 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   })
 
   const fetchTimesheets = async (filters: { date_from?: string; date_to?: string; status?: string; page?: number; limit?: number; client_id?: number; is_billable?: boolean; description?: string; global_comment?: string; start_time?: string; end_time?: string; sort_by?: string; sort_order?: string; per_page?: number } = {}) => {
-    loading.value = true
-    error.value = null
+    loading.value = true;
+    error.value = null;
     try {
       const params = new URLSearchParams({
         page: filters.page?.toString() || currentPage.value.toString(),
         per_page: filters.per_page?.toString() || perPage.value.toString(),
         ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== undefined))
-      })
-      const response = await api.get(`/timesheets?${params.toString()}`)
-      console.log('API response for fetchTimesheets:', response.data)
+      });
+      const response = await api.get(`/timesheets?${params.toString()}`);
+      console.log('API response for fetchTimesheets:', response.data);
       if (response.data && Array.isArray(response.data.data)) {
         timesheets.value = response.data.data.map((t: Timesheet) => ({
           ...t,
           total_amount: typeof t.total_amount === 'string' ? parseFloat(t.total_amount) || 0 : t.total_amount || 0
-        }))
+        }));
+        if (response.data.meta) {
+          currentPage.value = response.data.meta.current_page || currentPage.value;
+          perPage.value = response.data.meta.per_page || perPage.value;
+        }
       } else {
-        timesheets.value = []
-        console.warn('Unexpected response format for timesheets', response.data)
+        timesheets.value = [];
+        console.warn('Unexpected response format for timesheets', response.data);
       }
     } catch (err: any) {
-      console.log('Error fetching timesheets', { error: err.response?.data })
-      error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
-      timesheets.value = []
+      console.log('Error fetching timesheets', { error: err.response?.data });
+      error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps';
+      timesheets.value = [];
     } finally {
-      loading.value = false
+      loading.value = false;
     }
-  }
+  };
+
+/*     const fetchTimesheets = async (filters: { date_from?: string; date_to?: string; status?: string; page?: number; limit?: number; client_id?: number; is_billable?: boolean; description?: string; global_comment?: string; start_time?: string; end_time?: string; sort_by?: string; sort_order?: string; per_page?: number } = {}) => {
+        loading.value = true
+        error.value = null
+        try {
+            const params = new URLSearchParams({
+                page: filters.page?.toString() || currentPage.value.toString(),
+                per_page: filters.per_page?.toString() || perPage.value.toString(),
+                ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== undefined))
+            })
+            const response = await api.get(`/timesheets?${params.toString()}`)
+            console.log('API response for fetchTimesheets:', response.data.data)
+        if (response.data && Array.isArray(response.data.data)) {
+            timesheets.value = response.data.data.map((t: Timesheet) => ({
+            ...t,
+            total_amount: typeof t.total_amount === 'string' ? parseFloat(t.total_amount) || 0 : t.total_amount || 0
+            }))
+        } else {
+            timesheets.value = []
+            console.warn('Unexpected response format for timesheets', response.data)
+        }
+        } catch (err: any) {
+            console.log('Error fetching timesheets', { error: err.response?.data })
+            error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
+            timesheets.value = []
+        } finally {
+        loading.value = false
+        }
+    } */
 
   const fetchTimesheet = async (id: number): Promise<Timesheet | null> => {
     loading.value = true

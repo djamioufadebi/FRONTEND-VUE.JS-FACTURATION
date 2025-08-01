@@ -1,8 +1,8 @@
 <template>
     <div class="card">
       <div class="card-header">
-        <div class="flex items-center justify-between">
-          <h3 class="text-lg sm:text-xl font-medium text-gray-900">Factures récentes</h3>
+        <div class="flex items-center justify-between dark:text-white">
+          <h3 class="text-lg sm:text-xl font-medium text-gray-900 dark:text-white">Factures récentes</h3>
           <router-link  :to="`/invoices/create?client=${client.id}`" class="btn-primary">
             Nouvelle
           </router-link>
