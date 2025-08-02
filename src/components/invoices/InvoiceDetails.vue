@@ -19,7 +19,7 @@
           <p v-if="errors.invoice_number" class="mt-1 text-sm text-red-600">{{ errors.invoice_number }}</p>
         </div>
         <div>
-          <label for="issue_date" class="form-label">Date d'émission *</label>
+          <label for="issue_date" class="form-label">Date de début *</label>
           <input
             id="issue_date"
             v-model="form.issue_date"
@@ -31,7 +31,7 @@
           <p v-if="errors.issue_date" class="mt-1 text-sm text-red-600">{{ errors.issue_date }}</p>
         </div>
         <div>
-          <label for="due_date" class="form-label">Date d'échéance *</label>
+          <label for="due_date" class="form-label">Date de fin </label>
           <input
             id="due_date"
             v-model="form.due_date"
@@ -92,7 +92,6 @@ interface Client {
     first_name: string
     last_name: string
     email: string
-    // ... autres champs si nécessaires
     permissions: string[]
   }
 
@@ -135,35 +134,3 @@ const updateClientPreview = () => {
 
 watch(() => form.value.client_id, updateClientPreview, { immediate: true })
 </script>
-
-<!-- <script setup lang="ts">
-import { useClientStore } from '../../stores/clients'
-import { toRef, ref, watch } from 'vue'
-
-const clientStore = useClientStore()
-const props = defineProps<{
-  form: {
-    invoice_number: string
-    client_id: string
-    issue_date: string
-    due_date: string
-  }
-  errors: { [key: string]: string }
-}>()
-
-const emit = defineEmits(['update:form', 'update:errors'])
-const form = toRef(props, 'form')
-const selectedClient = ref<{ id: number; name: string; hourly_rate: number; currency: string; email: string } | null>(null)
-
-const updateClientPreview = () => {
-  if (form.value.client_id) {
-    selectedClient.value = clientStore.clients.find(c => c.id === parseInt(form.value.client_id)) || null
-  } else {
-    selectedClient.value = null
-  }
-}
-
-watch(() => form.value.client_id, updateClientPreview, { immediate: true })
-</script>
-
- -->

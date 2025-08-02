@@ -67,8 +67,8 @@ const updateTotals = () => {
 const validateForm = () => {
   errors.value = {}
   if (!form.client_id) errors.value.client_id = 'Veuillez sélectionner un client'
-  if (!form.issue_date) errors.value.issue_date = 'La date d\'émission est requise'
-  if (!form.due_date) errors.value.due_date = 'La date d\'échéance est requise'
+  if (!form.issue_date) errors.value.issue_date = 'La date de début est requise'
+  if (!form.due_date) errors.value.due_date = 'La date de fin est requise'
   if (new Date(form.due_date) < new Date(form.issue_date))
     errors.value.due_date = 'La date d\'échéance doit être postérieure à la date d\'émission'
   if (form.items.length === 0) errors.value.items = 'Ajoutez au moins une ligne à la facture'

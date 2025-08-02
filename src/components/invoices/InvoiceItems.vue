@@ -23,7 +23,7 @@
             <p v-if="errors[`items[${index}].description`]" class="mt-1 text-sm text-red-600">{{ errors[`items[${index}].description`] }}</p>
           </div>
           <div class="col-span-2">
-            <label class="form-label">Quantité</label>
+            <label class="form-label">Nombre d'heure</label>
             <input
               v-model.number="item.quantity"
               type="number"
@@ -35,7 +35,7 @@
             <p v-if="errors[`items[${index}].quantity`]" class="mt-1 text-sm text-red-600">{{ errors[`items[${index}].quantity`] }}</p>
           </div>
           <div class="col-span-2">
-            <label class="form-label">Prix unitaire</label>
+            <label class="form-label">Taux horaire</label>
             <input
               v-model.number="item.unit_price"
               type="number"
