@@ -56,7 +56,7 @@ const taxAmount = computed(() => invoiceStore.calculateTaxes(subtotal.value).tot
 const total = computed(() => subtotal.value + taxAmount.value)
 
 const updateTotals = () => {
-  form.items.forEach((item, index) => {
+  form.items.forEach((item) => {
     const client = clientStore.clients.find(c => c.id === parseInt(form.client_id))
     item.unit_price = client?.hourly_rate || 0
     item.total = item.hours * item.unit_price
