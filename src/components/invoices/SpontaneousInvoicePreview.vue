@@ -54,10 +54,10 @@
           <table class="w-full border-collapse" v-if="invoice.lines?.length">
             <thead class="bg-gray-50">
               <tr>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Date Début</th>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Date Fin</th>
-                <th class="py-2 px-4 text-center font-semibold text-gray-700 border-b border-gray-200">Heures/Jours</th>
-                <th class="py-2 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Taux</th>
+                <th class="py-2 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Date From</th>
+                <th class="py-2 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Date To</th>
+                <th class="py-2 px-4 text-center font-semibold text-gray-700 border-b border-gray-200">Hours/Days</th>
+                <th class="py-2 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Rate</th>
                 <th class="py-2 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Total</th>
               </tr>
             </thead>
@@ -66,7 +66,6 @@
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_from) || 'N/A' }}</td>
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_to) || 'N/A' }}</td>
                 <td class="py-2 px-4 text-center text-gray-800">{{ line.quantity || 0 }}</td>
-                <!-- line.rate || -->
                 <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency( invoice.client?.hourly_rate) }}</td>
                 <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount) }}</td>
               </tr>
