@@ -10,8 +10,8 @@ export interface InvoiceItem {
   unit_price: number
   date_from?: string
   date_to?: string
-  hours?: string
-  rate?: string
+  hours?: number | string;
+  rate?: number | string;
   total_amount?: number
   total: number
 }

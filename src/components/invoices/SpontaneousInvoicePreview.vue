@@ -66,7 +66,8 @@
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_from) || 'N/A' }}</td>
                 <td class="py-2 px-4 text-gray-800">{{ (line.date_to) || 'N/A' }}</td>
                 <td class="py-2 px-4 text-center text-gray-800">{{ line.quantity || 0 }}</td>
-                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.rate || invoice.client?.hourly_rate) }}</td>
+                <!-- line.rate || -->
+                <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency( invoice.client?.hourly_rate) }}</td>
                 <td class="py-2 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount) }}</td>
               </tr>
             </tbody>
@@ -118,9 +119,24 @@ const props = defineProps<{
     issue_date?: string
     client?: { name?: string; address?: string; phone?: string; hourly_rate?: number; attention?: string; email?: string; city?: string }
     period?: { from?: string; to?: string }
-    lines?: { id?: number; date_from?: string; date_to?: string; hours?: number; quantity?: number; rate?: number; total_amount?: number }[]
+    lines?: { id?: number; date_from?: string; date_to?: string; hours?: number | string; quantity?: number; rate?: number | string; total_amount?: number }[]
   }
 }>()
+/* const props = defineProps<{
+  invoice: {
+    invoice_number?: string
+    total_ttc?: number
+    total_ht?: number
+    period_start?: string
+    period_end?: string
+    notes?: string
+    total_hours?: number
+    issue_date?: string
+    client?: { name?: string; address?: string; phone?: string; hourly_rate?: number; attention?: string; email?: string; city?: string }
+    period?: { from?: string; to?: string }
+    lines?: { id?: number; date_from?: string; date_to?: string; hours?: number; quantity?: number; rate?: number; total_amount?: number }[]
+  }
+}>() */
 
 // Extraire invoice à partir des props
 const { invoice } = props

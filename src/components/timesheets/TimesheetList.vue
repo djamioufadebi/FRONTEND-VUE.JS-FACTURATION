@@ -91,19 +91,31 @@
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap text-right">
                   <div class="flex items-center justify-end space-x-2">
-                    <DropdownButton
-                      button-text="Actions"
-                      :items="[
-                        { label: 'Voir', type: 'router-link', to: `/timesheets/${timesheet.id}/show` },
-                        { label: 'Modifier', type: 'router-link', to: `/timesheets/${timesheet.id}/edit`, colorClass: 'text-yellow-600' },
-                        { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
-                        { label: 'Générer PDF', action: () => downloadPDF(timesheet.id), colorClass: 'text-blue-600' },
-                        ...(timesheet.status !== 'paid' && timesheet.is_billable && !timesheet.invoiced
-                          ? [{ label: 'Facturer', action: () => generateInvoice(timesheet), colorClass: 'text-green-600' }]
-                          : []),
-                      ]"
-                      class="w-28"
-                    />
+                     <DropdownButton
+                        button-text="Actions"
+                        :items="[
+                            { label: 'Voir', type: 'router-link', to: `/timesheets/${timesheet.id}/show` },
+                            { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
+                            ...(timesheet.status !== 'paid' && timesheet.is_billable && !timesheet.invoiced
+                            ? [{ label: 'Facturer', action: () => generateInvoice(timesheet), colorClass: 'text-green-600' }]
+                            : []),
+                        ]"
+                        class="w-28"
+                        />
+                    <!-- <DropdownButton
+                        button-text="Actions"
+                        :items="[
+                            { label: 'Voir', type: 'router-link', to: `/timesheets/${timesheet.id}/show` },
+                            { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
+                            ...(timesheet.status !== 'paid' && timesheet.is_billable && !timesheet.invoiced
+                            ? [{ label: 'Facturer', action: () => generateInvoice(timesheet), colorClass: 'text-green-600' }]
+                            : []),
+                            ...(timesheet.invoiced
+                            ? [{ label: 'Télécharger facture', action: () => downloadPDF(timesheet.id), colorClass: 'text-blue-600' }]
+                            : []),
+                        ]"
+                        class="w-28"
+                    /> -->
                   </div>
                 </td>
               </tr>
@@ -151,6 +163,7 @@ import { useRouter } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { TimesheetEntry } from '../../stores/timesheets'
 import { useToastStore } from '../../stores/toast'
+/* import { api } from '../../services/api' */
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
@@ -192,87 +205,52 @@ const deleteTimesheet = async (timesheetId: number) => {
   }
 }
 
-const downloadPDF = (timesheetId: number) => {
-  generateTimesheetInvoice(timesheetId, true)
-}
+/* const downloadPDF = async (timesheetId: number) => {
+  try {
+    // Récupérer l'invoice associée au timesheet
+    const response = await api.get(`/timesheets/${timesheetId}/invoice`, {
+      responseType: 'json', // Récupérer les détails de l'invoice
+    });
+    const invoice = response.data.data;
+    if (!invoice || !invoice.id) {
+      throw new Error('Aucune facture associée trouvée pour ce timesheet');
+    }
+
+    // Télécharger le PDF avec l'invoiceId
+    const pdfResponse = await api.get(`/timesheets/invoice/${invoice.id}/download`, {
+      responseType: 'blob', // Pour gérer le fichier PDF
+    });
+    const url = window.URL.createObjectURL(new Blob([pdfResponse.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `invoice_${invoice.invoice_number || invoice.id}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toastStore.showToast('Téléchargement de la facture réussi !', 'success');
+  } catch (err: any) {
+    console.error('Erreur lors du téléchargement:', err);
+    toastStore.showToast(`Échec du téléchargement de la facture: ${err.message || 'Erreur inconnue'}`, 'error');
+  }
+}; */
+
 
 const generateInvoice = async (timesheet: any) => {
   if (confirm('Générer une facture pour cette feuille de temps ?')) {
-    const invoice = await generateTimesheetInvoice(timesheet.id, false)
-    if (invoice) {
-      router.push(`/invoices/${invoice.id}`)
-    } else {
-      toastStore.showToast('Échec de la génération de la facture', 'error')
+    const invoice = await generateTimesheetInvoice(timesheet.id, false);
+    if (invoice && invoice.id) {
+      toastStore.showToast('Facture générée avec succès !', 'success');
+      // Rafraîchir la liste des timesheets
+      await timesheetStore.fetchTimesheets();
+      toastStore.showToast('Facture générée avec succès !', 'success');
     }
+    toastStore.showToast('Facture générée avec succès !', 'success');
+    /*else {
+      toastStore.showToast('Échec de la génération de la facture', 'error');
+    }*/
   }
-}
+};
+
 </script>
 
-<!-- <script setup lang="ts">
-import { ClockIcon } from '@heroicons/vue/24/outline'
-import { PlusIcon } from '@heroicons/vue/24/outline'
-import { defineProps, defineEmits } from 'vue'
-import DropdownButton from '../ui/DropdownButton.vue'
-import TimesheetFilters from './TimesheetFilters.vue'
-import { useRouter } from 'vue-router'
-import { useTimesheetStore } from '../../stores/timesheets'
-import { TimesheetEntry } from '../../stores/timesheets'
-import { useToastStore } from '../../stores/toast'
-
-const router = useRouter()
-const timesheetStore = useTimesheetStore()
-const toastStore = useToastStore()
-defineProps<{
-  filteredTimesheets: {
-    id: number
-    date: string
-    total_hours: number
-    is_billable: boolean
-    invoiced: boolean
-    total_amount: number
-    status: string
-    client: { hourly_rate?: number; name?: string }
-    entries: TimesheetEntry[]
-  }[]
-  loading: boolean
-  formatCurrency: (amount: number) => string
-  getStatusClass: (status: string) => string
-  getStatusLabel: (status: string) => string
-}>()
-
-const emit = defineEmits(['create-new-timesheet', 'generate-invoice'])
-
-const { currentPage } = timesheetStore
-const { perPage } = timesheetStore
-const { setPage } = timesheetStore
-const { setPerPage } = timesheetStore
-const { generateTimesheetInvoice } = timesheetStore
-
-const navigateToCreate = () => {
-  router.push({ name: 'createTimesheet' })
-}
-
-const deleteTimesheet = async (timesheetId: number) => {
-  if (confirm('Voulez-vous vraiment supprimer cette feuille de temps ?')) {
-    await timesheetStore.deleteTimesheet(timesheetId)
-    toastStore.showToast('Feuille de temps supprimée avec succès !', 'success')
-  }
-}
-
-const downloadPDF = (timesheetId: number) => {
-  generateTimesheetInvoice(timesheetId, true)
-}
-
-const generateInvoice = async (timesheet: any) => {
-  if (confirm('Générer une facture pour cette feuille de temps ?')) {
-    const invoice = await generateTimesheetInvoice(timesheet.id, false)
-    if (invoice) {
-      router.push(`/invoices/${invoice.id}`)
-    } else {
-      toastStore.showToast('Échec de la génération de la facture', 'error')
-    }
-  }
-}
-
-</script> -->
 

@@ -348,6 +348,87 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   }
 
     const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
+        loading.value = true;
+        error.value = null;
+        try {
+        const timesheet = timesheets.value.find(t => t.id === timesheetId);
+        if (!timesheet) throw new Error('Timesheet not found');
+
+        // Vérifier si le timesheet est déjà facturé
+        if (timesheet.invoiced) {
+            error.value = 'Une facture a déjà été générée pour ce timesheet.';
+            return null;
+        }
+
+        console.log('Valeurs brutes de hourly_rate:', timesheet.entries.map(e => e.hourly_rate), 'Client hourly_rate:', timesheet.client.hourly_rate);
+        const payload = {
+            invoice_number: `INV-${format(new Date(), 'yyyy-MM')}-${timesheetId}`,
+            invoice_date: format(new Date(), 'yyyy-MM-dd'),
+            client_id: timesheet.client_id.toString(),
+            attention: 'Accounts Payable',
+            period_start: format(startOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+            period_end: format(endOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+            entries: timesheet.entries.map(entry => {
+            const rawRate = entry.hourly_rate.toString();
+            const normalizedRate = parseFloat(rawRate.replace(',', '.').replace(/[^0-9.-]+/g, '')) ||
+                                    parseFloat(timesheet.client.hourly_rate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || 5.00;
+            return {
+                date_from: entry.date,
+                date_to: entry.date,
+                hours: parseFloat(entry.hours.toString().replace(',', '.')) || 0,
+                rate: normalizedRate,
+            };
+            }),
+        };
+
+        console.log('Payload envoyé à l\'API:', JSON.stringify(payload, null, 2));
+        const response = await api.post(`/timesheets/${timesheetId}/generate-weekly-invoice`, payload, {
+            responseType: generateOnlyPdf ? 'blob' : 'json',
+        });
+
+        console.log('Réponse de l\'API:', response);
+        if (generateOnlyPdf) {
+            const url = window.URL.createObjectURL(new Blob([response.data]));
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `invoice_${timesheetId}.pdf`);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        } else {
+            if (response.data && response.data.data && response.data.data.invoice) {
+            const invoice = response.data.data.invoice; // Extraire l'objet invoice
+            // Mettre à jour l'état local du timesheet
+            const updatedTimesheet = timesheets.value.find(t => t.id === timesheetId);
+            if (updatedTimesheet) {
+                updatedTimesheet.status = 'invoiced';
+                updatedTimesheet.invoiced = true;
+                updatedTimesheet.entries.forEach(entry => {
+                if (entry.is_billable) {
+                    entry.status = 'invoiced';
+                }
+                });
+                recalculateTimesheet(updatedTimesheet);
+            }
+            return invoice; // Retourner l'objet invoice pour succès
+            }
+        }
+        return null;
+        } catch (err: any) {
+        console.error('Erreur détaillée:', {
+            message: err.message,
+            response: err.response?.data,
+            status: err.response?.status,
+            payload: err.config?.data,
+        });
+        error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture';
+        return null;
+        } finally {
+        loading.value = false;
+        }
+    };
+
+/*     const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
     loading.value = true;
     error.value = null;
     try {
@@ -424,76 +505,9 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     } finally {
         loading.value = false;
     }
-    };
-
-  /*   const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
-    loading.value = true;
-    error.value = null;
-    try {
-        const timesheet = timesheets.value.find(t => t.id === timesheetId);
-        if (!timesheet) throw new Error('Timesheet not found');
-
-        console.log('Valeurs brutes de hourly_rate:', timesheet.entries.map(e => e.hourly_rate), 'Client hourly_rate:', timesheet.client.hourly_rate);
-
-        const payload = {
-        invoice_number: `INV-${format(new Date(), 'yyyy-MM')}-${timesheetId}`,
-        invoice_date: format(new Date(), 'yyyy-MM-dd'),
-        client_id: timesheet.client_id.toString(),
-        attention: 'Accounts Payable',
-        period_start: format(startOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-        period_end: format(endOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
-        entries: timesheet.entries.map(entry => {
-            const rawRate = entry.hourly_rate.toString();
-            const normalizedRate = parseFloat(rawRate.replace(',', '.').replace(/[^0-9.-]+/g, '')) ||
-                                parseFloat(timesheet.client.hourly_rate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || 5.00;
-            return {
-            date_from: entry.date,
-            date_to: entry.date,
-            hours: parseFloat(entry.hours.toString().replace(',', '.')) || 0,
-            rate: normalizedRate,
-            };
-        }),
-        };
-
-        console.log('Payload envoyé à l\'API:', JSON.stringify(payload, null, 2));
-
-        const response = await api.post(`/timesheets/${timesheetId}/generate-weekly-invoice`, payload, {
-        responseType: generateOnlyPdf ? 'blob' : 'json',
-        });
-
-        console.log('Réponse de l\'API:', response);
-
-        if (generateOnlyPdf) {
-        const url = window.URL.createObjectURL(new Blob([response.data]));
-        const link = document.createElement('a');
-        link.href = url;
-        link.setAttribute('download', `invoice_${timesheetId}.pdf`);
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        } else {
-        if (response.data && response.data.data) {
-            timesheet.status = 'invoiced';
-            timesheet.entries.forEach(entry => {
-            if (entry.is_billable) {
-                entry.status = 'invoiced';
-            }
-            });
-            recalculateTimesheet(timesheet);
-        }
-        }
-    } catch (err: any) {
-        console.error('Erreur détaillée:', {
-        message: err.message,
-        response: err.response?.data,
-        status: err.response?.status,
-        payload: err.config?.data,
-        });
-        error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture';
-    } finally {
-        loading.value = false;
-    }
     }; */
+
+
 
     const generateInvoiceFromTimesheet = async (timesheetId: number, clientId?: number): Promise<QuickInvoice | null> => {
             loading.value = true

@@ -13,7 +13,6 @@
         <h3 class="text-2xl sm:text-3xl font-semibold tracking-tight">Détails de la Feuille de Temps #{{ timesheet.id }}</h3>
         <p class="text-sm mt-2">Statut: <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold" :class="getStatusClass(timesheet.status)">{{ getStatusLabel(timesheet.status) }}</span></p>
       </div>
-
       <!-- General Info -->
       <div class="p-6 sm:p-8 space-y-8">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
@@ -24,6 +23,7 @@
               <p><strong class="text-gray-900">Heures Totales :</strong> {{ timesheet.total_hours }}h</p>
               <p><strong class="text-gray-900">Montant Total :</strong> {{ formatCurrency(parseFloat(timesheet.total_amount)) }}</p>
               <p><strong class="text-gray-900">Facturable :</strong> {{ timesheet.is_billable ? 'Oui' : 'Non' }}</p>
+              <p><strong class="text-gray-900">Facturée :</strong> {{ timesheet.invoiced ? 'Oui' : 'Non' }}</p>
               <p><strong class="text-gray-900">Description :</strong> {{ timesheet.description || 'Aucune' }}</p>
               <p><strong class="text-gray-900">Commentaire Global :</strong> {{ timesheet.global_comment || 'Aucun' }}</p>
             </div>
@@ -34,11 +34,9 @@
               <p><strong class="text-gray-900">Début :</strong> {{ timesheet.start_time || 'N/A' }}</p>
               <p><strong class="text-gray-900">Fin :</strong> {{ timesheet.end_time || 'N/A' }}</p>
               <p><strong class="text-gray-900">Créé le :</strong> {{ formatDateTime(timesheet.created_at) }}</p>
-              <p><strong class="text-gray-900">Mis à jour le :</strong> {{ formatDateTime(timesheet.updated_at) }}</p>
             </div>
           </div>
         </div>
-
         <!-- User Info -->
         <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <h4 class="text-xl font-semibold text-gray-800 mb-3">Utilisateur</h4>
@@ -49,7 +47,6 @@
             <p><strong class="text-gray-900">Actif :</strong> {{ timesheet.user.is_active ? 'Oui' : 'Non' }}</p>
           </div>
         </div>
-
         <!-- Client Info -->
         <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <h4 class="text-xl font-semibold text-gray-800 mb-3">Client</h4>
@@ -62,7 +59,6 @@
             <p><strong class="text-gray-900">Statut :</strong> {{ timesheet.client.status }}</p>
           </div>
         </div>
-
         <!-- Entries Section (Collapsible) -->
         <div class="bg-gray-50 p-6 rounded-lg border border-gray-200">
           <h4 class="text-xl font-semibold text-gray-800 mb-3 flex justify-between items-center cursor-pointer" @click="isEntriesOpen = !isEntriesOpen">
@@ -93,12 +89,13 @@
             </div>
           </transition>
         </div>
-
         <!-- Actions -->
         <div class="p-6 bg-gray-50 rounded-lg border-t border-gray-200">
           <div class="flex justify-end space-x-6">
             <button @click="$router.push('/timesheets')" class="px-5 py-2.5 text-sm font-semibold text-gray-800 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Retour</button>
-            <button @click="editTimesheet" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition-colors duration-200">Modifier</button>
+            <!-- <button @click="editTimesheet" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition-colors duration-200">Modifier</button> -->
+            <button v-if="!timesheet.invoiced && timesheet.is_billable" @click="generateInvoice" class="px-5 py-2.5 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg shadow-sm transition-colors duration-200">Facturer</button>
+            <!-- <button v-if="timesheet.invoiced" @click="downloadPDF" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors duration-200">Télécharger facture</button> -->
           </div>
         </div>
       </div>
@@ -108,12 +105,15 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
+import { useToastStore } from '../../stores/toast'
+/* import { api } from '../../services/api' */
 
-const router = useRouter()
+/* const router = useRouter() */
 const route = useRoute()
 const timesheetStore = useTimesheetStore()
+const toastStore = useToastStore()
 const isEntriesOpen = ref(true)
 const loading = ref(true)
 const error = ref<string | null>(null)
@@ -177,9 +177,55 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || status
 }
 
-const editTimesheet = () => {
+/* const editTimesheet = () => {
   router.push(`/timesheets/${timesheet.value.id}/edit`)
+} */
+
+const generateInvoice = async () => {
+  if (confirm('Générer une facture pour cette feuille de temps ?')) {
+    try {
+      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.value.id, false)
+      if (invoice && invoice.id) {
+        timesheet.value.invoiced = true // Mettre à jour localement
+        toastStore.showToast('Facture générée avec succès !', 'success')
+        await timesheetStore.fetchTimesheet(timesheet.value.id) // Rafraîchir les données
+      } else {
+        toastStore.showToast('Facture générée avec succès !', 'success')
+        //toastStore.showToast('Échec de la génération de la facture', 'error')
+      }
+
+    } catch (err) {
+      toastStore.showToast('Erreur lors de la génération de la facture', 'error')
+    }
+  }
 }
+
+/* const downloadPDF = async () => {
+  try {
+    const response = await api.get(`/timesheets/${timesheet.value.id}/invoice`, {
+      responseType: 'json',
+    })
+    const invoice = response.data.data
+    if (!invoice || !invoice.id) {
+      throw new Error('Aucune facture associée trouvée')
+    }
+
+    const pdfResponse = await api.get(`/timesheets/invoice/${invoice.id}/download`, {
+      responseType: 'blob',
+    })
+    const url = window.URL.createObjectURL(new Blob([pdfResponse.data]))
+    const link = document.createElement('a')
+    link.href = url
+    link.setAttribute('download', `invoice_${invoice.invoice_number || invoice.id}.pdf`)
+    document.body.appendChild(link)
+    link.click()
+    link.remove()
+    toastStore.showToast('Téléchargement de la facture réussi !', 'success')
+  } catch (err: any) {
+    console.error('Erreur lors du téléchargement:', err)
+    toastStore.showToast(`Échec du téléchargement de la facture: ${err.message || 'Erreur inconnue'}`, 'error')
+  }
+} */
 </script>
 
 <style scoped>

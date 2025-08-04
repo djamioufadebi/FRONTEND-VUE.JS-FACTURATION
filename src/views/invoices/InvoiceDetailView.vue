@@ -58,6 +58,7 @@ const isSpontaneous = computed(() => {
   return invoice.value?.spontaneous ?? false
 })
 
+
 onMounted(async () => {
   const invoiceId = parseInt(route.params.id as string)
   await invoiceStore.fetchInvoice(invoiceId)
