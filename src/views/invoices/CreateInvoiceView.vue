@@ -4,7 +4,6 @@
       <h1 class="text-2xl font-bold text-gray-900">Nouvelle Facture</h1>
       <p class="text-gray-600">Créez une nouvelle facture pour vos clients</p>
     </div>
-
     <form @submit.prevent="handleSubmit" class="space-y-6">
       <InvoiceDetails v-model:form="form" v-model:errors="errors" />
       <InvoiceItems v-model:form="form" v-model:errors="errors" @update-total="updateTotals" />
@@ -13,7 +12,7 @@
         <p class="text-sm text-red-600">{{ invoiceStore.error }}</p>
       </div>
       <div class="flex items-center justify-end space-x-4">
-        <router-link :to="{name : 'Invoices'}" class="btn-secondary">Annuler</router-link>
+        <router-link :to="{name: 'Invoices'}" class="btn-secondary">Annuler</router-link>
         <button
           type="submit"
           :disabled="invoiceStore.loading || form.items.length === 0"
@@ -26,7 +25,6 @@
     </form>
   </div>
 </template>
-
 <script setup lang="ts">
 import { ref, reactive, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
@@ -35,13 +33,13 @@ import { useClientStore } from '../../stores/clients'
 import InvoiceDetails from '../../components/invoices/InvoiceDetails.vue'
 import InvoiceItems from '../../components/invoices/InvoiceItems.vue'
 import InvoiceSummary from '../../components/invoices/InvoiceSummary.vue'
-import { useToastStore } from '../../stores/toast';
+import { useToastStore } from '../../stores/toast'
 
 const router = useRouter()
 const route = useRoute()
 const invoiceStore = useInvoiceStore()
 const clientStore = useClientStore()
-const toastStore = useToastStore();
+const toastStore = useToastStore()
 
 const form = reactive({
   invoice_number: `INV-${Date.now()}`,
@@ -49,18 +47,19 @@ const form = reactive({
   issue_date: new Date().toISOString().split('T')[0],
   due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
   notes: '',
-  items: [] as { description: string; quantity: number; unit_price: number; total: number }[],
+  items: [] as { client_name: string; hours: number; unit_price: number; total: number; description?: string }[],
 })
 
 const errors = ref<{ [key: string]: string }>({})
-
 const subtotal = computed(() => form.items.reduce((sum, item) => sum + item.total, 0))
 const taxAmount = computed(() => invoiceStore.calculateTaxes(subtotal.value).totalTax)
 const total = computed(() => subtotal.value + taxAmount.value)
 
 const updateTotals = () => {
-  form.items.forEach((item) => {
-    item.total = item.quantity * item.unit_price
+  form.items.forEach((item, index) => {
+    const client = clientStore.clients.find(c => c.id === parseInt(form.client_id))
+    item.unit_price = client?.hourly_rate || 0
+    item.total = item.hours * item.unit_price
   })
 }
 
@@ -73,31 +72,30 @@ const validateForm = () => {
     errors.value.due_date = 'La date d\'échéance doit être postérieure à la date d\'émission'
   if (form.items.length === 0) errors.value.items = 'Ajoutez au moins une ligne à la facture'
   form.items.forEach((item, index) => {
-    if (!item.description.trim()) errors.value[`items[${index}].description`] = 'La description est requise'
-    if (item.quantity <= 0) errors.value[`items[${index}].quantity`] = 'La quantité doit être supérieure à 0'
-    if (item.unit_price <= 0) errors.value[`items[${index}].unit_price`] = 'Le prix unitaire doit être supérieur à 0'
+    if (item.hours <= 0) errors.value[`items[${index}].hours`] = 'Les heures doivent être supérieures à 0'
   })
   return Object.keys(errors.value).length === 0
 }
 
 const handleSubmit = async () => {
-    if (!validateForm()) return
-        const invoiceData = {
-            invoice_number: form.invoice_number,
-            client_id: parseInt(form.client_id),
-            issue_date: form.issue_date,
-            due_date: form.due_date,
-            notes: form.notes,
-            lines: form.items.map(item => ({
-            description: item.description,
-            quantity: item.quantity,
-            unit_price: item.unit_price,
-            total: item.quantity * item.unit_price,
-        })),
-    };
-    const invoice = await invoiceStore.createInvoice(invoiceData)
-    toastStore.showToast("facture créé avec succès", 'success')
-    if (invoice) router.push('/invoices')
+  if (!validateForm()) return
+  const invoiceData = {
+    invoice_number: form.invoice_number,
+    client_id: parseInt(form.client_id),
+    issue_date: form.issue_date,
+    due_date: form.due_date,
+    notes: form.notes,
+    lines: form.items.map(item => ({
+      quantity: item.hours, // Mapper hours à quantity
+      unit_price: item.unit_price,
+      total: item.total,
+      description: item.description || '',
+      // Supprimer client_name si non requis par InvoiceItem
+    })),
+  }
+  const invoice = await invoiceStore.createInvoice(invoiceData)
+  toastStore.showToast("Facture créée avec succès", 'success')
+  if (invoice) router.push('/invoices')
 }
 
 onMounted(async () => {
@@ -108,6 +106,14 @@ onMounted(async () => {
 })
 
 const addItem = () => {
-  form.items.push({ description: '', quantity: 1, unit_price: 0, total: 0 })
+  const client = clientStore.clients.find(c => c.id === parseInt(form.client_id))
+  form.items.push({
+    client_name: client?.name || '',
+    hours: 1,
+    unit_price: client?.hourly_rate || 0,
+    total: 0,
+    description: '',
+  })
+  updateTotals()
 }
 </script>

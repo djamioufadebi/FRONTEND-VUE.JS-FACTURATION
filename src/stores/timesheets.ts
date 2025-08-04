@@ -91,6 +91,7 @@ export interface Timesheet {
   global_comment?: string
   status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
   is_billable: boolean
+  invoiced: boolean
   created_at: string
   updated_at: string | null
   total_hours: number
@@ -203,35 +204,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       loading.value = false;
     }
   };
-
-/*     const fetchTimesheets = async (filters: { date_from?: string; date_to?: string; status?: string; page?: number; limit?: number; client_id?: number; is_billable?: boolean; description?: string; global_comment?: string; start_time?: string; end_time?: string; sort_by?: string; sort_order?: string; per_page?: number } = {}) => {
-        loading.value = true
-        error.value = null
-        try {
-            const params = new URLSearchParams({
-                page: filters.page?.toString() || currentPage.value.toString(),
-                per_page: filters.per_page?.toString() || perPage.value.toString(),
-                ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== undefined))
-            })
-            const response = await api.get(`/timesheets?${params.toString()}`)
-            console.log('API response for fetchTimesheets:', response.data.data)
-        if (response.data && Array.isArray(response.data.data)) {
-            timesheets.value = response.data.data.map((t: Timesheet) => ({
-            ...t,
-            total_amount: typeof t.total_amount === 'string' ? parseFloat(t.total_amount) || 0 : t.total_amount || 0
-            }))
-        } else {
-            timesheets.value = []
-            console.warn('Unexpected response format for timesheets', response.data)
-        }
-        } catch (err: any) {
-            console.log('Error fetching timesheets', { error: err.response?.data })
-            error.value = err.response?.data?.message || 'Erreur lors du chargement des feuilles de temps'
-            timesheets.value = []
-        } finally {
-        loading.value = false
-        }
-    } */
 
   const fetchTimesheet = async (id: number): Promise<Timesheet | null> => {
     loading.value = true
@@ -375,77 +347,153 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     }
   }
 
-     const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
-    loading.value = true
-    error.value = null
+    const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
+    loading.value = true;
+    error.value = null;
     try {
-      const timesheet = timesheets.value.find(t => t.id === timesheetId)
-      if (!timesheet) throw new Error('Timesheet not found')
+        const timesheet = timesheets.value.find(t => t.id === timesheetId);
+        if (!timesheet) throw new Error('Timesheet not found');
 
-      console.log('Valeurs brutes de hourly_rate:', timesheet.entries.map(e => e.hourly_rate), 'Client hourly_rate:', timesheet.client.hourly_rate)
+        // Vérifier si le timesheet est déjà facturé
+        if (timesheet.invoiced) {
+        error.value = 'Une facture a déjà été générée pour ce timesheet.';
+        return null;
+        }
 
-      const payload = {
+        console.log('Valeurs brutes de hourly_rate:', timesheet.entries.map(e => e.hourly_rate), 'Client hourly_rate:', timesheet.client.hourly_rate);
+
+        const payload = {
         invoice_number: `INV-${format(new Date(), 'yyyy-MM')}-${timesheetId}`,
-        invoice_date: format(new Date(), 'dd-MMM-yy'),
-        client: timesheet.client.name,
-        address: timesheet.client.address,
-        phone: timesheet.client.phone,
+        invoice_date: format(new Date(), 'yyyy-MM-dd'),
+        client_id: timesheet.client_id.toString(),
         attention: 'Accounts Payable',
-        email: timesheet.client.email,
-        period_start: timesheet.date,
-        period_end: timesheet.date,
+        period_start: format(startOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+        period_end: format(endOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
         entries: timesheet.entries.map(entry => {
-          const rawRate = entry.hourly_rate.toString()
-          const normalizedRate = parseFloat(rawRate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || parseFloat(timesheet.client.hourly_rate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || 5.00
-          console.log(`Raw rate: ${rawRate}, Normalized rate: ${normalizedRate}`)
-          return {
+            const rawRate = entry.hourly_rate.toString();
+            const normalizedRate = parseFloat(rawRate.replace(',', '.').replace(/[^0-9.-]+/g, '')) ||
+                                parseFloat(timesheet.client.hourly_rate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || 5.00;
+            return {
             date_from: entry.date,
             date_to: entry.date,
             hours: parseFloat(entry.hours.toString().replace(',', '.')) || 0,
             rate: normalizedRate,
-          }
+            };
         }),
-      }
+        };
 
-      console.log('Payload envoyé à l\'API:', JSON.stringify(payload, null, 2))
+        console.log('Payload envoyé à l\'API:', JSON.stringify(payload, null, 2));
 
-      const response = await api.post(`/timesheets/${timesheetId}/generate-invoice`, payload, {
+        const response = await api.post(`/timesheets/${timesheetId}/generate-weekly-invoice`, payload, {
         responseType: generateOnlyPdf ? 'blob' : 'json',
-      })
+        });
 
-      console.log('Réponse de l\'API:', response)
+        console.log('Réponse de l\'API:', response);
 
-      if (generateOnlyPdf) {
-        const url = window.URL.createObjectURL(new Blob([response.data]))
-        const link = document.createElement('a')
-        link.href = url
-        link.setAttribute('download', `invoice_${timesheetId}.pdf`)
-        document.body.appendChild(link)
-        link.click()
-        link.remove()
-      } else {
+        if (generateOnlyPdf) {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `invoice_${timesheetId}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        } else {
         if (response.data && response.data.data) {
-          timesheet.status = 'invoiced'
-          timesheet.entries.forEach(entry => {
+            timesheet.status = 'invoiced';
+            timesheet.invoiced = true; // Mettre à jour localement
+            timesheet.entries.forEach(entry => {
             if (entry.is_billable) {
-              entry.status = 'invoiced'
+                entry.status = 'invoiced';
             }
-          })
-          recalculateTimesheet(timesheet)
+            });
+            recalculateTimesheet(timesheet);
+            return response.data.data; // Retourner l'invoice créée
         }
-      }
+        }
+        return null;
     } catch (err: any) {
-      console.error('Erreur détaillée:', {
+        console.error('Erreur détaillée:', {
         message: err.message,
         response: err.response?.data,
         status: err.response?.status,
         payload: err.config?.data,
-      })
-      error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture'
+        });
+        error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture';
+        return null;
     } finally {
-      loading.value = false
+        loading.value = false;
     }
-  }
+    };
+
+  /*   const generateTimesheetInvoice = async (timesheetId: number, generateOnlyPdf: boolean = false) => {
+    loading.value = true;
+    error.value = null;
+    try {
+        const timesheet = timesheets.value.find(t => t.id === timesheetId);
+        if (!timesheet) throw new Error('Timesheet not found');
+
+        console.log('Valeurs brutes de hourly_rate:', timesheet.entries.map(e => e.hourly_rate), 'Client hourly_rate:', timesheet.client.hourly_rate);
+
+        const payload = {
+        invoice_number: `INV-${format(new Date(), 'yyyy-MM')}-${timesheetId}`,
+        invoice_date: format(new Date(), 'yyyy-MM-dd'),
+        client_id: timesheet.client_id.toString(),
+        attention: 'Accounts Payable',
+        period_start: format(startOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+        period_end: format(endOfWeek(new Date(timesheet.date), { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+        entries: timesheet.entries.map(entry => {
+            const rawRate = entry.hourly_rate.toString();
+            const normalizedRate = parseFloat(rawRate.replace(',', '.').replace(/[^0-9.-]+/g, '')) ||
+                                parseFloat(timesheet.client.hourly_rate.replace(',', '.').replace(/[^0-9.-]+/g, '')) || 5.00;
+            return {
+            date_from: entry.date,
+            date_to: entry.date,
+            hours: parseFloat(entry.hours.toString().replace(',', '.')) || 0,
+            rate: normalizedRate,
+            };
+        }),
+        };
+
+        console.log('Payload envoyé à l\'API:', JSON.stringify(payload, null, 2));
+
+        const response = await api.post(`/timesheets/${timesheetId}/generate-weekly-invoice`, payload, {
+        responseType: generateOnlyPdf ? 'blob' : 'json',
+        });
+
+        console.log('Réponse de l\'API:', response);
+
+        if (generateOnlyPdf) {
+        const url = window.URL.createObjectURL(new Blob([response.data]));
+        const link = document.createElement('a');
+        link.href = url;
+        link.setAttribute('download', `invoice_${timesheetId}.pdf`);
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        } else {
+        if (response.data && response.data.data) {
+            timesheet.status = 'invoiced';
+            timesheet.entries.forEach(entry => {
+            if (entry.is_billable) {
+                entry.status = 'invoiced';
+            }
+            });
+            recalculateTimesheet(timesheet);
+        }
+        }
+    } catch (err: any) {
+        console.error('Erreur détaillée:', {
+        message: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
+        payload: err.config?.data,
+        });
+        error.value = err.response?.data?.message || 'Erreur lors de la génération de la facture';
+    } finally {
+        loading.value = false;
+    }
+    }; */
 
     const generateInvoiceFromTimesheet = async (timesheetId: number, clientId?: number): Promise<QuickInvoice | null> => {
             loading.value = true
@@ -475,7 +523,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
             } finally {
             loading.value = false
             }
-        }
+    }
 
     const fetchSummary = async (timesheetId: number) => {
         try {

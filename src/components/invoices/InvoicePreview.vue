@@ -178,8 +178,8 @@ const formatDate = (dateString: string) => {
             <thead class="bg-gray-50">
               <tr>
                 <th class="py-3 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Description</th>
-                <th class="py-3 px-4 text-center font-semibold text-gray-700 border-b border-gray-200">Quantité</th>
-                <th class="py-3 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Prix unitaire</th>
+                <th class="py-3 px-4 text-center font-semibold text-gray-700 border-b border-gray-200">Heures</th>
+                <th class="py-3 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Taux horaire</th>
                 <th class="py-3 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Total</th>
               </tr>
             </thead>

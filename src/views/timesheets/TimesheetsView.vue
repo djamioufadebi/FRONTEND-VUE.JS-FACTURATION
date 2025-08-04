@@ -15,7 +15,6 @@
       :format-currency="formatCurrency"
       :get-status-class="getStatusClass"
       :get-status-label="getStatusLabel"
-      @generate-invoice="generateInvoice"
     />
     <QuickInvoiceModal
       :show="showQuickInvoiceModal"
@@ -28,7 +27,6 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRouter } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
@@ -36,7 +34,7 @@ import TimesheetList from '../../components/timesheets/TimesheetList.vue'
 import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
 import { TimesheetEntry } from '../../stores/timesheets'
 
-const router = useRouter()
+
 const timesheetStore = useTimesheetStore()
 const clientStore = useClientStore()
 
@@ -80,6 +78,7 @@ const mappedTimesheets = computed((): {
   date: string
   total_hours: number
   is_billable: boolean
+  invoiced: boolean
   total_amount: number
   status: string
   client: { hourly_rate?: number; name?: string }
@@ -92,6 +91,7 @@ const mappedTimesheets = computed((): {
       date: timesheet.date,
       total_hours: timesheet.total_hours,
       is_billable: timesheet.is_billable,
+      invoiced: timesheet.invoiced || false,
       total_amount: timesheet.total_amount,
       status: timesheet.status,
       client: {
@@ -103,20 +103,23 @@ const mappedTimesheets = computed((): {
   })
 })
 
-const generateInvoice = async (timesheet: any) => {
+
+/* const generateInvoice = async (timesheet: any) => {
   if (confirm('Générer une facture pour cette feuille de temps ?')) {
-    const invoice = await timesheetStore.generateInvoiceFromTimesheet(timesheet.id)
+    const invoice = await timesheetStore.generateInvoiceFromTimesheet(timesheet.id, timesheet.client_id);
     if (invoice) {
-      router.push(`/invoices/${invoice.id}`)
+      router.push(`/invoices/${invoice.id}`);
+    } else {
+      toastStore.showToast('Échec de la génération de la facture', 'error');
     }
   }
-}
+}; */
 
 onMounted(async () => {
   await Promise.all([
     timesheetStore.fetchTimesheets(),
     clientStore.fetchClients()
   ])
-  console.log('Timesheets récupérés:', timesheetStore.timesheets)
+  //console.log('Timesheets récupérés:', timesheetStore.timesheets)
 })
 </script>

@@ -98,17 +98,12 @@
                         { label: 'Modifier', type: 'router-link', to: `/timesheets/${timesheet.id}/edit`, colorClass: 'text-yellow-600' },
                         { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
                         { label: 'Générer PDF', action: () => downloadPDF(timesheet.id), colorClass: 'text-blue-600' },
+                        ...(timesheet.status !== 'paid' && timesheet.is_billable && !timesheet.invoiced
+                          ? [{ label: 'Facturer', action: () => generateInvoice(timesheet), colorClass: 'text-green-600' }]
+                          : []),
                       ]"
                       class="w-28"
                     />
-                    <button
-                      v-if="timesheet.status === 'approved' && timesheet.is_billable"
-                      @click="generateInvoice(timesheet)"
-                      class="px-2 py-1 text-xs font-medium text-green-600 hover:text-green-900 transition-colors focus:outline-none focus:ring-2 focus:ring-green-500 rounded"
-                      aria-label="Générer une facture"
-                    >
-                      Facturer
-                    </button>
                   </div>
                 </td>
               </tr>
@@ -146,8 +141,74 @@
     </div>
   </div>
 </template>
-
 <script setup lang="ts">
+import { ClockIcon } from '@heroicons/vue/24/outline'
+import { PlusIcon } from '@heroicons/vue/24/outline'
+import { defineProps, defineEmits } from 'vue'
+import DropdownButton from '../ui/DropdownButton.vue'
+import TimesheetFilters from './TimesheetFilters.vue'
+import { useRouter } from 'vue-router'
+import { useTimesheetStore } from '../../stores/timesheets'
+import { TimesheetEntry } from '../../stores/timesheets'
+import { useToastStore } from '../../stores/toast'
+
+const router = useRouter()
+const timesheetStore = useTimesheetStore()
+const toastStore = useToastStore()
+
+defineProps<{
+  filteredTimesheets: {
+    id: number
+    date: string
+    total_hours: number
+    is_billable: boolean
+    invoiced: boolean
+    total_amount: number
+    status: string
+    client: { hourly_rate?: number; name?: string }
+    entries: TimesheetEntry[]
+  }[]
+  loading: boolean
+  formatCurrency: (amount: number) => string
+  getStatusClass: (status: string) => string
+  getStatusLabel: (status: string) => string
+}>()
+
+const emit = defineEmits(['create-new-timesheet', 'generate-invoice'])
+const { currentPage } = timesheetStore
+const { perPage } = timesheetStore
+const { setPage } = timesheetStore
+const { setPerPage } = timesheetStore
+const { generateTimesheetInvoice } = timesheetStore
+
+const navigateToCreate = () => {
+  router.push({ name: 'createTimesheet' })
+}
+
+const deleteTimesheet = async (timesheetId: number) => {
+  if (confirm('Voulez-vous vraiment supprimer cette feuille de temps ?')) {
+    await timesheetStore.deleteTimesheet(timesheetId)
+    toastStore.showToast('Feuille de temps supprimée avec succès !', 'success')
+  }
+}
+
+const downloadPDF = (timesheetId: number) => {
+  generateTimesheetInvoice(timesheetId, true)
+}
+
+const generateInvoice = async (timesheet: any) => {
+  if (confirm('Générer une facture pour cette feuille de temps ?')) {
+    const invoice = await generateTimesheetInvoice(timesheet.id, false)
+    if (invoice) {
+      router.push(`/invoices/${invoice.id}`)
+    } else {
+      toastStore.showToast('Échec de la génération de la facture', 'error')
+    }
+  }
+}
+</script>
+
+<!-- <script setup lang="ts">
 import { ClockIcon } from '@heroicons/vue/24/outline'
 import { PlusIcon } from '@heroicons/vue/24/outline'
 import { defineProps, defineEmits } from 'vue'
@@ -167,6 +228,7 @@ defineProps<{
     date: string
     total_hours: number
     is_billable: boolean
+    invoiced: boolean
     total_amount: number
     status: string
     client: { hourly_rate?: number; name?: string }
@@ -201,8 +263,16 @@ const downloadPDF = (timesheetId: number) => {
   generateTimesheetInvoice(timesheetId, true)
 }
 
-const generateInvoice = (timesheet: any) => {
-  emit('generate-invoice', timesheet)
+const generateInvoice = async (timesheet: any) => {
+  if (confirm('Générer une facture pour cette feuille de temps ?')) {
+    const invoice = await generateTimesheetInvoice(timesheet.id, false)
+    if (invoice) {
+      router.push(`/invoices/${invoice.id}`)
+    } else {
+      toastStore.showToast('Échec de la génération de la facture', 'error')
+    }
+  }
 }
 
-</script>
+</script> -->
+
