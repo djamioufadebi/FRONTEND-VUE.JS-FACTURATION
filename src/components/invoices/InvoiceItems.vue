@@ -22,7 +22,7 @@
             />
           </div>
           <div class="col-span-2">
-            <label class="form-label">Quantité (Heures) *</label>
+            <label class="form-label">Horaire (Heures) *</label>
             <input
               v-model.number="item.hours"
               type="number"

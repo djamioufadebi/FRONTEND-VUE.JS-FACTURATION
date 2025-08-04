@@ -62,8 +62,8 @@
             </thead>
             <tbody>
               <tr v-for="(line, index) in invoice.lines" :key="line.id" :class="[index % 2 === 0 ? 'bg-gray-50' : '', 'border-b border-gray-200 hover:bg-gray-100']">
-                <td class="py-3 px-4 text-gray-800">{{ (line.date_from) || 'N/A' }}</td>
-                <td class="py-3 px-4 text-gray-800">{{ (line.date_to) || 'N/A' }}</td>
+                <td class="py-3 px-4 text-gray-800">{{ line.date_from || 'N/A' }}</td>
+                <td class="py-3 px-4 text-gray-800">{{ line.date_to || 'N/A' }}</td>
                 <td class="py-3 px-4 text-center text-gray-800">{{ line.quantity || 0 }}</td>
                 <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.unit_price || invoice.client?.hourly_rate || 0) }}</td>
                 <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount || 0) }}</td>
@@ -105,8 +105,8 @@
 
 <script setup lang="ts">
 import { defineProps, computed } from 'vue'
-import { format, parseISO } from 'date-fns'
-import { fr } from 'date-fns/locale'
+/* import { format, parseISO } from 'date-fns'
+import { fr } from 'date-fns/locale' */
 
 // Définir les props avec un typage explicite
 const props = defineProps<{
@@ -126,9 +126,9 @@ const props = defineProps<{
 // Extraire invoice à partir des props
 const { invoice } = props
 
-const formatDate = (date?: string) => {
+/* const formatDate = (date?: string) => {
   return date ? format(parseISO(date), "dd-MMM-yy", { locale: fr }) : 'N/A'
-}
+} */
 
 const formatCurrency = (amount?: number) => {
   return amount ? new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount) : '0.00 CAD'
