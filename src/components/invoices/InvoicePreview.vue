@@ -62,8 +62,8 @@
             </thead>
             <tbody>
               <tr v-for="(line, index) in invoice.lines" :key="line.id" :class="[index % 2 === 0 ? 'bg-gray-50' : '', 'border-b border-gray-200 hover:bg-gray-100']">
-                <td class="py-3 px-4 text-gray-800">{{ formatDate(line.date_from) || 'N/A' }}</td>
-                <td class="py-3 px-4 text-gray-800">{{ formatDate(line.date_to) || 'N/A' }}</td>
+                <td class="py-3 px-4 text-gray-800">{{ (line.date_from) || 'N/A' }}</td>
+                <td class="py-3 px-4 text-gray-800">{{ (line.date_to) || 'N/A' }}</td>
                 <td class="py-3 px-4 text-center text-gray-800">{{ line.quantity || 0 }}</td>
                 <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.unit_price || invoice.client?.hourly_rate || 0) }}</td>
                 <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount || 0) }}</td>
