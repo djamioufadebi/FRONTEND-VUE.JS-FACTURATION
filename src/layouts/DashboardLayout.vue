@@ -85,7 +85,7 @@ const navigationItems = [
       { name: 'Factures', path: '/reports/invoices', icon: DocumentTextIcon }
     ]
   },
-  { name: 'Utilisateurs', path: '/users', icon: UserGroupIcon, roles: ['admin'] }, // Ajout d'une propriété roles
+  { name: 'Utilisateurs', path: '/users', icon: UserGroupIcon, roles: ['admin'] },
   { name: 'Mon entreprise', path: '/company', icon: BuildingOfficeIcon },
   { name: 'Paramètres', path: '/settings', icon: CogIcon }
 ]
