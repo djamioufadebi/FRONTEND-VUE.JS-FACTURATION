@@ -1,6 +1,5 @@
 <template>
     <div class="space-y-6">
-      <UsersHeader />
       <UsersStats
       :admin-count="adminCount"
       :accountant-count="accountantCount" />
@@ -34,11 +33,13 @@
   <script setup lang="ts">
   import { ref, computed, onMounted, watch } from 'vue';
   import { User, useUserStore } from '../../stores/users';
-  import UsersHeader from '../../components/users/UsersHeader.vue';
   import UsersStats from '../../components/users/UsersStats.vue';
   import UsersFilters from '../../components/users/UsersFilters.vue';
   import UsersList from '../../components/users/UsersList.vue';
   import { UsersIcon } from '@heroicons/vue/24/outline';
+  import { useToastStore } from '../../stores/toast';
+
+  const toastStore = useToastStore();
 
   const userStore = useUserStore();
 
@@ -48,7 +49,6 @@
   const companyDetailFilter = ref('');
 
   const adminCount = computed(() => {
-    console.log('Roles data for adminCount:', userStore.users.map(u => u.roles));
     return userStore.users.filter(u => Array.isArray(u.roles) && u.roles.some(role => {
 
       if (typeof role === 'object' && role !== null && 'name' in role) {
@@ -59,7 +59,6 @@
   });
 
   const accountantCount = computed(() => {
-    console.log('Roles data for accountantCount:', userStore.users.map(u => u.roles));
     return userStore.users.filter(u => Array.isArray(u.roles) && u.roles.some(role => {
 
       if (typeof role === 'object' && role !== null && 'name' in role) {
@@ -86,13 +85,14 @@
   watch([searchQuery, roleFilter, statusFilter, companyDetailFilter], () => {
     if (fetchUsersDebounceTimer) clearTimeout(fetchUsersDebounceTimer);
     fetchUsersDebounceTimer = setTimeout(fetchUsersWithFilters, 300);
-  }, { immediate: false }); // Pas d'exécution immédiate
+  }, { immediate: false });
 
   const toggleUserStatus = async (user: User) => {
     const action = user.is_active ? 'désactiver' : 'activer';
     const userFullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
     if (confirm(`Êtes-vous sûr de vouloir ${action} l'utilisateur "${userFullName}" ?`)) {
       await userStore.updateUser(user.id, { is_active: !user.is_active });
+      toastStore.showToast('Utilisateur désactivé avec succès !', 'success');
       await fetchUsersWithFilters();
     }
   };
@@ -101,6 +101,7 @@
     const userFullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
     if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userFullName}" ? Cette action est irréversible.`)) {
       await userStore.deleteUser(user.id);
+      toastStore.showToast('Utilisateur supprimé avec succès !', 'success');
       await fetchUsersWithFilters();
     }
   };
@@ -109,72 +110,3 @@
     await fetchUsersWithFilters();
   });
   </script>
-
-<!-- <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue';
-import { User, useUserStore } from '../../stores/users';
-import UsersHeader from '../../components/users/UsersHeader.vue';
-import UsersStats from '../../components/users/UsersStats.vue';
-import UsersFilters from '../../components/users/UsersFilters.vue';
-import UsersList from '../../components/users/UsersList.vue';
-import { UsersIcon } from '@heroicons/vue/24/outline';
-
-const userStore = useUserStore();
-
-const searchQuery = ref('');
-const roleFilter = ref('');
-const statusFilter = ref('');
-const companyDetailFilter = ref('');
-
-const adminCount = computed(() => {
-  console.log('Roles data for adminCount:', userStore.users.map(u => u.roles));
-  return userStore.users.filter(u => Array.isArray(u.roles) && u.roles.some(role => role.name === 'admin')).length;
-});
-
-
-const accountantCount = computed(() => {
-  console.log('Roles data for accountantCount:', userStore.users.map(u => u.roles));
-  return userStore.users.filter(u => Array.isArray(u.roles) && u.roles.some(role => role.name === 'accountant')).length;
-});
-
-const fetchUsersWithFilters = async () => {
-  if (userStore.loading) return;
-  await userStore.fetchUsers({
-    email: searchQuery.value,
-    role: roleFilter.value,
-    is_active: statusFilter.value === 'active' ? true : statusFilter.value === 'inactive' ? false : null,
-    accountant_email: searchQuery.value,
-    full_name: searchQuery.value,
-    company_detail: companyDetailFilter.value
-  });
-};
-
-let fetchUsersDebounceTimer: ReturnType<typeof setTimeout> | null = null;
-
-watch([searchQuery, roleFilter, statusFilter, companyDetailFilter], () => {
-  if (fetchUsersDebounceTimer) clearTimeout(fetchUsersDebounceTimer);
-  fetchUsersDebounceTimer = setTimeout(fetchUsersWithFilters, 300);
-}, { immediate: false });
-
-const toggleUserStatus = async (user: User) => {
-  const action = user.is_active ? 'désactiver' : 'activer';
-  const userFullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
-  if (confirm(`Êtes-vous sûr de vouloir ${action} l'utilisateur "${userFullName}" ?`)) {
-    await userStore.updateUser(user.id, { is_active: !user.is_active });
-    await fetchUsersWithFilters();
-  }
-};
-
-const deleteUser = async (user: User) => {
-  const userFullName = [user.first_name, user.last_name].filter(Boolean).join(' ') || user.email;
-  if (confirm(`Êtes-vous sûr de vouloir supprimer l'utilisateur "${userFullName}" ? Cette action est irréversible.`)) {
-    await userStore.deleteUser(user.id);
-    await fetchUsersWithFilters();
-  }
-};
-
-onMounted(async () => {
-  await fetchUsersWithFilters();
-});
-</script> -->
-

@@ -1,13 +1,18 @@
 <template>
     <div class="card">
-      <div class="card-header">
-        <h3 class="text-lg font-medium text-gray-900">
-          Liste des utilisateurs ({{ users && Array.isArray(users) ? users.length : 0 }})
-        </h3>
-        <div v-if="userStore.error" class="mt-2 text-red-600 text-sm">
-          {{ userStore.error }}
+        <div class="card-header">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-medium text-gray-900">
+                Liste des utilisateurs ({{ users && Array.isArray(users) ? users.length : 0 }})
+                </h3>
+                <router-link
+                    to="/users/create"
+                    class="inline-flex items-center px-5 py-3 bg-gradient-to-r from-blue-600 to-blue-400 text-white font-semibold rounded-lg shadow hover:from-blue-700 hover:to-blue-500 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-400">
+                    <PlusIcon class="h-5 w-5 mr-2" />
+                    Nouveau
+                </router-link>
+            </div>
         </div>
-      </div>
       <div class="overflow-x-auto">
         <table class="min-w-full divide-y divide-gray-200">
           <thead class="bg-gray-50">
@@ -92,6 +97,7 @@
   import { useUserStore } from '../../stores/users';
   import type { User } from '../../stores/users';
   import DropdownButton from '../../components/ui/DropdownButton.vue';
+  import { PlusIcon } from '@heroicons/vue/24/outline'
 
   defineProps<{
     users: User[];

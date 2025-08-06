@@ -166,18 +166,19 @@
   import { XMarkIcon } from '@heroicons/vue/24/outline'
   import {  ChevronDownIcon } from '@heroicons/vue/24/outline'
 
-  interface NavigationItem {
-    name: string
-    path: string
-    icon: any
-    isDropdown?: boolean
-    children?: NavigationItem[]
-  }
+    interface NavigationItem {
+        name: string
+        path: string
+        icon: any
+        roles?: string[]
+        isDropdown?: boolean
+        children?: NavigationItem[]
+    }
 
-  interface Props {
-    sidebarOpen: boolean
-    navigationItems: NavigationItem[]
-  }
+    interface Props {
+        sidebarOpen: boolean
+        navigationItems: NavigationItem[]
+    }
 
   defineProps<Props>()
   defineEmits(['toggle-sidebar'])
@@ -186,7 +187,7 @@
   const authStore = useAuthStore()
   const settingsStore = useSettingsStore()
 
-  const openDropdowns = ref<string[]>(['Rapports']) // Rapports ouvert par défaut
+  const openDropdowns = ref<string[]>([])
 
   const isActiveRoute = (path: string) => {
     return route.path === path || route.path.startsWith(path + '/')
