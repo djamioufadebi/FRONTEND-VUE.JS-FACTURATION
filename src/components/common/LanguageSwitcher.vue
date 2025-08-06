@@ -137,7 +137,7 @@ interface Props {
   size?: 'sm' | 'md' | 'lg';
 }
 
-const props = withDefaults(defineProps<Props>(), {
+ withDefaults(defineProps<Props>(), {
   showLabel: true,
   position: 'right',
   size: 'md',
