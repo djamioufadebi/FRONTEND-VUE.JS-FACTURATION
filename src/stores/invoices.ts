@@ -73,13 +73,30 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const TVQ_RATE = 9.975
   const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE
 
+
+  const totalTaxes = computed(() => {
+    return invoices.value.data.reduce((total, invoice) => {
+      const tps = invoice.total * TPS_RATE / 100
+      const tvq = invoice.total * TVQ_RATE / 100
+      return total + tps + tvq
+    }, 0)
+  })
+
   const invoicesCount = computed(() => invoices.value.data.length)
-  const totalRevenue = computed(() =>
-    invoices.value.data.filter((inv) => inv.status === 'paid').reduce((sum, inv) => sum + inv.total, 0),
-  )
-  const pendingAmount = computed(() =>
-    invoices.value.data.filter((inv) => inv.status === 'sent').reduce((sum, inv) => sum + inv.total, 0),
-  )
+
+    const totalRevenue = computed(() =>
+        invoices.value.data.reduce((sum, invoice) => {
+            const amount = typeof invoice.total_ttc === 'number' ? invoice.total_ttc : parseFloat(String(invoice.total_ttc).replace(/[^0-9.-]/g, '')) || 0;
+            return sum + amount;
+        }, 0)
+    );
+
+    // Calcul du montant en attente (factures avec statut 'sent')
+    const pendingAmount = computed(() =>
+        invoices.value.data
+        .filter((inv) => inv.status === 'sent')
+        .reduce((sum, inv) => sum + (inv.total_ttc || 0), 0)
+    );
 
   const fetchInvoices = async (filters: {
     search_query?: string | null
@@ -545,6 +562,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     TPS_RATE,
     TVQ_RATE,
     TOTAL_TAX_RATE,
+    totalTaxes,
     reportData,
     saving,
     createSpontaneousInvoice,

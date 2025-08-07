@@ -7,50 +7,50 @@
           <div class="sm:flex sm:items-start">
             <div class="w-full">
               <h3 class="text-lg leading-6 font-medium text-gray-900 mb-4">Facture rapide</h3>
-              <form @submit.prevent="$emit('create', quickInvoiceForm)" class="space-y-4">
-                <div>
-                  <label class="form-label">Client *</label>
-                  <select v-model="quickInvoiceForm.client_id" required class="form-input">
-                    <option value="">Sélectionner un client</option>
-                    <option v-for="client in clients" :key="client.id" :value="client.id">
-                      {{ client.name }}
-                    </option>
-                  </select>
-                </div>
-                <div>
-                  <label class="form-label">Montant *</label>
-                  <div class="relative">
+                <form @submit.prevent="$emit('create', quickInvoiceForm)" class="space-y-4">
+                    <div>
+                    <label class="form-label">Client *</label>
+                    <select v-model="quickInvoiceForm.client_id" required class="form-input">
+                        <option value="">Sélectionner un client</option>
+                        <option v-for="client in clients" :key="client.id" :value="client.id">
+                        {{ client.name }}
+                        </option>
+                    </select>
+                    </div>
+                    <div>
+                    <label class="form-label">Montant *</label>
+                    <div class="relative">
+                        <input
+                        v-model.number="quickInvoiceForm.amount"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        required
+                        class="pl-8 form-input"
+                        placeholder="0.00"
+                        />
+                    </div>
+                    </div>
+                    <div>
+                    <label class="form-label">Description *</label>
+                    <textarea
+                        v-model="quickInvoiceForm.description"
+                        required
+                        rows="3"
+                        class="form-input"
+                        placeholder="Description des services..."
+                    ></textarea>
+                    </div>
+                    <div>
+                    <label class="form-label">Date d'échéance *</label>
                     <input
-                      v-model.number="quickInvoiceForm.amount"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      required
-                      class="pl-8 form-input"
-                      placeholder="0.00"
+                        v-model="quickInvoiceForm.due_date"
+                        type="date"
+                        required
+                        class="form-input"
                     />
-                  </div>
-                </div>
-                <div>
-                  <label class="form-label">Description *</label>
-                  <textarea
-                    v-model="quickInvoiceForm.description"
-                    required
-                    rows="3"
-                    class="form-input"
-                    placeholder="Description des services..."
-                  ></textarea>
-                </div>
-                <div>
-                  <label class="form-label">Date d'échéance *</label>
-                  <input
-                    v-model="quickInvoiceForm.due_date"
-                    type="date"
-                    required
-                    class="form-input"
-                  />
-                </div>
-              </form>
+                    </div>
+                </form>
             </div>
           </div>
         </div>

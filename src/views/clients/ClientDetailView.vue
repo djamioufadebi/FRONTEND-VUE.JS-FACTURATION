@@ -1,5 +1,5 @@
 <template>
-    <div v-if="clientStore.loading" class="flex items-center justify-center py-8">
+    <div v-if="clientStore.loading" class="flex items-center justify-center py-3">
       <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
       <span class="ml-2 text-gray-600">Chargement...</span>
     </div>
@@ -45,6 +45,8 @@ import ClientInvoices from '../../components/clients/ClientInvoices.vue'
     email: undefined,
     phone: undefined,
     address: undefined,
+    house_number: undefined,
+    additional_address: undefined,
     user_id: undefined,
     hourly_rate: undefined,
     weekly_working_hours: undefined,
@@ -71,6 +73,8 @@ import ClientInvoices from '../../components/clients/ClientInvoices.vue'
         email: client.value.email || '',
         phone: client.value.phone || '',
         address: client.value.address || '',
+        house_number: client.value.house_number || '',
+        additional_address: client.value.additional_address || '',
         user_id: client.value.user_id,
         hourly_rate: client.value.hourly_rate || null,
         weekly_working_hours: client.value.weekly_working_hours || null,

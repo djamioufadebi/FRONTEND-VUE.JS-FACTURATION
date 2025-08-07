@@ -64,87 +64,72 @@
 
             <!-- Téléphone et Adresse -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
-                <input
-                  id="phone"
-                  v-model="form.phone"
-                  type="tel"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.phone }"
-                  aria-label="Téléphone du client"
-                  :aria-describedby="errors.phone ? 'phone-error' : undefined"
-                />
-                <p v-if="errors.phone" id="phone-error" class="mt-1 text-sm text-red-600">{{ errors.phone }}</p>
-              </div>
-              <div>
-                <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
-                <input
-                  id="address"
-                  v-model="form.address"
-                  type="text"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.address }"
-                  aria-label="Adresse du client"
-                  :aria-describedby="errors.address ? 'address-error' : undefined"
-                />
-                <p v-if="errors.address" id="address-error" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
-              </div>
+                <div>
+                    <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
+                    <input
+                    id="address"
+                    v-model="form.address"
+                    type="text"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.address }"
+                    aria-label="Adresse du client"
+                    :aria-describedby="errors.address ? 'address-error' : undefined"
+                    />
+                    <p v-if="errors.address" id="address-error" class="mt-1 text-sm text-red-600">{{ errors.address }}</p>
+                </div>
+                <!-- numero maison -->
+                <div>
+                    <label for="house_number" class="block text-sm font-medium text-gray-700">Numéro de maison</label>
+                    <input
+                    id="house_number"
+                    v-model="form.house_number"
+                    type="text"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.house_number }"
+                    aria-label="Numéro de maison du client"
+                    :aria-describedby="errors.house_number ? 'house_number-error' : undefined"
+                    />
+                    <p v-if="errors.house_number" id="house_number-error" class="mt-1 text-sm text-red-600">{{ errors.house_number }}</p>
+                </div>
+
             </div>
 
             <!-- Taux horaire & Devise -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
-                <input
-                  id="hourly_rate"
-                  v-model.number="form.hourly_rate"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.hourly_rate }"
-                  aria-label="Taux horaire du client"
-                  :aria-describedby="errors.hourly_rate ? 'hourly_rate-error' : undefined"
-                />
-                <p v-if="errors.hourly_rate" id="hourly_rate-error" class="mt-1 text-sm text-red-600">{{ errors.hourly_rate }}</p>
-              </div>
-              <div>
-                <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Horaires hebdomadaires</label>
-                <input
-                  id="weekly_working_hours"
-                  v-model.number="form.weekly_working_hours"
-                  type="number"
-                  min="0"
-                  max="168"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.weekly_working_hours }"
-                  aria-label="Horaires hebdomadaires"
-                  :aria-describedby="errors.weekly_working_hours ? 'weekly_working_hours-error' : undefined"
-                />
-                <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error" class="mt-1 text-sm text-red-600">{{ errors.weekly_working_hours }}</p>
-              </div>
-              <!-- <div>
-                <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-                <select
-                  id="currency"
-                  v-model="form.currency"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.currency }"
-                  aria-label="Devise du client (ex: EUR, CAD, XOF)"
-                  :aria-describedby="errors.currency ? 'currency-error' : undefined"
-                >
-                  <option value="">Sélectionner une devise</option>
-                  <option value="CAD">CAD</option>
-                </select>
-                <p class="text-xs text-gray-500 mt-1">Sélectionner la devise (EUR, CAD, XOF...)</p>
-                <p v-if="errors.currency" id="currency-error" class="mt-1 text-sm text-red-600">{{ errors.currency }}</p>
-              </div> -->
+                <div>
+                    <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Horaires hebdomadaires</label>
+                    <input
+                    id="weekly_working_hours"
+                    v-model.number="form.weekly_working_hours"
+                    type="number"
+                    min="0"
+                    max="168"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.weekly_working_hours }"
+                    aria-label="Horaires hebdomadaires"
+                    :aria-describedby="errors.weekly_working_hours ? 'weekly_working_hours-error' : undefined"
+                    />
+                    <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error" class="mt-1 text-sm text-red-600">{{ errors.weekly_working_hours }}</p>
+                </div>
+                <div>
+                    <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
+                    <input
+                    id="hourly_rate"
+                    v-model.number="form.hourly_rate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="mt-1 form-input w-full"
+                    :class="{ 'border-red-500': errors.hourly_rate }"
+                    aria-label="Taux horaire du client"
+                    :aria-describedby="errors.hourly_rate ? 'hourly_rate-error' : undefined"
+                    />
+                    <p v-if="errors.hourly_rate" id="hourly_rate-error" class="mt-1 text-sm text-red-600">{{ errors.hourly_rate }}</p>
+                </div>
             </div>
 
-            <!-- Heures hebdomadaires et Date de contrat -->
+            <!-- Date de début de contrat -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-
               <div>
                 <label for="contract_start_date" class="block text-sm font-medium text-gray-700">Date début de contrat</label>
                 <input
@@ -158,21 +143,6 @@
                 />
                 <p v-if="errors.contract_start_date" id="contract_start_date-error" class="mt-1 text-sm text-red-600">{{ errors.contract_start_date }}</p>
               </div>
-
-              <div>
-                <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
-                <input
-                  id="postal_code"
-                  v-model="form.postal_code"
-                  type="text"
-                  class="mt-1 form-input w-full"
-                  :class="{ 'border-red-500': errors.postal_code }"
-                  aria-label="Code postal du client"
-                  :aria-describedby="errors.postal_code ? 'postal_code-error' : undefined"
-                />
-                <p v-if="errors.postal_code" id="postal_code-error" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
-              </div>
-
             </div>
 
             <!-- Code postal, Ville et Pays -->
@@ -208,7 +178,39 @@
 
             </div>
 
-            <!-- Pays et Statut -->
+            <!-- Code postal et Téléphone -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
+                <input
+                  id="postal_code"
+                  v-model="form.postal_code"
+                  type="text"
+                  class="mt-1 form-input w-full"
+                  :class="{ 'border-red-500': errors.postal_code }"
+                  aria-label="Code postal du client"
+                  :aria-describedby="errors.postal_code ? 'postal_code-error' : undefined"
+                />
+                <p v-if="errors.postal_code" id="postal_code-error" class="mt-1 text-sm text-red-600">{{ errors.postal_code }}</p>
+              </div>
+
+              <div>
+                <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
+                <input
+                  id="phone"
+                  v-model="form.phone"
+                  type="tel"
+                  class="mt-1 form-input w-full"
+                  :class="{ 'border-red-500': errors.phone }"
+                  aria-label="Téléphone du client"
+                  :aria-describedby="errors.phone ? 'phone-error' : undefined"
+                />
+                <p v-if="errors.phone" id="phone-error" class="mt-1 text-sm text-red-600">{{ errors.phone }}</p>
+              </div>
+
+            </div>
+
+            <!-- Statut -->
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700">Statut</label>
@@ -288,10 +290,13 @@ const form = ref<Partial<Client>>({
   email: '',
   phone: '',
   address: '',
+ house_number: '',
   city: '',
   postal_code: '',
   country: '',
   status: 'active',
+    additional_address: '',
+    spontaneous: false,
   user_id: undefined,
   hourly_rate: undefined,
   currency: 'CAD',
@@ -346,12 +351,16 @@ const validateForm = () => {
     errors.value.phone = 'Le numéro de téléphone ne doit pas dépasser 20 caractères';
   }
 
+    if (form.value.address && form.value.address.length > 255) {
+        errors.value.address = 'L\'adresse ne doit pas dépasser 255 caractères';
+    }
+
+    if (form.value.house_number && form.value.house_number.length > 20) {
+        errors.value.house_number = 'Le numéro de maison ne doit pas dépasser 20 caractères';
+    }
+
   if (form.value.hourly_rate !== undefined && (form.value.hourly_rate < 0 || isNaN(form.value.hourly_rate))) {
     errors.value.hourly_rate = 'Le taux horaire doit être un nombre positif';
-  }
-
-  if (form.value.currency && form.value.currency.length > 10) {
-    errors.value.currency = 'La devise ne doit pas dépasser 10 caractères';
   }
 
   if (form.value.city && form.value.city.length > 255) {

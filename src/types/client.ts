@@ -5,6 +5,9 @@ export interface Client {
     email: string;
     phone?: string;
     address?: string;
+    house_number?: string;
+    additional_address?: string;
+    spontaneous?: boolean;
     user_id?: number;
     user?: {
       id: number;
@@ -58,6 +61,9 @@ export interface Client {
     hourlyRateFilter: number | null;
     currencyFilter?: string;
     cityFilter?: string;
+    houseNumberFilter?: string;
+    additionalAddressFilter?: string;
+    spontaneousFilter?: boolean;
     postalCodeFilter?: string;
     countryFilter?: string;
     typeFilter?: string;

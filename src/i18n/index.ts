@@ -2,12 +2,10 @@ import { createI18n } from 'vue-i18n';
 import fr from './locales/fr.json';
 import en from './locales/en.json';
 
-
 const messages = {
   fr,
-  en,
+  en
 };
-
 
 type AvailableLocales = keyof typeof messages; // "fr" | "en"
 
@@ -50,7 +48,6 @@ export const setLocale = (locale: AvailableLocales): void => {
 export const getCurrentLocale = (): AvailableLocales => {
   return i18n.global.locale as AvailableLocales;
 };
-
 
 export const t = (key: string, params?: Record<string, unknown>): string => {
   return params ? i18n.global.t(key, params) : i18n.global.t(key);

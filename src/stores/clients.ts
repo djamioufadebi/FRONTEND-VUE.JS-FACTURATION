@@ -57,6 +57,9 @@ export const useClientStore = defineStore('clients', () => {
       hourlyRateFilter: null,
       currencyFilter: '',
       cityFilter: '',
+      houseNumberFilter: '',
+      additionalAddressFilter: '',
+      spontaneousFilter: undefined,
       postalCodeFilter: '',
       countryFilter: '',
       typeFilter: '',
@@ -77,6 +80,9 @@ export const useClientStore = defineStore('clients', () => {
       if (filters.hourlyRateFilter !== null) params.append('hourly_rate', filters.hourlyRateFilter.toString());
       if (filters.currencyFilter) params.append('currency', filters.currencyFilter);
       if (filters.cityFilter) params.append('city', filters.cityFilter);
+      if (filters.houseNumberFilter) params.append('house_number', filters.houseNumberFilter);
+      if (filters.additionalAddressFilter) params.append('additional_address', filters.additionalAddressFilter);
+      if (filters.spontaneousFilter) params.append('spontaneous', filters.spontaneousFilter.toString());
       if (filters.postalCodeFilter) params.append('postal_code', filters.postalCodeFilter);
       if (filters.countryFilter) params.append('country', filters.countryFilter);
       if (filters.typeFilter) params.append('type', filters.typeFilter);
@@ -103,6 +109,9 @@ export const useClientStore = defineStore('clients', () => {
           country: client.country,
           type: client.type,
           status: client.status,
+          house_number: client.house_number,
+          additional_address: client.additional_address,
+          spontaneousous: client.spontaneous || false,
           created_at: client.created_at || new Date().toISOString(),
           updated_at: client.updated_at || new Date().toISOString(),
           invoices_count: client.invoices_count ?? 0,
@@ -148,6 +157,7 @@ export const useClientStore = defineStore('clients', () => {
           country: clientData.country,
           type: clientData.type,
           status: clientData.status,
+            house_number: clientData.house_number,
           created_at: clientData.created_at || new Date().toISOString(),
           updated_at: clientData.updated_at || new Date().toISOString(),
           invoices_count: clientData.invoices_count ?? 0,

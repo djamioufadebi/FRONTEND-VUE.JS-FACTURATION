@@ -1,6 +1,6 @@
 <template>
     <div class="card">
-      <div class="card-header border-b border-gray-200 pb-4">
+      <div class="card-header border-b border-gray-200 pb-2">
         <h3 class="text-lg sm:text-xl font-medium text-gray-900">Informations</h3>
       </div>
       <div class="card-body p-4 sm:p-6">
@@ -16,9 +16,6 @@
                 required
               />
             </div>
-          </div>
-
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label for="email" class="block text-sm font-medium text-gray-700">Email *</label>
               <input
@@ -29,53 +26,56 @@
                 required
               />
             </div>
-            <div>
-              <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
-              <input
-                id="phone"
-                v-model="editForm.phone"
-                type="tel"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
-              <input
-                id="hourly_rate"
-                v-model.number="editForm.hourly_rate"
-                type="number"
-                step="0.01"
-                min="0"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
+                <input
+                    id="address"
+                    v-model="editForm.address"
+                    type="text"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
+                <div>
+                <label for="house_number" class="block text-sm font-medium text-gray-700">Numéro de maison</label>
+                <input
+                    id="house_number"
+                    v-model="editForm.house_number"
+                    type="text"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                <p class="mt-1 text-sm text-gray-500">Entrez le numéro de maison</p>
+                </div>
             </div>
-            <div>
-              <label for="currency" class="block text-sm font-medium text-gray-700">Devise</label>
-              <select
-                id="currency"
-                v-model="editForm.currency"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-                >
-                <option value="">Sélectionner une devise</option>
-                <option value="CAD" selected>CAD</option>
-              </select>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div>
+                <label for="hourly_rate" class="block text-sm font-medium text-gray-700">Taux horaire</label>
+                <input
+                    id="hourly_rate"
+                    v-model.number="editForm.hourly_rate"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                />
+                </div>
+                <div>
+                    <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo</label>
+                    <input
+                        id="weekly_working_hours"
+                        v-model.number="editForm.weekly_working_hours"
+                        type="number"
+                        min="0"
+                        class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+                    />
+                </div>
             </div>
-          </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700">Heures hebdo</label>
-              <input
-                id="weekly_working_hours"
-                v-model.number="editForm.weekly_working_hours"
-                type="number"
-                min="0"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
+
             <div>
               <label for="contract_start_date" class="block text-sm font-medium text-gray-700">Date début contrat</label>
               <input
@@ -87,16 +87,9 @@
             </div>
           </div>
 
+          <!-- Informations de localisation -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div>
-              <label for="address" class="block text-sm font-medium text-gray-700">Adresse</label>
-              <input
-                id="address"
-                v-model="editForm.address"
-                type="text"
-                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
-              />
-            </div>
+
             <div>
               <label for="city" class="block text-sm font-medium text-gray-700">Ville</label>
               <input
@@ -106,8 +99,18 @@
                 class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
               />
             </div>
+            <div>
+              <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
+              <input
+                id="country"
+                v-model="editForm.country"
+                type="text"
+                class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
+              />
+            </div>
           </div>
 
+          <!-- Informations de localisation -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <label for="postal_code" class="block text-sm font-medium text-gray-700">Code postal</label>
@@ -119,11 +122,11 @@
               />
             </div>
             <div>
-              <label for="country" class="block text-sm font-medium text-gray-700">Pays</label>
+              <label for="phone" class="block text-sm font-medium text-gray-700">Téléphone</label>
               <input
-                id="country"
-                v-model="editForm.country"
-                type="text"
+                id="phone"
+                v-model="editForm.phone"
+                type="tel"
                 class="mt-2 block w-full border-2 border-gray-300 rounded-md shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm p-2 bg-white"
               />
             </div>
@@ -170,52 +173,60 @@
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
               <dt class="text-sm font-medium text-gray-500">Nom</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.name || 'Non renseigné' }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.name || 'N/A' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Email</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.email || 'Non renseigné' }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.email || 'N/A' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Adresse</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.address || 'N/Ae' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Numéro de maison</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.house_number || 'N/A' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Ville</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.city || 'N/Ae' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Pays</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.country || 'N/A' }}</dd>
+            </div>
+            <div>
+              <dt class="text-sm font-medium text-gray-500">Code postal</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.postal_code || 'N/A' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Téléphone</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.phone || 'Non renseigné' }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.phone || 'N/A' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Taux horaire</dt>
               <dd class="mt-1 text-sm text-gray-900">
-                {{ client.hourly_rate_formatted || (client.hourly_rate !== null && client.hourly_rate !== undefined ? `${client.hourly_rate} ${client.currency || ''}` : 'Non renseigné') }}
+                {{ client.hourly_rate_formatted || (client.hourly_rate !== null && client.hourly_rate !== undefined ? `${client.hourly_rate} ${client.currency || ''}` : 'N/A') }}
               </dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500">Devise</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.currency || 'Non renseignée' }}</dd>
+              <dt class="text-sm font-medium text-gray-500">Horaires hebdo</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.weekly_working_hours || 'N/A' }}</dd>
             </div>
             <div>
-              <dt class="text-sm font-medium text-gray-500">Horaires hebdo</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.weekly_working_hours || 'Non renseigné' }}</dd>
+              <dt class="text-sm font-medium text-gray-500">Devise</dt>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.currency || 'N/A' }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Date début contrat</dt>
-              <dd class="mt-1 text-sm text-gray-900">{{ client.contract_start_date ? formatDate(client.contract_start_date) : 'Non renseignée' }}</dd>
+              <dd class="mt-1 text-sm text-gray-900">{{ client.contract_start_date ? formatDate(client.contract_start_date) : 'N/Ae' }}</dd>
             </div>
-
             <div>
               <dt class="text-sm font-medium text-gray-500">Statut</dt>
               <dd class="mt-1 text-sm text-gray-900">
                 <span v-if="client.status === 'active'">Actif</span>
                 <span v-else-if="client.status === 'inactive'">Inactif</span>
-                <span v-else class="text-gray-500">Non renseigné</span>
-              </dd>
-            </div>
-            <div>
-              <dt class="text-sm font-medium text-gray-500">Adresse</dt>
-              <dd class="mt-1 text-sm text-gray-900">
-                <div v-if="client.address">
-                  {{ client.address }}<br>
-                  {{ client.city }}, {{ client.postal_code }}<br>
-                  {{ client.country }}
-                </div>
-                <span v-else class="text-gray-500">Non renseignée</span>
+                <span v-else class="text-gray-500">N/A</span>
               </dd>
             </div>
             <div>
