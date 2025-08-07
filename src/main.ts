@@ -6,7 +6,7 @@ import App from './App.vue';
 import { ClockIcon } from '@heroicons/vue/24/outline';
 import { useAuthStore } from './stores/auth';
 import './style.css';
-import { i18n } from './i18n';
+import  i18n  from './i18n';
 import 'vue-toastification/dist/index.css';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import Toast, { POSITION } from 'vue-toastification';
@@ -42,7 +42,7 @@ authStore.initialize()
     console.error('Erreur lors de l\'initialisation de l\'auth:', error);
     app.use(pinia);
     app.use(router);
-    app.use(Toast, toastOptions); // Ajout ici pour cohérence
+    app.use(Toast, toastOptions);
     app.component('ClockIcon', ClockIcon);
     app.mount('#app');
   });
