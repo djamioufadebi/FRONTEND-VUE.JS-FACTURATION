@@ -5,15 +5,18 @@
   </div>
 
   <div v-else-if="invoice" class="space-y-6">
+
     <InvoiceDetailHeader
       :invoice="invoice"
       @download-pdf="downloadPDF"
       @show-email-modal="showEmailModal = true"
     />
+
     <div>
-      <InvoicePreview v-if="!isSpontaneous" :invoice="invoice" />
+      <AutomatiqueInvoicePreview v-if="!isSpontaneous" :invoice="invoice" />
       <SpontaneousInvoicePreview v-else :invoice="invoice" />
     </div>
+
     <InvoiceActions
       :invoice="invoice"
       @mark-as-sent="markAsSent"
@@ -43,8 +46,8 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useInvoiceStore } from '../../stores/invoices'
 import InvoiceDetailHeader from '../../components/invoices/InvoiceDetailHeader.vue'
-import InvoicePreview from '../../components/invoices/InvoicePreview.vue'
 import SpontaneousInvoicePreview from '../../components/invoices/SpontaneousInvoicePreview.vue'
+import AutomatiqueInvoicePreview from '../../components/invoices/AutomatiqueInvoicePreview.vue'
 import InvoiceActions from '../../components/invoices/InvoiceActions.vue'
 import EmailModal from '../../components/invoices/EmailModal.vue'
 
