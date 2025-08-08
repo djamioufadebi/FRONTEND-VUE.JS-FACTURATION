@@ -57,6 +57,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const currentInvoice = ref<Invoice | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const showNormalModal = ref(false)
   const showSpontaneousModal = ref(false)
   const currentPage = ref(1)
   const perPage = ref(10)
@@ -489,6 +490,57 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
+  const createAutomaticInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
+    try {
+      saving.value = true
+      error.value = null
+
+      const authStore = useAuthStore()
+      if (!authStore.token) {
+        error.value = 'Aucun token d\'authentification disponible.'
+        return null
+      }
+
+      const subtotal = invoiceData.lines?.reduce((sum, line) => sum + (line.quantity * line.unit_price), 0) || 0
+      const { totalTax, total } = calculateTaxes(subtotal)
+      const userId = authStore.user?.id || 0
+
+      const dataToSend = {
+        user_id: userId,
+        client_id: invoiceData.client_id,
+        invoice_date: invoiceData.invoice_date,
+        issue_date: invoiceData.invoice_date,
+        due_date: invoiceData.due_date,
+        status: 'draft',
+        lines: invoiceData.lines,
+        include_taxes: invoiceData.include_taxes ?? true,
+        subtotal,
+        tax_rate: TOTAL_TAX_RATE,
+        tax_amount: totalTax,
+        total_ttc: total,
+      }
+
+      const response = await api.post('/invoices/automatic', dataToSend, {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+      })
+
+      const newInvoice = response.data.data || response.data
+      if (newInvoice && 'id' in newInvoice) {
+        invoices.value.data.push(newInvoice as Invoice)
+        invoices.value.meta.total += 1
+        showNormalModal.value = false
+        return newInvoice as Invoice
+      }
+      return null
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Erreur lors de la création de la facture automatique'
+      console.error('Détails de l\'erreur:', err.response || err)
+      return null
+    } finally {
+      saving.value = false
+    }
+  }
+
   const createSpontaneousInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
     try {
       saving.value = true
@@ -527,12 +579,12 @@ export const useInvoiceStore = defineStore('invoices', () => {
       if (newInvoice && 'id' in newInvoice) {
         invoices.value.data.push(newInvoice as Invoice)
         invoices.value.meta.total += 1
-        showSpontaneousModal.value = false // Fermer le modal après succès
+        showNormalModal.value = false // Fermer le modal après succès
         return newInvoice as Invoice
       }
       return null
     } catch (err: any) {
-      error.value = err.response?.data?.message || 'Erreur lors de la création de la facture spontanée'
+      error.value = err.response?.data?.message || 'Erreur lors de la création de la facture rapide/spontanée'
       console.error('Détails de l\'erreur:', err.response || err)
       return null
     } finally {
@@ -551,6 +603,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   return {
     invoices,
     currentInvoice,
+    showNormalModal,
     showSpontaneousModal,
     loading,
     error,
@@ -566,6 +619,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     reportData,
     saving,
     createSpontaneousInvoice,
+    createAutomaticInvoice,
     fetchInvoices,
     fetchInvoice,
     createInvoice,

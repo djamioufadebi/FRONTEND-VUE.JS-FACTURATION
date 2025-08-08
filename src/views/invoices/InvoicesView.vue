@@ -72,7 +72,6 @@ const updateFilters = (newFilters: Partial<typeof filters.value>) => {
 }
 
 const fetchInvoices = async () => {
-  console.log('Fetching invoices with filters:', filters.value)
   await invoiceStore.fetchInvoices(filters.value)
 }
 

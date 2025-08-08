@@ -5,20 +5,29 @@
         <h3 class="text-base sm:text-lg font-semibold text-gray-900 dark:text-white dark:hover:text-gray-300">
           Liste des factures ({{ total }})
         </h3>
-        <div>
-          <button @click="invoicesStore.showSpontaneousModal = true" class="btn btn-outline inline-flex items-center px-3 py-1.5 rounded-md bg-yellow-600 hover:bg-yellow-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 me-3 dark:text-white dark:hover:text-gray-300">
-            <FileText class="w-4 h-4 mr-2" />
-            Facture spontanée
-          </button>
-          <router-link to="/invoices/create" class="inline-flex items-center px-3 py-1.5 rounded-md bg-blue-600 hover:bg-blue-700 transition-colors text-white font-medium text-xs sm:text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2">
-            <i class="fa fa-plus me-2"></i>
-            Facture simple
-          </router-link>
+        <div class="relative">
+          <!-- Bouton dropdown avec options -->
+          <DropdownButton
+            button-text="Créer une facture"
+            :items="[
+              {
+                label: 'Facture Automatique',
+                action: () => { invoicesStore.showNormalModal = true },
+                colorClass: 'text-yellow-600 hover:text-yellow-700'
+              },
+              {
+                label: 'Facture Rapide',
+                action: () => { invoicesStore.showSpontaneousModal = true },
+                colorClass: 'text-blue-600 hover:text-blue-700'
+              }
+            ]"
+            class="px-4 py-2 bg-white border border-gray-200 rounded-md shadow-sm text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+          />
         </div>
       </div>
     </div>
     <div class="card-body">
-      <InvoiceFilters :filters="filters" :clients="clients" :users="users" @update-filters="$emit('update-filters', $event)"/>
+      <InvoiceFilters :filters="filters" :clients="clients" :users="users" @update-filters="$emit('update-filters', $event)" />
       <div v-if="loading" class="card-body">
         <div class="flex items-center justify-center py-6">
           <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -62,7 +71,7 @@
                             'bg-blue-100 text-blue-800': !invoice.spontaneous,
                             'bg-yellow-100 text-yellow-800': invoice.spontaneous
                           }">
-                      {{ invoice.spontaneous==true ? "Spontané": "simple"  }}
+                      {{ invoice.spontaneous ? "Spontanée" : "Automatique" }}
                     </span>
                   </td>
                   <td class="px-4 py-3 whitespace-nowrap">
@@ -123,7 +132,7 @@
                           'bg-blue-100 text-blue-800': !invoice.spontaneous,
                           'bg-yellow-100 text-yellow-800': invoice.spontaneous
                         }">
-                    {{ invoice.spontaneous==true ? "Spontané": "simple"  }}
+                    {{ invoice.spontaneous ? "Spontané" : "simple" }}
                   </span>
                 </div>
               </div>
@@ -144,13 +153,22 @@
           </button>
         </div>
       </div>
-
       <EmailModal v-if="showEmailModal" :show="showEmailModal" :loading="loading" :default-email="selectedEmail || ''" @send-email="handleSendEmail" @close="showEmailModal = false" />
-
       <div>
-        <SpontaneousInvoiceModal v-if="invoicesStore.showSpontaneousModal" @close="invoicesStore.showSpontaneousModal = false" @save="handleSpontaneousInvoice"/>
+        <NormalInvoiceModal v-if="invoicesStore.showNormalModal" @close="invoicesStore.showNormalModal = false" @save="handleNormalInvoice"/>
       </div>
+      <div>
+        <SpontaneousInvoiceModal
+         v-if="invoicesStore.showSpontaneousModal"
+         :show="invoicesStore.showSpontaneousModal"
+         @close="invoicesStore.showSpontaneousModal = false"
+         :clients="clientsStore.clients"
+        :loading="invoicesStore.loading"
+        @create="handleInvoiceCreate"
+        @addClient="handleAddClient"
+       />
 
+      </div>
     </div>
   </div>
 </template>
@@ -164,11 +182,13 @@ import type { User } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
 import { useClientStore } from '../../stores/clients'
 import { useInvoiceStore } from '../../stores/invoices'
-import SpontaneousInvoiceModal from './SpontaneousInvoiceModal.vue'
+import NormalInvoiceModal from './NormalInvoiceModal.vue'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
-import { FileText } from 'lucide-vue-next'
 import EmailModal from '../../components/invoices/EmailModal.vue'
+import { useToastStore } from '../../stores/toast'
+import SpontaneousInvoiceModal from './SpontaneousInvoiceModal.vue'
 
+const toastStore = useToastStore()
 const props = defineProps<{
   invoices: Invoice[]
   loading: boolean
@@ -192,23 +212,40 @@ const emit = defineEmits(['download-pdf', 'delete-invoice', 'update-page', 'upda
 const showEmailModal = ref(false)
 const selectedInvoiceId = ref<number | null>(null)
 const selectedEmail = ref<string | null>(null)
-
+const showAddClientForm = ref(false)
 const currentPage = computed(() => props.currentPage)
 const lastPage = computed(() => props.lastPage)
 const total = computed(() => props.total)
-
 const invoicesStore = useInvoiceStore()
 const clientsStore = useClientStore()
 
-const handleSpontaneousInvoice = async (invoiceData: any) => {
+const handleNormalInvoice = async (invoiceData: any) => {
   try {
-    await invoicesStore.createSpontaneousInvoice(invoiceData)
-    invoicesStore.showSpontaneousModal = false
+    await invoicesStore.createAutomaticInvoice(invoiceData)
+    invoicesStore.showNormalModal = false
     await invoicesStore.fetchInvoices() // Rafraîchir la liste après création
   } catch (error) {
-    console.error('Erreur lors de la création de la facture spontanée:', error)
+    console.error('Erreur lors de la création de la facture normale:', error)
   }
 }
+
+const handleInvoiceCreate = async (formData: any) => {
+  await invoicesStore.createSpontaneousInvoice(formData)
+   toastStore.showToast('Facture rapide créée avec succès', 'success')
+  invoicesStore.showSpontaneousModal = false
+}
+
+const handleAddClient = async (clientData: any) => {
+  await clientsStore.createClient(clientData)
+  toastStore.showToast('Client ajouté avec succès', 'success')
+  showAddClientForm.value = false
+}
+
+/* const handleSpontaneousInvoice = async (formData: any) => {
+  await invoicesStore.createSpontaneousInvoice(formData)
+  toastStore.showToast('Facture rapide créée avec succès', 'success')
+  invoicesStore.showSpontaneousModal = false
+} */
 
 const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
