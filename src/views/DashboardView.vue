@@ -68,8 +68,10 @@
       v-if="clientStore.clients.length > 0"
       :show="showQuickInvoiceModal"
       :clients="clientStore.clients"
-      :loading="timesheetStore.loading"
+      :loading="invoiceStore.loading"
       @close="showQuickInvoiceModal = false"
+      @create="handleInvoiceCreate"
+      @addClient="handleAddClient"
     />
   </div>
 </template>
@@ -85,12 +87,16 @@ import DashboardStats from '../components/dashboard/DashboardStats.vue'
 import DashboardSummary from '../components/dashboard/DashboardSummary.vue'
 import DashboardCharts from '../components/dashboard/DashboardCharts.vue'
 import DashboardQuickInvoiceModal from '../components/dashboard/DashboardQuickInvoiceModal.vue'
+import { useToastStore } from '../stores/toast';
+const toastStore = useToastStore();
 
 const clientStore = useClientStore()
 const invoiceStore = useInvoiceStore()
 const expenseStore = useExpenseStore()
 const timesheetStore = useTimesheetStore()
 const showQuickInvoiceModal = ref(false)
+const showAddClientForm = ref(false)
+
 const showDashboardSummary = ref(true)
 const showDashboardQuickActions = ref(true)
 const showDashboardStats = ref(true)
@@ -112,6 +118,18 @@ const initializeCharts = async () => {
   await nextTick()
 }
 
+const handleInvoiceCreate = async (formData: any) => {
+  await invoiceStore.createSpontaneousInvoice(formData)
+  toastStore.showToast('Facture rapide créée avec succès', 'success')
+  showQuickInvoiceModal.value = false
+}
+
+const handleAddClient = async (clientData: any) => {
+  await clientStore.createClient(clientData)
+  toastStore.showToast('Client ajouté avec succès', 'success')
+  showAddClientForm.value = false
+}
+
 onMounted(async () => {
   await Promise.all([
     clientStore.fetchClients(),
@@ -120,7 +138,6 @@ onMounted(async () => {
     timesheetStore.fetchTimesheets()
   ])
   initializeCharts()
-  console.log('totalRevenue', invoiceStore.totalRevenue)
 
   // Écouteurs spécifiques pour chaque composant
   window.addEventListener('allCardsCollapsed-quickActions', () => {

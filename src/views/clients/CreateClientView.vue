@@ -278,12 +278,11 @@ import { useAuthStore } from '../../stores/auth';
 import { useUserStore } from '../../stores/users';
 import type { Client } from '../../stores/clients';
 import { useToastStore } from '../../stores/toast';
-
+const toastStore = useToastStore();
 const router = useRouter();
 const clientStore = useClientStore();
 const authStore = useAuthStore();
 const userStore = useUserStore();
-const toastStore = useToastStore();
 
 const form = ref<Partial<Client>>({
   name: '',
