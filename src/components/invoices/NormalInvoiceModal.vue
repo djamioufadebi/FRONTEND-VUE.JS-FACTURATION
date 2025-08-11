@@ -140,8 +140,8 @@
                     <div class="form-group">
                       <label class="form-label">Fréquence</label>
                       <select v-model="form.frequency" class="form-select" :disabled="saving">
+                        <option value="monthly" selected>Mensuel</option>
                         <option value="weekly">Hebdomadaire</option>
-                        <option value="monthly">Mensuel</option>
                       </select>
                     </div>
                   </div>

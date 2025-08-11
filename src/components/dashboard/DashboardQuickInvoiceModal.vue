@@ -1,4 +1,5 @@
 <template>
+    <!-- L'intérieur du modal doit scroller -->
   <div v-if="show" class="fixed inset-0 z-50 overflow-y-auto">
     <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
       <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="$emit('close')"></div>
@@ -15,6 +16,7 @@
                   <label class="block text-sm font-bold text-gray-700 mb-2">Client *</label>
                   <div class="flex items-center space-x-4">
                     <div class="relative w-full">
+                         <!-- Je ne veux plus de filtre je veux  -->
                       <select
                         v-model="invoiceForm.client_id"
                         required
@@ -22,20 +24,12 @@
                       >
                         <option value="">Sélectionner un client</option>
                         <option
-                          v-for="client in filteredClients"
+                          v-for="client in props.clients"
                           :key="client.id"
-                          :value="client.id"
-                        >
+                          :value="client.id">
                           {{ client.name }}
                         </option>
                       </select>
-                      <button
-                        type="button"
-                        @click="updateClientFilter"
-                        class="absolute right-2 top-2 px-2 py-1 text-sm bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none"
-                      >
-                        {{ showAllClients ? 'Spontanés' : 'Tous' }}
-                      </button>
                     </div>
                     <button
                       type="button"
@@ -220,7 +214,7 @@ const props = defineProps<{
 const emit = defineEmits(['create', 'close', 'addClient'])
 
 const showAddClientForm = ref(false)
-const showAllClients = ref(false)
+/* const showAllClients = ref(false) */
 const newClient = reactive({ name: '', email: '', spontaneous: true })
 
 const invoiceStore = useInvoiceStore()
@@ -233,13 +227,14 @@ const invoiceForm = reactive({
   total: 0
 })
 
-const filteredClients = computed(() => {
+/* const filteredClients = computed(() => {
   return showAllClients.value ? props.clients : props.clients.filter(client => client.spontaneous === true)
 })
 
 const updateClientFilter = () => {
   showAllClients.value = !showAllClients.value
 }
+*/
 
 const calculateLineTotal = (index: number) => {
   const line = invoiceForm.lines[index]

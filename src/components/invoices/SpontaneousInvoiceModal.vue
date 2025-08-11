@@ -12,30 +12,22 @@
               <form @submit.prevent="handleSubmit" class="space-y-6">
                 <!-- Sélection du client ou ajout d'un nouveau client -->
                 <div>
-                  <label class="block text-sm font-bold text-gray-700 mb-2">Client *</label>
+                  <!-- <label class="block text-sm font-bold text-gray-700 mb-2">Client *</label> -->
                   <div class="flex items-center space-x-4">
                     <div class="relative w-full">
                       <select
                         v-model="invoiceForm.client_id"
                         required
-                        class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                      >
+                        class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent" aria-placeholder="Sélectionner un client">
                         <option value="">Sélectionner un client</option>
                         <option
-                          v-for="client in filteredClients"
+                          v-for="client in props.clients"
                           :key="client.id"
                           :value="client.id"
                         >
                           {{ client.name }}
                         </option>
                       </select>
-                      <button
-                        type="button"
-                        @click="updateClientFilter"
-                        class="absolute right-2 top-2 px-2 py-1 text-sm bg-gray-200 text-gray-700 rounded-md hover:bg-gray-300 focus:outline-none"
-                      >
-                        {{ showAllClients ? 'Spontanés' : 'Tous' }}
-                      </button>
                     </div>
                     <button
                       type="button"
@@ -104,7 +96,7 @@
                       type="number"
                       min="1"
                       required
-                      placeholder="Qté"
+                      placeholder="Quantité"
                       class="w-24 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                       @input="calculateLineTotal(index)"
                     />
@@ -114,7 +106,7 @@
                       min="0"
                       step="0.01"
                       required
-                      placeholder="Prix"
+                      placeholder="Prix unitaire"
                       class="w-32 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                       @input="calculateLineTotal(index)"
                     />
@@ -220,7 +212,7 @@ const props = defineProps<{
 const emit = defineEmits(['create', 'close', 'addClient'])
 
 const showAddClientForm = ref(false)
-const showAllClients = ref(false)
+/* const showAllClients = ref(false) */
 const newClient = reactive({ name: '', email: '', spontaneous: true })
 
 const invoiceStore = useInvoiceStore()
@@ -233,13 +225,14 @@ const invoiceForm = reactive({
   total: 0
 })
 
-const filteredClients = computed(() => {
+/* const filteredClients = computed(() => {
   return showAllClients.value ? props.clients : props.clients.filter(client => client.spontaneous === true)
 })
 
 const updateClientFilter = () => {
   showAllClients.value = !showAllClients.value
 }
+*/
 
 const calculateLineTotal = (index: number) => {
   const line = invoiceForm.lines[index]
