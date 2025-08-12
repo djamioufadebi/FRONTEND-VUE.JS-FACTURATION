@@ -39,7 +39,7 @@
         <transition name="fade">
           <div class="card-body p-4 bg-white rounded-b-lg border-2 border-gray-100" v-show="!isCollapsed[card]">
             <div class="flex items-center">
-              <div :class="['h-10 w-10 rounded-lg flex items-center justify-center mr-3', cardColors[card]]">
+              <div :class="['h-10 w-10 rounded-lg flex items-center justify-center ml-3', cardColors[card]]">
                 <component :is="cardIcons[card]" class="h-6 w-6" :class="cardTextColors[card]" />
               </div>
               <div class="cursor-pointer" @click="handleCardClick(card, $event)">
@@ -181,7 +181,7 @@ watch(visibleCards, (newVisibleCards) => {
   border-radius: 0.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease-in-out, opacity 0.3s ease;
-  padding: 1rem;
+  padding: 0.1rem;
   min-height: 100px;
 }
 

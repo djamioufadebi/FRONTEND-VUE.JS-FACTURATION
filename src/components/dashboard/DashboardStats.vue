@@ -34,19 +34,19 @@
             <div class="flex flex-col items-start">
               <div v-if="card === 'clients'" class="flex items-center justify-between w-full">
                 <div>
-                  <p class="text-sm font-medium text-gray-600">{{ cardDescriptions[card].title }}</p>
-                  <p class="text-2xl font-bold text-gray-900">{{ clientsCount }}</p>
+                  <p class="text-sm font-medium text-gray-600 ml-3">{{ cardDescriptions[card].title }}</p>
+                  <p class="text-2xl font-bold text-gray-900 ml-3">{{ clientsCount }}</p>
                 </div>
-                <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                <div class="h-12 w-12 bg-primary-100 rounded-lg flex items-center justify-center mr-4">
                   <component :is="cardIcons[card]" class="h-6 w-6 text-primary-800" />
                 </div>
               </div>
               <div v-if="card === 'invoices'" class="flex items-center justify-between w-full">
                 <div>
-                  <p class="text-sm font-medium text-gray-600">{{ cardDescriptions[card].title }}</p>
-                  <p class="text-xl font-bold text-gray-900">{{ invoicesCount }}</p>
+                  <p class="text-sm font-medium text-gray-600 ml-3">{{ cardDescriptions[card].title }}</p>
+                  <p class="text-xl font-bold text-gray-900 ml-3">{{ invoicesCount }}</p>
                 </div>
-                <div class="h-12 w-12 bg-success-300 rounded-lg flex items-center justify-center">
+                <div class="h-12 w-12 bg-success-300 rounded-lg flex items-center justify-center mr-4">
                   <component :is="cardIcons[card]" class="h-6 w-6 text-success-800" />
                 </div>
               </div>
@@ -54,10 +54,10 @@
 
                 <div class="flex items-center justify-between w-full">
                   <div>
-                    <p class="text-sm font-medium text-gray-600">Dépenses</p>
-                  <p class="text-xl font-bold text-red-400">{{ formatCurrency(totalExpenses) }}</p>
+                    <p class="text-sm font-medium text-gray-600 ml-3">Dépenses</p>
+                  <p class="text-xl font-bold text-red-400 ml-3">{{ formatCurrency(totalExpenses) }}</p>
                   </div>
-                  <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center ml-4">
+                  <div class="h-12 w-12 bg-red-100 rounded-lg flex items-center justify-center mr-4">
                     <ArrowTrendingDownIcon class="h-6 w-6 text-red-600" />
                   </div>
                 </div>
@@ -170,7 +170,7 @@ watch(visibleCards, (newVisibleCards) => {
   border-radius: 0.5rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease-in-out, opacity 0.3s ease;
-  padding: 1rem;
+  padding: 0.1rem;
   min-height: 100px;
 }
 
