@@ -2,38 +2,38 @@
   <div class="relative p-3 flex flex-col gap-4 mt-2 dark:text-white" @click="handleOutsideClick">
     <div class="flex flex-col sm:flex-row gap-4 items-end justify-end dark:hover:text-gray-300">
       <!-- Bouton Filtres (avec champ de recherche) -->
-      <div class="relative z-20 flex items-end gap-4">
-        <div class="relative flex-1 min-w-0 sm:w-1/3 sm:flex-shrink-0 z-10">
-          <input
-            v-model="searchQuery"
-            type="text"
-            id="searchQuery"
-            placeholder="Rechercher..."
-            class="pl-8 pr-1 py-1 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
-            :class="{ 'border-red-500': errors.searchQuery }"
-            aria-label="Rechercher un client"
-            @input="debounceEmit"
-          />
-          <p v-if="errors.searchQuery" class="mt-1 text-xs text-red-600">{{ errors.searchQuery }}</p>
+        <div class="relative z-20 flex items-end gap-4">
+            <div class="relative flex-1 min-w-0 sm:w-1/3 sm:flex-shrink-0 z-10">
+                <input
+                    v-model="searchQuery"
+                    type="text"
+                    id="searchQuery"
+                    placeholder="Rechercher..."
+                    class="pl-8 pr-1 py-1 border rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500"
+                    :class="{ 'border-red-500': errors.searchQuery }"
+                    aria-label="Rechercher un client"
+                    @input="debounceEmit"
+                />
+                <p v-if="errors.searchQuery" class="mt-1 text-xs text-red-600">{{ errors.searchQuery }}</p>
+            </div>
+            <button
+            @click.stop="toggleFilterPanel"
+            class="btn-secondary flex items-center gap-2"
+            :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
+            >
+            <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-5"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+            </svg>
+            Filtres
+            </button>
         </div>
-        <button
-          @click.stop="toggleFilterPanel"
-          class="btn-secondary flex items-center gap-2"
-          :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
-        >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-5"
-          >
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
-          </svg>
-          Filtres
-        </button>
-      </div>
 
       <!-- Bouton Réinitialiser -->
       <div class="mt-2 sm:mt-0">

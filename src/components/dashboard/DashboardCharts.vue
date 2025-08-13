@@ -10,8 +10,7 @@
         draggable="true"
         @dragstart="onDragStart($event, card)"
         @dragover.prevent
-        @drop="onDrop($event, card)"
-      >
+        @drop="onDrop($event, card)">
         <div class="card-header flex items-center justify-between bg-gradient-to-r from-gray-100 to-white p-2 rounded-t-lg border-b-2 border-gray-200">
           <h3 class="text-lg font-medium text-gray-900">
             <span class="bg-blue-100 text-blue-800 px-1 py-1 rounded-full text-sm">

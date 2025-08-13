@@ -19,7 +19,7 @@ export interface User {
   roles: (string | Role)[];
   permissions: string[];
   is_active: boolean;
-  dashboard_preferences?: {
+  dashboard_preferences: {
     widgets: string[];
     theme: 'light' | 'dark';
     language: 'fr' | 'en';
@@ -39,6 +39,36 @@ export interface User {
   role?: string;
   company_detail?: any;
 }
+
+/* export interface User {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  accountant_email?: string;
+  roles: (string | Role)[];
+  permissions: string[];
+  is_active: boolean;
+  dashboard_preferences?: {
+    widgets: string[];
+    theme: 'light' | 'dark';
+    language: 'fr' | 'en';
+    time_format?: '12h' | '24h';
+    date_format?: 'DD/MM/YYYY' | 'MM/DD/YYYY';
+    currency?: string;
+    notifications?: boolean;
+  } & {
+    [key: string]: any;
+  };
+  created_at: string;
+  updated_at: string;
+  phone?: string;
+  hourly_rate?: number;
+  avatar?: string;
+  password?: string;
+  role?: string;
+  company_detail?: any;
+} */
 
 export const useUserStore = defineStore('users', () => {
   const authStore = useAuthStore();
@@ -110,7 +140,18 @@ export const useUserStore = defineStore('users', () => {
 
   const syncCurrentUser = () => {
     if (authStore.user) {
-      currentUser.value = authStore.user;
+      currentUser.value = {
+        ...authStore.user,
+        dashboard_preferences: authStore.user.dashboard_preferences ?? {
+          widgets: ['stats', 'recent-invoices', 'recent-expenses'],
+          theme: 'light',
+          language: 'fr',
+          time_format: '24h',
+          date_format: 'DD/MM/YYYY',
+          currency: 'EUR',
+          notifications: true,
+        }
+      };
       console.log('Synced currentUser:', currentUser.value);
     }
   };
