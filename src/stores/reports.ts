@@ -12,6 +12,9 @@ export interface ReportData {
   invoices: {
     total: number
     count: number
+    paid_invoices: number
+    pending_invoices: number
+    total_amount: number
     by_status: Record<string, { count: number; total: number }>
     by_client: Array<{ client_name: string; count: number; total: number }>
   }
@@ -25,6 +28,9 @@ export interface ReportData {
     expenses: number
     profit: number
     profit_margin: number
+    paid_invoices: number
+    pending_invoices: number
+    total_amount: number
   }
 }
 

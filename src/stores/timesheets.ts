@@ -21,6 +21,29 @@ export interface TimesheetEntry {
   end_time?: string
 }
 
+export interface Timesheet {
+  id: number
+  user_id: number
+  user: User
+  client_id: number
+  client: Client
+  date: string
+  hours: string
+  start_time?: string
+  end_time?: string
+  description?: string
+  global_comment?: string
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
+  is_billable: boolean
+  invoiced: boolean
+  created_at: string
+  updated_at: string | null
+  total_hours: number
+  total_billable_hours: number
+  total_amount: number
+  entries: TimesheetEntry[]
+}
+
 export interface QuickInvoice {
   id?: number
   client_id: number
@@ -77,28 +100,7 @@ export interface Client {
   hourly_rate_formatted: string
 }
 
-export interface Timesheet {
-  id: number
-  user_id: number
-  user: User
-  client_id: number
-  client: Client
-  date: string
-  hours: string
-  start_time?: string
-  end_time?: string
-  description?: string
-  global_comment?: string
-  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
-  is_billable: boolean
-  invoiced: boolean
-  created_at: string
-  updated_at: string | null
-  total_hours: number
-  total_billable_hours: number
-  total_amount: number
-  entries: TimesheetEntry[]
-}
+
 
 export interface WeeklyTimesheet {
   week_start: string

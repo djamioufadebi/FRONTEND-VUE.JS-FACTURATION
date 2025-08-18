@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
 import { useAuthStore } from './auth'
+import { User, Client } from '../types'
 
 export interface InvoiceItem {
   id?: number
@@ -15,6 +16,47 @@ export interface InvoiceItem {
   total_amount?: number
   total: number
 }
+
+export interface TimesheetEntry {
+  id?: number
+  timesheet_id?: number
+  client_id: number
+  user_id?: number | null
+  date: string
+  project_name?: string
+  description?: string
+  hours: number
+  hourly_rate: number
+  total: number
+  is_billable: boolean
+  status: string
+  start_time?: string
+  end_time?: string
+}
+
+export interface Timesheet {
+  id: number
+  user_id: number
+  user: User
+  client_id: number
+  client: Client
+  date: string
+  hours: string
+  start_time?: string
+  end_time?: string
+  description?: string
+  global_comment?: string
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
+  is_billable: boolean
+  invoiced: boolean
+  created_at: string
+  updated_at: string | null
+  total_hours: number
+  total_billable_hours: number
+  total_amount: number
+  entries: TimesheetEntry[]
+}
+
 export interface Invoice {
   user_id: number
   total_ttc: number
@@ -22,6 +64,8 @@ export interface Invoice {
   id: number
   invoice_number: string
   invoice_date: string
+  period_start?: string
+  period_end?: string
   client_id: number
   client?: {
     id: number
@@ -31,6 +75,8 @@ export interface Invoice {
     address: string
     city: string
   }
+  timesheet_id?: number
+  timesheet?: Timesheet
   issue_date: string
   due_date: string
   status: 'draft' | 'sent' | 'paid' | 'overdue'
@@ -39,9 +85,6 @@ export interface Invoice {
   tax_amount: number
   total: number
   notes?: string
-  period_start?: string
-  period_end?: string
-
   lines: InvoiceItem[]
   created_at: string
   updated_at: string
@@ -80,6 +123,13 @@ export const useInvoiceStore = defineStore('invoices', () => {
       const tps = invoice.total * TPS_RATE / 100
       const tvq = invoice.total * TVQ_RATE / 100
       return total + tps + tvq
+    }, 0)
+  })
+
+  const totalRevenueWithoutTax = computed(() => {
+    return invoices.value.data.reduce((total, invoice) => {
+      const amount = typeof invoice.total_ht === 'number' ? invoice.total_ht : parseFloat(String(invoice.total_ht).replace(/[^0-9.-]/g, '')) || 0;
+      return total + amount;
     }, 0)
   })
 
@@ -616,6 +666,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     TVQ_RATE,
     TOTAL_TAX_RATE,
     totalTaxes,
+    totalRevenueWithoutTax,
     reportData,
     saving,
     createSpontaneousInvoice,
