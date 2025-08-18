@@ -143,13 +143,13 @@ const computeRole = (user: User): string => {
   return 'user';
 };
 
-const formatDate = (dateString: string) => {
+/* const formatDate = (dateString: string) => {
   return new Date(dateString).toLocaleDateString('fr-CA', {
     day: 'numeric',
     month: 'short',
     year: 'numeric'
   });
-};
+}; */
 
 const fetchUsersWithFilters = async () => {
   if (isFetching.value || userStore.loading) return;
