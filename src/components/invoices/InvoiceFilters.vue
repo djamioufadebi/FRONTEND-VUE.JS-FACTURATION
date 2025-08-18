@@ -395,6 +395,12 @@ const resetFilters = () => {
   }
   emit("update-filters", filters.value);
 };
+
+// Expose methods to parent components
+defineExpose({
+  toggleFilterPanel,
+  closeFilterPanel,
+});
 </script>
 
 <style scoped>
