@@ -3,7 +3,7 @@
     <!-- Première ligne : 4 cartes -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-32"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-32"
       >
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -24,7 +24,7 @@
         </div>
       </div>
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-32"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-32"
       >
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -47,7 +47,7 @@
         </div>
       </div>
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-32"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-32"
       >
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -70,7 +70,7 @@
         </div>
       </div>
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-32"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-32"
       >
         <div class="card-body">
           <div class="flex items-center justify-between">
@@ -111,7 +111,7 @@
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-2">
       <!-- Card 1: Paiement Reçu -->
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-40"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-40"
       >
         <div class="card-body">
           <div class="flex flex-col">
