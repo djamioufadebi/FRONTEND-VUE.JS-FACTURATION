@@ -29,7 +29,7 @@
         <div class="card-body">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-600">Taxes Perçues</p>
+              <p class="text-lg font-medium text-gray-600">Taxes Perçues</p>
               <p class="text-xl font-bold text-blue-600">
                 {{
                   formatCurrency(
@@ -52,7 +52,7 @@
         <div class="card-body">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-600">Revenu TTC</p>
+              <p class="text-lg font-medium text-gray-600">Revenu TTC</p>
               <p class="text-xl font-bold text-green-600">
                 {{
                   formatCurrency(
@@ -75,7 +75,7 @@
         <div class="card-body">
           <div class="flex items-center justify-between">
             <div>
-              <p class="text-sm font-medium text-gray-600">Profit</p>
+              <p class="text-lg font-medium text-gray-600">Profit</p>
               <p
                 class="text-xl font-bold"
                 :class="
@@ -118,7 +118,7 @@
             <p class="text-lg font-bold text-gray-700 mb-2">Paiement Reçu</p>
             <div class="space-y-2">
               <div class="flex justify-between">
-                <p class="text-sm font-semibold text-green-600">
+                <p class="text-lg font-semibold text-green-600">
                   Factures payées
                 </p>
                 <p class="text-sm font-semibold text-green-600">
@@ -146,11 +146,11 @@
       </div>
       <!-- Card 2: Profit et Marge -->
       <div
-        class="card bg-white shadow-lg rounded-lg p-4 hover:shadow-xl transition-shadow duration-300 max-h-40"
+        class="card bg-white shadow-lg rounded-lg p-2 hover:shadow-xl transition-shadow duration-300 max-h-40"
       >
         <div class="card-body flex items-center justify-center">
           <div class="flex flex-col w-1/2">
-            <p class="text-sm font-bold text-gray-700 mb-1">Profit</p>
+            <p class="text-lg font-bold text-gray-700 mb-1">Profit</p>
             <p class="text-xs font-semibold text-gray-700 mb-1">
               (Revenu HT - Dépenses)
             </p>
