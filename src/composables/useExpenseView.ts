@@ -44,7 +44,7 @@ export function useExpenseView() {
   }
 
   const formatCurrency = (amount: number, currency?: string) => {
-    const safeCurrency = currency || '' 
+    const safeCurrency = currency || ''
     try {
       return new Intl.NumberFormat('fr-CA', {
         style: 'currency',
@@ -52,7 +52,7 @@ export function useExpenseView() {
       }).format(amount)
     } catch (error) {
       console.error('Erreur de formatage de devise:', error)
-      return `${amount} ${safeCurrency}` 
+      return `${amount} ${safeCurrency}`
     }
   }
 
