@@ -8,9 +8,9 @@
       @view-receipt="viewReceipt"
     />
     <!-- Modal de la caméra pour prendre photo et l'envoyer pour extraction -->
-    <div v-if="showCameraModal" class="fixed inset-0 z-50 overflow-y-auto">
+    <div v-if="showCameraModal" class="fixed inset-0 z-30 overflow-y-auto">
       <div
-        class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
+        class="flex items-center justify-center min-h-screen pt-4 px-3 pb-10 text-center sm:block sm:p-0"
       >
         <div
           class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
@@ -134,7 +134,7 @@ import ExpenseList from "../../components/expenses/ExpenseList.vue";
 import { getImageRealUrl } from "../../services/api";
 
 const expenseStore = useExpenseStore();
-const { handleFileUpload } = useExpenseView();
+/* const { handleFileUpload } = useExpenseView(); */
 const showCameraModal = ref(false);
 const showReceiptModal = ref(false);
 const selectedReceipt = ref<{

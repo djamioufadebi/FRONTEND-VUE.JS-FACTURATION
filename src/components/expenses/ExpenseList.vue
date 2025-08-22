@@ -55,8 +55,8 @@
       </div>
     </div>
     <!-- Tableau des résultats -->
-    <div v-else class="card-body">
-      <div class="overflow-x-auto">
+    <div v-else class="card-body mb-6">
+      <div class="mb-10">
         <table class="min-w-full divide-y divide-gray-200 w-full">
           <thead class="bg-gray-50 hidden sm:table-header-group">
             <tr>
@@ -70,11 +70,11 @@
               >
                 Catégorie
               </th>
-              <th
+              <!-- <th
                 class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden md:table-cell"
               >
                 Date
-              </th>
+              </th> -->
               <th
                 class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell"
               >
@@ -121,9 +121,9 @@
                   {{ expense.category }}
                 </span>
               </td>
-              <td class="px-2 py-2 text-sm text-gray-500 hidden md:table-cell">
+              <!-- <td class="px-2 py-2 text-sm text-gray-500 hidden md:table-cell">
                 {{ expense.invoice_date }}
-              </td>
+              </td> -->
               <td class="px-2 py-2 text-sm text-gray-900 hidden lg:table-cell">
                 {{ expense.amount }} {{ expense.currency }}
               </td>
@@ -154,11 +154,11 @@
                 </div>
                 <span v-else class="text-xs text-gray-400">Aucun</span>
               </td>
-              <td class="px-2 py-2 text-right relative">
+              <td class="px-2 py-1 text-right relative">
                 <DropdownButton
                   button-text="Actions"
-                  button-class="text-xs px-1.5 py-1 bg-gray-200 rounded hover:bg-gray-300 transition-colors"
-                  menu-class="z-50 absolute right-0 mt-2 w-36 bg-white border border-gray-200 rounded-md shadow-lg"
+                  button-class="text-xs px-1 py-1 bg-gray-200 rounded hover:bg-gray-300 transition-colors"
+                  menu-class="z-50 absolute right-0 mt-0 w-30 bg-white border border-gray-200 rounded-md shadow-lg"
                   :items="[
                     {
                       label: 'Voir',
