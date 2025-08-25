@@ -120,7 +120,6 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted } from "vue";
 import { CameraIcon } from "@heroicons/vue/24/outline";
-/* import { PhotoIcon } from "@heroicons/vue/24/outline"; */
 import { XMarkIcon } from "@heroicons/vue/24/outline";
 import { defineEmits, defineExpose } from "vue";
 

@@ -1,114 +1,113 @@
 <template>
-    <div v-if="clientStore.loading" class="flex items-center justify-center py-3">
-      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-      <span class="ml-2 text-gray-600">Chargement...</span>
-    </div>
+  <div v-if="clientStore.loading" class="flex items-center justify-center py-3">
+    <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+    <span class="ml-2 text-gray-600">Chargement...</span>
+  </div>
 
-    <div v-else-if="clientStore.error" class="text-center py-8">
-      <p class="text-red-500">{{ clientStore.error }}</p>
-      <router-link to="/clients" class="btn-primary mt-4">Retour aux clients</router-link>
-    </div>
+  <div v-else-if="clientStore.error" class="text-center py-8">
+    <p class="text-red-500">{{ clientStore.error }}</p>
+    <router-link to="/clients" class="btn-primary mt-4">Retour aux clients</router-link>
+  </div>
 
-    <div v-else-if="client" class="space-y-6 p-4 sm:p-6">
-      <ClientHeader :client="client" :edit-mode="editMode" @toggle-edit="editMode = $event" />
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <ClientInfo :client="client" :edit-mode="editMode" :edit-form="editForm" @update="handleUpdate" />
-        <ClientStats :client="client" :stats="stats" />
-      </div>
-      <ClientInvoices :client="client" :invoices="client.invoices || []" />
+  <div v-else-if="client" class="space-y-2 p-2 sm:p-4">
+    <ClientHeader :client="client" :edit-mode="editMode" @toggle-edit="editMode = $event" />
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+      <ClientInfo :client="client" :edit-mode="editMode" :edit-form="editForm" @update="handleUpdate" />
+      <ClientStats :client="client" :stats="stats" />
     </div>
+    <ClientInvoices :client="client" :invoices="client.invoices || []" />
+  </div>
 
-    <div v-else class="text-center py-8">
-      <p class="text-gray-500">Client introuvable</p>
-      <router-link to="/clients" class="btn-primary mt-4">Retour aux clients</router-link>
-    </div>
+  <div v-else class="text-center py-8">
+    <p class="text-gray-500">Client introuvable</p>
+    <router-link to="/clients" class="btn-primary mt-4">Retour aux clients</router-link>
+  </div>
 </template>
 
-  <script setup lang="ts">
-  import { ref, reactive, onMounted, computed } from 'vue';
-  import { useRoute } from 'vue-router';
-  import { useClientStore } from '../../stores/clients';
-  import ClientHeader from '../../components/clients/ClientHeader.vue'
-import ClientInfo from '../../components/clients/ClientInfo.vue'
-import ClientStats from '../../components/clients/ClientStats.vue'
-import ClientInvoices from '../../components/clients/ClientInvoices.vue'
-  import type { Client } from '../../types/client';
+<script setup lang="ts">
+import { ref, reactive, onMounted, computed } from 'vue';
+import { useRoute } from 'vue-router';
+import { useClientStore } from '../../stores/clients';
+import ClientHeader from '../../components/clients/ClientHeader.vue';
+import ClientInfo from '../../components/clients/ClientInfo.vue';
+import ClientStats from '../../components/clients/ClientStats.vue';
+import ClientInvoices from '../../components/clients/ClientInvoices.vue';
+import type { Client } from '../../types/client';
 
-  const route = useRoute();
-  const clientStore = useClientStore();
+const route = useRoute();
+const clientStore = useClientStore();
 
-  const editMode = ref(false);
-  const editForm = reactive<Partial<Client>>({
-    id: undefined,
-    type: undefined,
-    name: undefined,
-    email: undefined,
-    phone: undefined,
-    address: undefined,
-    house_number: undefined,
-    additional_address: undefined,
-    user_id: undefined,
-    hourly_rate: undefined,
-    weekly_working_hours: undefined,
-    currency: undefined,
-    contract_start_date: undefined,
-    contract_end_date: '',
-    city: '',
-    postal_code: '',
-    country: '',
-    status: undefined,
+const editMode = ref(false);
+const editForm = reactive<Partial<Client>>({
+id: undefined,
+type: undefined,
+name: undefined,
+email: undefined,
+phone: undefined,
+address: undefined,
+house_number: undefined,
+additional_address: undefined,
+user_id: undefined,
+hourly_rate: undefined,
+weekly_working_hours: undefined,
+currency: undefined,
+contract_start_date: undefined,
+contract_end_date: '',
+city: undefined,
+postal_code: undefined,
+country: undefined,
+status: undefined,
+});
+
+const client = computed(() => clientStore.currentClient);
+const stats = computed(() => client.value ? clientStore.computeClientStats(client.value) : null);
+
+const initializeClient = async (clientId: number) => {
+await clientStore.fetchClient(clientId);
+if (client.value) {
+  Object.assign(editForm, {
+    id: client.value.id,
+    type: client.value.type || undefined,
+    name: client.value.name || '',
+    email: client.value.email || '',
+    phone: client.value.phone || '',
+    address: client.value.address || '',
+    house_number: client.value.house_number || '',
+    additional_address: client.value.additional_address || '',
+    user_id: client.value.user_id,
+    hourly_rate: client.value.hourly_rate || null,
+    weekly_working_hours: client.value.weekly_working_hours || null,
+    currency: client.value.currency || '',
+    contract_start_date: client.value.contract_start_date || '',
+    contract_end_date: client.value.contract_end_date || undefined,
+    city: client.value.city || undefined,
+    postal_code: client.value.postal_code || undefined,
+    country: client.value.country || undefined,
+    status: client.value.status || undefined,
   });
+}
+};
 
-  const client = computed(() => clientStore.currentClient);
-  const stats = computed(() => client.value ? clientStore.computeClientStats(client.value) : null);
+const handleUpdate = async (data: Partial<Client>) => {
+const result = await clientStore.updateClient(data.id!, data);
+if (result) {
+  editMode.value = false;
+  await initializeClient(data.id!);
+}
+};
 
-  const initializeClient = async (clientId: number) => {
+onMounted(async () => {
+const clientId = parseInt(route.params.id as string);
+if (!isNaN(clientId)) {
+  await initializeClient(clientId);
+} else {
+  clientStore.error = 'ID de client invalide';
+}
+});
+</script>
 
-    await clientStore.fetchClient(clientId);
-    if (client.value) {
-      Object.assign(editForm, {
-        id: client.value.id,
-        type: client.value.type || undefined,
-        name: client.value.name || '',
-        email: client.value.email || '',
-        phone: client.value.phone || '',
-        address: client.value.address || '',
-        house_number: client.value.house_number || '',
-        additional_address: client.value.additional_address || '',
-        user_id: client.value.user_id,
-        hourly_rate: client.value.hourly_rate || null,
-        weekly_working_hours: client.value.weekly_working_hours || null,
-        currency: client.value.currency || '',
-        contract_start_date: client.value.contract_start_date || '',
-        contract_end_date: client.value.contract_end_date || undefined,
-        city: client.value.city || undefined,
-        postal_code: client.value.postal_code || undefined,
-        country: client.value.country || undefined,
-        status: client.value.status || undefined,
-      });
-    }
-  };
-
-  const handleUpdate = async (data: Partial<Client>) => {
-    const result = await clientStore.updateClient(data.id!, data);
-    if (result) {
-      editMode.value = false;
-      await initializeClient(data.id!);
-    }
-  };
-
-  onMounted(async () => {
-    const clientId = parseInt(route.params.id as string);
-    if (!isNaN(clientId)) {
-      await initializeClient(clientId);
-    } else {
-      clientStore.error = 'ID de client invalide';
-    }
-  });
-  </script>
-
-  <style scoped>
-  .btn-primary {
-    @apply bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500;
-  }
-  </style>
+<style scoped>
+.btn-primary {
+@apply bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500;
+}
+</style>
