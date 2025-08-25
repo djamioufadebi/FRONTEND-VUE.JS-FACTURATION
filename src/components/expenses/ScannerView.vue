@@ -123,9 +123,7 @@ import { CameraIcon } from "@heroicons/vue/24/outline";
 /* import { PhotoIcon } from "@heroicons/vue/24/outline"; */
 import { XMarkIcon } from "@heroicons/vue/24/outline";
 import { defineEmits, defineExpose } from "vue";
-import { useExpenseStore } from "../../stores/expenses";
 
-const expenseStore = useExpenseStore();
 const emit = defineEmits(["update:show-camera-modal"]);
 
 const showCameraModal = ref(false);

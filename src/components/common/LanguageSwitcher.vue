@@ -12,13 +12,14 @@
       aria-haspopup="true"
     >
       <div class="flex items-center space-x-2">
-        <span class="text-lg">{{ currentLanguage.flag }}</span>
+        <span class="text-lg md:block hidden">{{ currentLanguage.flag }}</span>
         <span v-if="showLabel" class="text-sm font-medium text-gray-700 dark:text-gray-300">
           {{ currentLanguage.label }}
         </span>
         <span v-else class="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase">
           {{ currentLanguage.code }}
         </span>
+        <span v-if="!showLabel" class="text-lg md:hidden">{{ currentLanguage.code }}</span>
       </div>
       <ChevronDownIcon
         :class="[

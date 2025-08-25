@@ -28,12 +28,9 @@
             <SunIcon v-if="settingsStore.isDarkMode" class="h-5 w-5" />
             <MoonIcon v-else class="h-5 w-5" />
           </button>
-           <!-- Language Switcher -->
+
+          <!-- Language Switcher -->
             <LanguageSwitcher :show-label="false" />
-          <!-- Language Quick Access -->
-            <!-- <div class="px-4 py-2">
-                  <LanguageSwitcher :show-label="true" position="left" />
-            </div> -->
 
           <!-- Notifications -->
           <div class="relative">
