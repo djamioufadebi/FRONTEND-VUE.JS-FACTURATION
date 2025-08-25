@@ -1,12 +1,12 @@
 <template>
   <div class="card w-full">
-    <div class="card-header flex justify-between items-center p-4 sm:p-6">
+    <div class="card-header flex justify-between items-center p-2 sm:p-6">
       <h3 class="text-lg font-medium text-gray-900">
         Feuilles de temps ({{ filteredTimesheets.length }})
       </h3>
       <button
         @click="navigateToCreate"
-        class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-green-600 hover:bg-green-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out disabled:opacity-50"
+        class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-400 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition duration-150 ease-in-out disabled:opacity-50"
         :disabled="loading"
         aria-label="Créer une nouvelle feuille de temps"
       >

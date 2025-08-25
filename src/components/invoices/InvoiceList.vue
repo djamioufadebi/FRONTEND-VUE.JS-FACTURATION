@@ -7,8 +7,8 @@
         >
           Liste des factures ({{ total }})
         </h3>
-        <div class="relative">
-          <DropdownButton
+        <div class="relative flex items-center">
+          <DropdownButton colorClass="text-white hover:text-white bg-blue-600 hover:bg-blue-700"
             button-text="Créer une facture"
             :items="[
               {
@@ -16,17 +16,17 @@
                 action: () => {
                   invoicesStore.showNormalModal = true;
                 },
-                colorClass: 'text-yellow-600 hover:text-yellow-700',
+                colorClass: 'text-white hover:text-white bg-blue-600 hover:bg-blue-700',
               },
               {
                 label: 'Facture Rapide',
                 action: () => {
                   invoicesStore.showSpontaneousModal = true;
                 },
-                colorClass: 'text-blue-600 hover:text-blue-700',
+                colorClass: 'text-white hover:text-white bg-blue-600 hover:bg-blue-700',
               },
             ]"
-            class="px-4 py-2 bg-white border border-gray-200 rounded-md shadow-sm text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            class="px-2 py-2 bg-white border border-gray-200 rounded-md shadow-sm text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
           />
         </div>
       </div>
@@ -62,7 +62,7 @@
           </p>
           <router-link
             to="/invoices/create"
-            class="mt-2 btn-primary text-xs sm:text-sm"
+            class="mt-2 btn-primary bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm"
             >Ajouter</router-link
           >
         </div>

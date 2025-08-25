@@ -170,12 +170,19 @@ const handleOcrUpload = (data: {
 
 const handleCameraModalUpdate = (payload: {
   showCameraModal: boolean;
-  data?: { picture: string };
+  data?: { picture: File };
 }) => {
   showCameraModal.value = payload.showCameraModal;
   if (payload.data?.picture) {
-    picturePreview.value = payload.data.picture;
-    handleOcrUpload({ picture: payload.data.picture });
+    // Process the File object through OCR
+    expenseStore.processReceiptOCR(payload.data.picture);
+    
+    // Create preview URL for display
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      picturePreview.value = e.target?.result as string;
+    };
+    reader.readAsDataURL(payload.data.picture);
   }
 };
 

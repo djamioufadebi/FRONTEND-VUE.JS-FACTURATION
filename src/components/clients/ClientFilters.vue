@@ -18,7 +18,7 @@
             </div>
             <button
             @click.stop="toggleFilterPanel"
-            class="btn-secondary flex items-center gap-2"
+            class="btn-secondary flex items-center gap-2 bg-gray-200 hover:bg-gray-300"
             :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
             >
             <svg
@@ -37,7 +37,7 @@
 
       <!-- Bouton Réinitialiser -->
       <div class="mt-2 sm:mt-0">
-        <button @click="resetFilters" class="btn-secondary">Réinitialiser</button>
+        <button @click="resetFilters" class="btn-secondary bg-gray-200 hover:bg-gray-300">Réinitialiser</button>
       </div>
     </div>
 

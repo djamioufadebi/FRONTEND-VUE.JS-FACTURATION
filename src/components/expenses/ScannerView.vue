@@ -123,7 +123,9 @@ import { CameraIcon } from "@heroicons/vue/24/outline";
 /* import { PhotoIcon } from "@heroicons/vue/24/outline"; */
 import { XMarkIcon } from "@heroicons/vue/24/outline";
 import { defineEmits, defineExpose } from "vue";
+import { useExpenseStore } from "../../stores/expenses";
 
+const expenseStore = useExpenseStore();
 const emit = defineEmits(["update:show-camera-modal"]);
 
 const showCameraModal = ref(false);
@@ -187,8 +189,17 @@ const handleFileUpload = (event: Event) => {
 const sendImageToParent = () => {
   if (capturedImage.value) {
     isProcessing.value = true;
-    // Simuler l'envoi à l'OCR ou au parent
-    const data = { picture: capturedImage.value };
+
+    const base64Data = capturedImage.value.split(',')[1];
+    const byteCharacters = atob(base64Data);
+    const byteNumbers = new Array(byteCharacters.length);
+    for (let i = 0; i < byteCharacters.length; i++) {
+      byteNumbers[i] = byteCharacters.charCodeAt(i);
+    }
+    const byteArray = new Uint8Array(byteNumbers);
+    const file = new File([byteArray], 'captured-image.jpg', { type: 'image/jpeg' });
+    
+    const data = { picture: file };
     emit("update:show-camera-modal", { showCameraModal: false, data });
     isProcessing.value = false;
   }

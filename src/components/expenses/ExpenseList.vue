@@ -8,7 +8,7 @@
         <div class="flex flex-col sm:flex-row gap-2">
           <router-link
             :to="{ name: 'CreateExpense' }"
-            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-gray-100 text-gray-800 font-semibold text-sm hover:bg-gray-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
+            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm hover:bg-gray-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
           >
             <i class="fa fa-plus me-1"></i>
             Ajouter
@@ -41,13 +41,13 @@
         <div class="mt-4 flex items-center justify-center space-x-2">
           <router-link
             :to="{ name: 'CreateExpense' }"
-            class="btn-primary text-sm px-3 py-1"
+            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm hover:bg-gray-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
           >
             Ajouter
           </router-link>
           <button
             @click="$emit('update:show-camera-modal', true)"
-            class="btn-secondary text-sm px-3 py-1"
+            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm hover:bg-gray-200 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-gray-300"
           >
             Scanner une facture
           </button>
