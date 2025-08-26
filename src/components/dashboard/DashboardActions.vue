@@ -69,10 +69,10 @@
   }>();
   
   const filterStore = useFilterStore();
-  const filterBy = ref(filterStore.filterBy);
-  const client = ref(filterStore.client?.toString() || ""); // Conversion explicite en string
-  const currency = ref(filterStore.currency);
   const toastStore = useToastStore();
+  const filterBy = ref(filterStore.filterBy);
+  const client = ref(filterStore.client?.toString() || "");
+  const currency = ref(filterStore.currency);
   
   const emit = defineEmits(["filterByChanged", "clientChanged", "currencyChanged"]);
   
@@ -93,22 +93,16 @@
   
   const downloadSummary = async () => {
     try {
-      const response = await api.get('/api/v1/dashboard/summary', {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token') || ''}`,
-        },
+      const response = await api.get('/dashboard/summary', {
         params: {
           filter_by: filterBy.value,
           client: client.value,
           currency: currency.value,
         },
+        responseType: 'blob', // Important for file downloads
       });
       
-      if (response.status !== 200) throw new Error('Erreur lors du téléchargement');
-      
-      const blob = await response.data;
+      const blob = new Blob([response.data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
