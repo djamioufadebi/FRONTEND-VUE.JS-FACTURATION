@@ -34,11 +34,14 @@
               <div v-if="card === 'revenueExpense'">
                 <canvas ref="revenueExpenseChart" width="400" height="200"></canvas>
               </div>
+              <div v-if="card === 'profitEvolution'">
+                <canvas ref="profitEvolutionChart" width="400" height="200"></canvas>
+              </div>
               <div v-if="card === 'expenseCategory'">
                 <canvas ref="expenseCategoryChart" width="400" height="200"></canvas>
               </div>
-              <div v-if="card === 'profitDifference'">
-                <canvas ref="profitDifferenceChart" width="400" height="200"></canvas>
+              <div v-if="card === 'revenueTop3Client'">
+                <canvas ref="revenueTop3ClientChart" width="400" height="200"></canvas>
               </div>
             </div>
           </div>
@@ -54,38 +57,57 @@ import { Chart, registerables } from 'chart.js'
 Chart.register(...registerables)
 import { useInvoiceStore } from '../../stores/invoices'
 import { useExpenseStore } from '../../stores/expenses'
+import { useClientStore } from '../../stores/clients'
+import { Client } from '../../types'
+import type { Invoice } from '../../stores/invoices'
+import type { Expense } from '../../stores/expenses'
 
-defineProps<{
+const props = defineProps<{
   initializeCharts: () => void
+  formatCurrency: (amount: number) => string
+  client: string
+  clients: Client[]
+  currency: string
+  filterBy: string
+  totalClients: number
+  invoicesCount: number
+  totalExpenses: number
+  totalRevenue: number
 }>()
 
 const invoiceStore = useInvoiceStore()
 const expenseStore = useExpenseStore()
-
+const clientStore = useClientStore()
 const revenueExpenseChart = ref<HTMLCanvasElement | null>(null)
 const expenseCategoryChart = ref<HTMLCanvasElement | null>(null)
-const profitDifferenceChart = ref<HTMLCanvasElement | null>(null)
+const profitEvolutionChart = ref<HTMLCanvasElement | null>(null)
+const revenueTop3ClientChart = ref<HTMLCanvasElement | null>(null)
 let revenueExpenseChartInstance: Chart | null = null
 let expenseCategoryChartInstance: Chart | null = null
-let profitDifferenceChartInstance: Chart | null = null
+let profitEvolutionChartInstance: Chart | null = null
+let revenueTop3ClientChartInstance: Chart | null = null
 
-type CardType = 'revenueExpense' | 'expenseCategory' | 'profitDifference'
+type CardType = 'revenueExpense' | 'expenseCategory' | 'profitEvolution' | 'revenueTop3Client'
 const isCollapsed = ref<Record<CardType, boolean>>({
   revenueExpense: false,
   expenseCategory: false,
-  profitDifference: false,
+  profitEvolution: false,
+  revenueTop3Client: false,
 })
 const isMinimized = ref<Record<CardType, boolean>>({
   revenueExpense: false,
   expenseCategory: false,
-  profitDifference: false,
+  profitEvolution: false,
+  revenueTop3Client: false,
 })
-const cardOrder = ref<CardType[]>(['revenueExpense', 'expenseCategory', 'profitDifference'])
+
+const cardOrder = ref<CardType[]>(['revenueExpense', 'expenseCategory', 'profitEvolution', 'revenueTop3Client'])
 
 const cardLabels = {
   revenueExpense: 'Revenus vs Dépenses',
   expenseCategory: 'Dépenses par catégorie',
-  profitDifference: 'Différence Revenus/Dépenses',
+  profitEvolution: 'Évolution du Profit',
+  revenueTop3Client: 'Top 3 Client (Revenus HT)',
 }
 
 const visibleCards = computed(() => cardOrder.value.filter(card => !isCollapsed.value[card]))
@@ -133,18 +155,19 @@ watch(visibleCards, (newVisibleCards) => {
 }, { immediate: true })
 
 const initializeCharts = () => {
-  // Détruire les instances précédentes pour éviter les fuites de mémoire
   if (revenueExpenseChartInstance) revenueExpenseChartInstance.destroy()
   if (expenseCategoryChartInstance) expenseCategoryChartInstance.destroy()
-  if (profitDifferenceChartInstance) profitDifferenceChartInstance.destroy()
+  if (profitEvolutionChartInstance) profitEvolutionChartInstance.destroy()
+  if (revenueTop3ClientChartInstance) revenueTop3ClientChartInstance.destroy()
 
+  // Revenue vs Expenses (unchanged)
   if (revenueExpenseChart.value) {
     revenueExpenseChartInstance = new Chart(revenueExpenseChart.value, {
       type: 'bar',
       data: {
         labels: ['Revenus', 'Dépenses'],
         datasets: [{
-          label: 'Montant (CAD)',
+          label: 'Montant',
           data: [invoiceStore.totalRevenue, expenseStore.totalExpenses],
           backgroundColor: ['#4CAF50', '#F44336'],
         }],
@@ -160,6 +183,7 @@ const initializeCharts = () => {
     })
   }
 
+  // Expense Category (unchanged)
   if (expenseCategoryChart.value) {
     const expenseCategories = expenseStore.expenses.reduce((acc, expense) => {
       acc[expense.category] = (acc[expense.category] || 0) + expense.amount
@@ -187,37 +211,168 @@ const initializeCharts = () => {
     })
   }
 
-  if (profitDifferenceChart.value) {
-    const difference = invoiceStore.totalRevenue - expenseStore.totalExpenses
-    profitDifferenceChartInstance = new Chart(profitDifferenceChart.value, {
-      type: 'bar',
+  // Profit Evolution (Enhanced Curve)
+  if (profitEvolutionChart.value) {
+    const getProfitEvolution = (filter: string) => {
+      const now = new Date();
+      const startDate = new Date(now);
+      let labels: string[] = [];
+      let data: number[] = [];
+      const step = filter === 'week' ? 1 : (filter === 'month' || filter === 'last-month' ? 7 : 30); // Jours ou semaines
+
+      // Définir la période de début selon filterBy
+      switch (filter) {
+        case 'week':
+          startDate.setDate(now.getDate() - 6);
+          break;
+        case 'last-week':
+          startDate.setDate(now.getDate() - 13);
+          break;
+        case 'month':
+          startDate.setDate(1);
+          break;
+        case 'last-month':
+          startDate.setMonth(now.getMonth() - 1);
+          startDate.setDate(1);
+          break;
+        case 'year':
+          startDate.setMonth(0, 1);
+          break;
+        case 'last-year':
+          startDate.setFullYear(now.getFullYear() - 1, 0, 1);
+          break;
+        default:
+          startDate.setMonth(now.getMonth(), 1);
+      }
+
+      // Générer les labels et calculer le profit par étape
+      let currentDate = new Date(startDate);
+      while (currentDate <= now) {
+        const endDate = new Date(currentDate);
+        endDate.setDate(currentDate.getDate() + step);
+
+        const invoices = invoiceStore.invoices.data.filter((invoice: any) => {
+          const invoiceDate = new Date(invoice.invoice_date);
+          return invoiceDate >= currentDate && invoiceDate < endDate && invoiceDate <= now;
+        });
+        const expenses = expenseStore.expenses.filter((expense: any) => {
+          const expenseDate = new Date(expense.invoice_date);
+          return expenseDate >= currentDate && expenseDate < endDate && expenseDate <= now;
+        });
+
+        const revenue = invoices.reduce((acc: number, inv: Invoice) => acc + (inv.total_ht || 0), 0);
+        const expensesTotal = expenses.reduce((acc: number, exp: Expense) => acc + exp.amount, 0);
+        const profit = revenue - expensesTotal;
+
+        // Ajouter le profit cumulatif ou par période
+        if (data.length > 0) {
+          data.push(data[data.length - 1] + profit);
+        } else {
+          data.push(profit);
+        }
+
+        labels.push(currentDate.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }));
+        currentDate.setDate(currentDate.getDate() + step);
+      }
+
+      return { labels, data };
+    };
+
+    const { labels, data } = getProfitEvolution(props.filterBy);
+    profitEvolutionChartInstance = new Chart(profitEvolutionChart.value, {
+      type: 'line',
       data: {
-        labels: ['Revenus', 'Dépenses', 'Différence'],
+        labels,
         datasets: [{
-          label: 'Montant (CAD)',
-          data: [invoiceStore.totalRevenue, expenseStore.totalExpenses, difference],
-          backgroundColor: ['#4CAF50', '#F44336', difference >= 0 ? '#2196F3' : '#9C27B0'],
+          label: 'Profit',
+          data,
+          borderColor: '#4CAF50',
+          backgroundColor: 'rgba(76, 175, 80, 0.3)', // Ajusté pour une zone de remplissage plus visible
+          borderWidth: 2,
+          fill: true,
+          tension: 0.3, // Tension ajustée pour une courbe plus naturelle
+          pointRadius: 4, // Points visibles pour marquer les données
+          pointBackgroundColor: '#4CAF50',
         }],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        scales: { y: { beginAtZero: true } },
+        scales: {
+          x: { title: { display: true, text: 'Période' } },
+          y: { beginAtZero: true, title: { display: true, text: 'Profit (HT)' } },
+        },
         plugins: {
-          tooltip: { callbacks: { label: (context) => formatCurrency(context.raw as number) } },
+          tooltip: { callbacks: { label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw as number)}` } },
+          legend: { display: true },
         },
       },
-    })
+    });
+  }
+
+  // Revenue Top 3 Clients (Horizontal Bars, HT Only)
+  if (revenueTop3ClientChart.value) {
+    const getClientRevenue = (clientId: string, invoices: Invoice[]) => {
+      const filteredInvoices = props.client && props.client !== ''
+        ? invoices.filter((inv: any) => inv.client_id === parseInt(props.client))
+        : invoices;
+      const htTotal = filteredInvoices
+        .filter((inv: any) => inv.client_id === parseInt(clientId))
+        .reduce((acc: number, inv: any) => acc + (inv.total_ht || 0), 0);
+      return htTotal;
+    };
+
+    const topClients = clientStore.clients
+      .map(client => ({
+        id: client.id,
+        name: client.name || 'Client inconnu',
+        revenue: getClientRevenue(client.id.toString(), invoiceStore.invoices.data)
+      }))
+      .sort((a, b) => b.revenue - a.revenue)
+      .slice(0, 3);
+
+    const labels = topClients.map(c => c.name);
+    const htData = topClients.map(c => c.revenue);
+
+    revenueTop3ClientChartInstance = new Chart(revenueTop3ClientChart.value, {
+      type: 'bar',
+      data: {
+        labels,
+        datasets: [{
+          label: 'Revenu HT',
+          data: htData,
+          backgroundColor: ['#4CAF50', '#FF6384', '#36A2EB'],
+          borderColor: ['#4CAF50', '#FF6384', '#36A2EB'],
+          borderWidth: 1,
+        }],
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        scales: {
+          x: { beginAtZero: true },
+        },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: (context) => `${context.dataset.label}: ${formatCurrency(context.raw as number)}`
+            }
+          },
+          legend: { display: true },
+        },
+      },
+    });
   }
 }
 
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: props.currency }).format(amount)
 }
 
-// Watcher pour mettre à jour les graphiques lorsque les données des stores changent
+// Watcher for chart updates
 watch(
-  () => [invoiceStore.totalRevenue, expenseStore.totalExpenses, expenseStore.expenses],
+  () => [props.filterBy, props.client, props.currency, invoiceStore.invoices, expenseStore.expenses, clientStore.clients],
   () => {
     initializeCharts()
   },
@@ -231,12 +386,12 @@ onMounted(() => {
 onUnmounted(() => {
   if (revenueExpenseChartInstance) revenueExpenseChartInstance.destroy()
   if (expenseCategoryChartInstance) expenseCategoryChartInstance.destroy()
-  if (profitDifferenceChartInstance) profitDifferenceChartInstance.destroy()
+  if (profitEvolutionChartInstance) profitEvolutionChartInstance.destroy()
+  if (revenueTop3ClientChartInstance) revenueTop3ClientChartInstance.destroy()
 })
 </script>
 
 <style scoped>
-/* Styles existants inchangés */
 .card {
   background-color: white;
   border-radius: 0.5rem;

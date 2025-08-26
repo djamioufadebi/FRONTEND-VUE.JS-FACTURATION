@@ -137,6 +137,8 @@ export const useReportStore = defineStore('reports', () => {
     }
   }
 
+  
+
   // Nettoyage des données
   const clearReportData = () => {
     reportData.value = null

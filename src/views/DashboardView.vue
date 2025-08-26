@@ -1,42 +1,26 @@
 <template>
-  <div class="space-y-4 py-2">
-    <!-- <div v-if="showDashboardQuickActions">
-      <DashboardQuickActions
-        :total-hours-this-week="timesheetStore.totalHoursThisWeek"
-        @show-quick-invoice="showQuickInvoiceModal = true"
+  <div class="space-y-4 py-2 flex flex-col">
+    <div v-if="showDashboardActions">
+      <DashboardActions
+        :clients="clientStore.clients"
+        @filterByChanged="filterStore.setFilterBy($event)"
+        @clientChanged="filterStore.setClient($event)"
+        @currencyChanged="filterStore.setCurrency($event)"
       />
     </div>
+
     <button
-      v-if="!showDashboardQuickActions"
-      @click="showDashboardQuickActions = true"
+      v-if="!showDashboardActions"
+      @click="showDashboardActions = true"
       class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
-      title="Afficher les actions rapides"
+      title="Afficher les actions"
     >
       <i class="fas fa-plus text-white"></i>
-    </button> -->
-    <div v-if="showDashboardStats">
-      <DashboardStats
-        :clients-count="clientStore.clientsCount"
-        :invoices-count="invoiceStore.invoicesCount"
-        :total-revenue="invoiceStore.totalRevenue"
-        :total-expenses="expenseStore.totalExpenses"
-        :format-currency="formatCurrency"
-      />
-    </div>
-    <button
-      v-if="!showDashboardStats"
-      @click="showDashboardStats = true"
-      class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
-      title="Afficher les statistiques"
-    >
-      <i class="fas fa-chart-pie text-white"></i>
     </button>
     <div v-if="showDashboardSummary">
       <DashboardSummary
         :total-hours-this-week="timesheetStore.totalHoursThisWeek"
-        :total-billable-hours-this-week="
-          timesheetStore.totalBillableHoursThisWeek
-        "
+        :total-billable-hours-this-week="timesheetStore.totalBillableHoursThisWeek"
         :total-amount-this-week="timesheetStore.totalAmountThisWeek"
         :total-revenue="invoiceStore.totalRevenue"
         :total-expenses="expenseStore.totalExpenses"
@@ -46,6 +30,8 @@
         :total-revenue-without-tax="totalRevenueWithoutTax"
         :TOTAL_TAX_RATE="TOTAL_TAX_RATE"
         :format-currency="formatCurrency"
+        :total-clients="clientStore.clientsCount"
+        :invoices-count="invoiceStore.invoicesCount"
       />
     </div>
     <button
@@ -57,14 +43,22 @@
       <i class="fas fa-clipboard-list text-white"></i>
     </button>
     <div v-if="showDashboardCharts">
-      <DashboardCharts :initialize-charts="initializeCharts" />
+      <DashboardCharts
+        :initialize-charts="initializeCharts"
+        :format-currency="formatCurrency"
+        :client="filterStore.client"
+        :clients="clientStore.clients"
+        :currency="filterStore.currency"
+        :filter-by="filterStore.filterBy"
+        :total-clients="clientStore.clientsCount"
+        :invoices-count="invoiceStore.invoicesCount"
+        :total-expenses="expenseStore.totalExpenses"
+        :total-revenue="invoiceStore.totalRevenue"
+      />
     </div>
     <button
       v-if="!showDashboardCharts"
-      @click="
-        showDashboardCharts = true;
-        initializeCharts();
-      "
+      @click="showDashboardCharts = true; initializeCharts()"
       class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
       title="Afficher les graphiques"
     >
@@ -83,34 +77,32 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref, nextTick } from "vue";
+import { computed, onMounted, ref, nextTick, watch } from "vue";
 import { useClientStore } from "../stores/clients";
 import { useInvoiceStore } from "../stores/invoices";
 import { useExpenseStore } from "../stores/expenses";
 import { useTimesheetStore } from "../stores/timesheets";
-/* import DashboardQuickActions from "../components/dashboard/DashboardQuickActions.vue"; */
-import DashboardStats from "../components/dashboard/DashboardStats.vue";
+import DashboardActions from "../components/dashboard/DashboardActions.vue";
 import DashboardSummary from "../components/dashboard/DashboardSummary.vue";
 import DashboardCharts from "../components/dashboard/DashboardCharts.vue";
 import DashboardQuickInvoiceModal from "../components/dashboard/DashboardQuickInvoiceModal.vue";
 import { useToastStore } from "../stores/toast";
-const toastStore = useToastStore();
+import { useFilterStore } from "../stores/filters";
 
+const toastStore = useToastStore();
 const clientStore = useClientStore();
 const invoiceStore = useInvoiceStore();
 const expenseStore = useExpenseStore();
 const timesheetStore = useTimesheetStore();
+const filterStore = useFilterStore();
 const showQuickInvoiceModal = ref(false);
 const showAddClientForm = ref(false);
 
 const showDashboardSummary = ref(true);
-const showDashboardQuickActions = ref(true);
-const showDashboardStats = ref(true);
 const showDashboardCharts = ref(true);
+const showDashboardActions = ref(true);
 
-const profit = computed(
-  () => invoiceStore.totalRevenue - expenseStore.totalExpenses
-);
+const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
 const TPS_RATE = 5;
 const TVQ_RATE = 9.975;
 const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE;
@@ -118,17 +110,10 @@ const profitAfterTaxes = computed(() => {
   const totalTaxes = (invoiceStore.totalRevenue * (TPS_RATE + TVQ_RATE)) / 100;
   return profit.value - totalTaxes;
 });
-const totalTaxes = computed(
-  () => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100
-);
-const totalRevenueWithoutTax = computed(
-  () => invoiceStore.totalRevenueWithoutTax
-);
+const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
+const totalRevenueWithoutTax = computed(() => invoiceStore.totalRevenueWithoutTax);
 const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("fr-CA", {
-    style: "currency",
-    currency: "CAD",
-  }).format(amount);
+  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: filterStore.currency }).format(amount);
 };
 const initializeCharts = async () => {
   await nextTick();
@@ -156,18 +141,6 @@ onMounted(async () => {
   initializeCharts();
 
   // Écouteurs spécifiques pour chaque composant
-  window.addEventListener("allCardsCollapsed-quickActions", () => {
-    showDashboardQuickActions.value = false;
-  });
-  window.addEventListener("someCardsVisible-quickActions", () => {
-    showDashboardQuickActions.value = true;
-  });
-  window.addEventListener("allCardsCollapsed-stats", () => {
-    showDashboardStats.value = false;
-  });
-  window.addEventListener("someCardsVisible-stats", () => {
-    showDashboardStats.value = true;
-  });
   window.addEventListener("allCardsCollapsed-summary", () => {
     showDashboardSummary.value = false;
   });
@@ -181,4 +154,18 @@ onMounted(async () => {
     showDashboardCharts.value = true;
   });
 });
+
+// Synchronisation des données avec les filtres
+watch(
+  () => [filterStore.filterBy, filterStore.client, filterStore.currency],
+  async () => {
+    await Promise.all([
+      invoiceStore.fetchInvoices({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
+      expenseStore.fetchExpenses({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
+      timesheetStore.fetchTimesheets({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
+    ]);
+    initializeCharts();
+  },
+  { immediate: true, deep: true }
+);
 </script>
