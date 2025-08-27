@@ -93,7 +93,7 @@ import { useInvoiceStore } from "../../stores/invoices";
 import { useExpenseStore } from "../../stores/expenses";
 import { useTimesheetStore } from "../../stores/timesheets";
 
-const props = defineProps<{
+defineProps<{
   totalHoursThisWeek: number;
   totalBillableHoursThisWeek: number;
   totalAmountThisWeek: number;
