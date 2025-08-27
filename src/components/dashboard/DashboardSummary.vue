@@ -1,23 +1,38 @@
 <template>
   <div class="container mx-auto">
-    <div id="dashboard-cards" class="grid grid-cols-1 gap-6" style="min-height: 0">
+    <div
+      id="dashboard-cards"
+      class="grid grid-cols-1 gap-6"
+      style="min-height: 0"
+    >
       <div
         v-for="card in visibleCards"
         :key="card"
         class="card transition-all duration-300 ease-in-out transform"
-        :class="{ minimized: isMinimized[card], 'opacity-0': isCollapsed[card] }"
+        :class="{
+          minimized: isMinimized[card],
+          'opacity-0': isCollapsed[card],
+        }"
         :style="{ order: visibleCards.indexOf(card) }"
         draggable="true"
         @dragstart="onDragStart($event, card)"
         @dragover.prevent
         @drop="onDrop($event, card)"
       >
-        <div class="card-header flex items-center justify-between bg-gradient-to-r from-gray-100 to-white p-2 rounded-t-lg border-b-2 border-gray-200">
+        <div
+          class="card-header flex items-center justify-between bg-gradient-to-r from-gray-100 to-white p-2 rounded-t-lg border-b-2 border-gray-200"
+        >
           <h3 class="text-xl font-semibold text-gray-900 me-3">
-            <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm">
+            <span
+              class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm"
+            >
               {{ card === "summary" ? "Hebdomadaire" : "Financier" }}
             </span>
-            {{ card === "summary" ? "Activités hebdomadaires" : "Résumé financier" }}
+            {{
+              card === "summary"
+                ? "Activités hebdomadaires"
+                : "Résumé financier"
+            }}
           </h3>
           <div class="space-x-3 me-3">
             <router-link
@@ -27,55 +42,139 @@
             >
               Voir tout
             </router-link>
-            <button @click="toggleCollapse(card)" class="p-1 hover:bg-gray-200 rounded-full transition-colors">
-              <i v-if="isCollapsed[card]" class="fas fa-times text-gray-500 hover:text-gray-700" style="font-size: 12px"></i>
-              <i v-else class="fas fa-chevron-down text-gray-500 hover:text-gray-700" style="font-size: 12px"></i>
+            <button
+              @click="toggleCollapse(card)"
+              class="p-1 hover:bg-gray-200 rounded-full transition-colors"
+            >
+              <i
+                v-if="isCollapsed[card]"
+                class="fas fa-times text-gray-500 hover:text-gray-700"
+                style="font-size: 12px"
+              ></i>
+              <i
+                v-else
+                class="fas fa-chevron-down text-gray-500 hover:text-gray-700"
+                style="font-size: 12px"
+              ></i>
             </button>
-            <button @click="toggleMinimize(card)" class="p-1 hover:bg-gray-200 rounded-full transition-colors">
-              <i v-if="isMinimized[card]" class="fas fa-chevron-up text-gray-500 hover:text-gray-700" style="font-size: 12px"></i>
-              <i v-else class="fas fa-chevron-down text-gray-500 hover:text-gray-700" style="font-size: 12px"></i>
+            <button
+              @click="toggleMinimize(card)"
+              class="p-1 hover:bg-gray-200 rounded-full transition-colors"
+            >
+              <i
+                v-if="isMinimized[card]"
+                class="fas fa-chevron-up text-gray-500 hover:text-gray-700"
+                style="font-size: 12px"
+              ></i>
+              <i
+                v-else
+                class="fas fa-chevron-down text-gray-500 hover:text-gray-700"
+                style="font-size: 12px"
+              ></i>
             </button>
           </div>
         </div>
         <transition name="fade">
-          <div class="card-body p-4 bg-white rounded-b-lg border-2 border-gray-100" v-show="!isCollapsed[card]">
+          <div
+            class="card-body p-4 bg-white rounded-b-lg border-2 border-gray-100"
+            v-show="!isCollapsed[card]"
+          >
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'summary'">
-                <div class="text-2xl font-bold text-blue-700 mb-1">{{ totalHoursThisWeek }}h</div>
-                <div class="text-md text-gray-600 font-medium">Heures travaillées</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'summary'"
+              >
+                <div class="text-2xl font-bold text-blue-700 mb-1">
+                  {{ totalHoursThisWeek }}h
+                </div>
+                <div class="text-md text-gray-600 font-medium">
+                  Heures travaillées
+                </div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'summary'">
-                <div class="text-2xl font-bold text-green-600 mb-1">{{ totalBillableHoursThisWeek }}h</div>
-                <div class="text-md text-gray-600 font-medium">Heures facturables</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'summary'"
+              >
+                <div class="text-2xl font-bold text-green-600 mb-1">
+                  {{ totalBillableHoursThisWeek }}h
+                </div>
+                <div class="text-md text-gray-600 font-medium">
+                  Heures facturables
+                </div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'summary'">
-                <div class="text-2xl font-bold text-primary-700 mb-1">{{ formatCurrency(totalAmountThisWeek) }}</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'summary'"
+              >
+                <div class="text-2xl font-bold text-primary-700 mb-1">
+                  {{ formatCurrency(totalAmountThisWeek) }}
+                </div>
                 <div class="text-md text-gray-600 font-medium">À facturer</div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'summary'">
-                <div class="text-2xl font-bold text-primary-700 mb-1">{{ totalClients }}</div>
-                <div class="text-md text-gray-600 font-medium">Total Clients actifs</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'summary'"
+              >
+                <div class="text-2xl font-bold text-primary-700 mb-1">
+                  {{ totalClients }}
+                </div>
+                <div class="text-md text-gray-600 font-medium">
+                  Total Clients actifs
+                </div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'financial'">
-                <div class="text-xl font-bold text-green-700 mb-1">{{ formatCurrency(totalRevenue) }}</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'financial'"
+              >
+                <div class="text-xl font-bold text-green-700 mb-1">
+                  {{ formatCurrency(totalRevenue) }}
+                </div>
                 <div class="text-md text-gray-600 font-medium">Revenu TTC</div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'financial'">
-                <div class="text-xl font-bold text-red-700 mb-1">{{ formatCurrency(totalExpenses) }}</div>
-                <div class="text-md text-gray-600 font-medium">Dépenses Totales</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'financial'"
+              >
+                <div class="text-xl font-bold text-red-700 mb-1">
+                  {{ formatCurrency(totalExpenses) }}
+                </div>
+                <div class="text-md text-gray-600 font-medium">
+                  Dépenses Totales
+                </div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'financial'">
-                <div class="text-xl font-bold mb-1" :class="profit >= 0 ? 'text-green-700' : 'text-red-700'">{{ formatCurrency(profit) }}</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'financial'"
+              >
+                <div
+                  class="text-xl font-bold mb-1"
+                  :class="profit >= 0 ? 'text-green-700' : 'text-red-700'"
+                >
+                  {{ formatCurrency(profit) }}
+                </div>
                 <div class="text-md text-gray-600 font-medium">Profit net</div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'financial'">
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'financial'"
+              >
                 <div class="text-md text-gray-600 font-medium">
-                  <div class="text-xl font-bold mb-1" :class="totalTaxes >= 0 ? 'text-green-700' : 'text-red-700'">{{ formatCurrency(totalTaxes) }}</div>
+                  <div
+                    class="text-xl font-bold mb-1"
+                    :class="totalTaxes >= 0 ? 'text-green-700' : 'text-red-700'"
+                  >
+                    {{ formatCurrency(totalTaxes) }}
+                  </div>
                   Taxes Perçues ({{ TOTAL_TAX_RATE }}%)
                 </div>
               </div>
-              <div class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md" v-if="card === 'financial'">
-                <div class="text-xl font-bold text-green-700 mb-1">{{ formatCurrency(totalRevenueWithoutTax) }}</div>
+              <div
+                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
+                v-if="card === 'financial'"
+              >
+                <div class="text-xl font-bold text-green-700 mb-1">
+                  {{ formatCurrency(totalRevenueWithoutTax) }}
+                </div>
                 <div class="text-md text-gray-600 font-medium">Revenus HT</div>
               </div>
             </div>
@@ -115,12 +214,20 @@ const timesheetStore = useTimesheetStore();
 
 // États pour gérer collapse, minimization et ordre des cartes
 type CardType = "summary" | "financial";
-const isCollapsed = ref<Record<CardType, boolean>>({ summary: false, financial: false });
-const isMinimized = ref<Record<CardType, boolean>>({ summary: false, financial: false });
+const isCollapsed = ref<Record<CardType, boolean>>({
+  summary: false,
+  financial: false,
+});
+const isMinimized = ref<Record<CardType, boolean>>({
+  summary: false,
+  financial: false,
+});
 const cardOrder = ref<CardType[]>(["summary", "financial"]);
 
 // Calcul des cartes visibles
-const visibleCards = computed(() => cardOrder.value.filter((card) => !isCollapsed.value[card]));
+const visibleCards = computed(() =>
+  cardOrder.value.filter((card) => !isCollapsed.value[card])
+);
 
 // Fonctions pour basculer les états
 const toggleCollapse = (card: CardType) => {
@@ -160,22 +267,38 @@ const onDrop = (event: DragEvent, targetCard: CardType) => {
 };
 
 // Synchronisation avec le parent
-watch(visibleCards, (newVisibleCards) => {
-  if (newVisibleCards.length === 0) {
-    window.dispatchEvent(new Event("allCardsCollapsed-summary"));
-  } else {
-    window.dispatchEvent(new Event("someCardsVisible-summary"));
-  }
-}, { immediate: true });
+watch(
+  visibleCards,
+  (newVisibleCards) => {
+    if (newVisibleCards.length === 0) {
+      window.dispatchEvent(new Event("allCardsCollapsed-summary"));
+    } else {
+      window.dispatchEvent(new Event("someCardsVisible-summary"));
+    }
+  },
+  { immediate: true }
+);
 
 // Réagir aux changements de filtres
 watch(
   () => [filterStore.filterBy, filterStore.client, filterStore.currency],
-  async () => {   
+  async () => {
     await Promise.all([
-      invoiceStore.fetchInvoices({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      expenseStore.fetchExpenses({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      timesheetStore.fetchTimesheets({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
+      invoiceStore.fetchInvoices({
+        client_id: filterStore.client
+          ? parseInt(filterStore.client)
+          : undefined,
+      }),
+      expenseStore.fetchExpenses({
+        client_id: filterStore.client
+          ? parseInt(filterStore.client)
+          : undefined,
+      }),
+      timesheetStore.fetchTimesheets({
+        client_id: filterStore.client
+          ? parseInt(filterStore.client)
+          : undefined,
+      }),
     ]);
   },
   { immediate: true, deep: true }
