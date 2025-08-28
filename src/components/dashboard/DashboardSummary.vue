@@ -222,19 +222,15 @@ const isMinimized = ref<Record<CardType, boolean>>({
   financial: false,
 });
 const cardOrder = ref<CardType[]>(["summary", "financial"]);
-<<<<<<< HEAD
-const visibleCards = computed(() => cardOrder.value.filter((card) => !isCollapsed.value[card]));
-=======
+
 
 // Calcul des cartes visibles
 const visibleCards = computed(() =>
   cardOrder.value.filter((card) => !isCollapsed.value[card])
 );
->>>>>>> main
 
 const toggleCollapse = (card: CardType) => {
   isCollapsed.value[card] = !isCollapsed.value[card];
-  dispatchCardEvents();
 };
 
 const toggleMinimize = (card: CardType) => {
@@ -262,15 +258,6 @@ const onDrop = (event: DragEvent, targetCard: CardType) => {
   draggedCard.value = null;
 };
 
-<<<<<<< HEAD
-const dispatchCardEvents = () => {
-  if (Object.values(isCollapsed.value).every((c) => c)) {
-    window.dispatchEvent(new Event("allCardsCollapsed-summary"));
-  } else {
-    window.dispatchEvent(new Event("someCardsVisible-summary"));
-  }
-};
-=======
 // Synchronisation avec le parent
 watch(
   visibleCards,
@@ -283,34 +270,9 @@ watch(
   },
   { immediate: true }
 );
->>>>>>> main
+
 
 watch(
-<<<<<<< HEAD
-  () => [filterStore.filterBy, filterStore.client, filterStore.currency, filterStore.customFilter],
-  async (newValues, oldValues) => {
-    if (JSON.stringify(newValues) !== JSON.stringify(oldValues)) {
-      await Promise.all([
-        invoiceStore.fetchInvoices({
-          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
-          filter_by: filterStore.filterBy,
-          date_from: filterStore.customFilter.startDate,
-          date_to: filterStore.customFilter.endDate,
-        }),
-        expenseStore.fetchExpenses({
-          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
-          filter_by: filterStore.filterBy,
-          start_date: filterStore.customFilter.startDate,
-          end_date: filterStore.customFilter.endDate,
-        }),
-        timesheetStore.fetchTimesheets({
-          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
-          date_from: filterStore.customFilter.startDate,
-          date_to: filterStore.customFilter.endDate,
-        }),
-      ]);
-    }
-=======
   () => [filterStore.filterBy, filterStore.client, filterStore.currency],
   async () => {
     await Promise.all([
@@ -330,13 +292,10 @@ watch(
           : undefined,
       }),
     ]);
->>>>>>> main
   },
   { immediate: true, deep: true }
 );
 </script>
-<<<<<<< HEAD
-=======
 
 <style scoped>
 .card {
