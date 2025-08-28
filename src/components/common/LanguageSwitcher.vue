@@ -9,10 +9,8 @@
         isOpen ? 'bg-gray-100 dark:bg-gray-700' : ''
       ]"
       :aria-expanded="isOpen"
-      aria-haspopup="true"
-    >
+      aria-haspopup="true">
       <div class="flex items-center space-x-2">
-        <span class="text-lg md:block hidden">{{ currentLanguage.flag }}</span>
         <span v-if="showLabel" class="text-sm font-medium text-gray-700 dark:text-gray-300">
           {{ currentLanguage.label }}
         </span>
@@ -151,7 +149,7 @@ const dropdownRef = ref<HTMLElement | null>(null);
 const availableLanguages = [
   { code: 'fr', label: 'Français', nativeName: 'Français (France)', flag: '🇫🇷', region: 'FR' },
   { code: 'en', label: 'English', nativeName: 'English (United States)', flag: '🇺🇸', region: 'US' },
-  { code: 'es', label: 'Español', nativeName: 'Español (España)', flag: '🇪🇸', region: 'ES' },
+  // { code: 'es', label: 'Español', nativeName: 'Español (España)', flag: '🇪🇸', region: 'ES' },
 ];
 
 const currentLocale = computed(() => getCurrentLocale());
@@ -200,7 +198,7 @@ const updatePageTitle = (languageCode: string) => {
   const titles: Record<string, string> = {
     fr: 'PL - Plateforme SaaS de Facturation',
     en: 'PL - SaaS Billing Platform',
-    es: 'PL - Plataforma SaaS de Facturación',
+    // es: 'PL - Plataforma SaaS de Facturación',
   };
   document.title = titles[languageCode] || titles.fr;
 };

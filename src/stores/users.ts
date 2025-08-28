@@ -102,7 +102,7 @@ export const useUserStore = defineStore('users', () => {
             })
           : [],
       })) : [];
-      console.log('Fetched users with roles:', users.value);
+  
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des utilisateurs';
     } finally {
@@ -128,7 +128,7 @@ export const useUserStore = defineStore('users', () => {
         currentUser.value = user;
         authStore.user = user; // Synchronisation
       }
-      console.log('Fetched user:', user);
+  
       return user;
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement de l\'utilisateur';

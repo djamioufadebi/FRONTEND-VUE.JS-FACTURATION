@@ -1,11 +1,11 @@
 
 <template>
-  <div class="max-w-4xl mx-auto px-4 py-8 sm:px-6 lg:px-8">
+  <div class="max-w-10xl mx-auto px-4 py-4 sm:px-6 lg:px-8">
     <EditExpenseHeader :expense="form" />
     <div
       class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl"
     >
-      <div class="p-8">
+      <div class="p-4">
         <ModeSelector v-model:mode="mode" />
         <form @submit.prevent="handleSubmit" class="space-y-8">
           <UploadSection

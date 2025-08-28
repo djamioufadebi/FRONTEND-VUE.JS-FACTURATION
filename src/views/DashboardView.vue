@@ -3,12 +3,11 @@
     <div v-if="showDashboardActions">
       <DashboardActions
         :clients="clientStore.clients"
-        @filterByChanged="filterStore.setFilterBy($event)"
-        @clientChanged="filterStore.setClient($event)"
-        @currencyChanged="filterStore.setCurrency($event)"
+        @filterByChanged="handleFilterChange('filterBy', $event)"
+        @clientChanged="handleFilterChange('client', $event)"
+        @currencyChanged="handleFilterChange('currency', $event)"
       />
     </div>
-
     <button
       v-if="!showDashboardActions"
       @click="showDashboardActions = true"
@@ -75,9 +74,9 @@
     />
   </div>
 </template>
-
 <script setup lang="ts">
-import { computed, onMounted, ref, nextTick, watch } from "vue";
+import { computed, onMounted, ref, nextTick } from "vue";
+import { debounce } from "lodash"; // Ajoutez lodash via npm ou CDN
 import { useClientStore } from "../stores/clients";
 import { useInvoiceStore } from "../stores/invoices";
 import { useExpenseStore } from "../stores/expenses";
@@ -87,7 +86,7 @@ import DashboardSummary from "../components/dashboard/DashboardSummary.vue";
 import DashboardCharts from "../components/dashboard/DashboardCharts.vue";
 import DashboardQuickInvoiceModal from "../components/dashboard/DashboardQuickInvoiceModal.vue";
 import { useToastStore } from "../stores/toast";
-import { useFilterStore } from "../stores/filters";
+import { useFilterStore, type FilterBy, type Currency } from "../stores/filters";
 
 const toastStore = useToastStore();
 const clientStore = useClientStore();
@@ -96,18 +95,17 @@ const expenseStore = useExpenseStore();
 const timesheetStore = useTimesheetStore();
 const filterStore = useFilterStore();
 const showQuickInvoiceModal = ref(false);
-const showAddClientForm = ref(false);
-
 const showDashboardSummary = ref(true);
 const showDashboardCharts = ref(true);
 const showDashboardActions = ref(true);
 
-const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
 const TPS_RATE = 5;
 const TVQ_RATE = 9.975;
 const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE;
+
+const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
 const profitAfterTaxes = computed(() => {
-  const totalTaxes = (invoiceStore.totalRevenue * (TPS_RATE + TVQ_RATE)) / 100;
+  const totalTaxes = (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100;
   return profit.value - totalTaxes;
 });
 const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
@@ -128,7 +126,37 @@ const handleInvoiceCreate = async (formData: any) => {
 const handleAddClient = async (clientData: any) => {
   await clientStore.createClient(clientData);
   toastStore.showToast("Client ajouté avec succès", "success");
-  showAddClientForm.value = false;
+  showQuickInvoiceModal.value = false;
+};
+
+const handleFilterChange = debounce((filterType: string, value: string) => {
+  switch (filterType) {
+    case "filterBy":
+      filterStore.setFilterBy(value as FilterBy);
+      break;
+    case "client":
+      filterStore.setClient(value);
+      break;
+    case "currency":
+      filterStore.setCurrency(value as Currency);
+      break;
+  }
+  refreshData();
+}, 500); // Délai de 500 ms pour debounce
+
+const refreshData = async () => {
+  const currentFilters = {
+    client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+    filter_by: filterStore.filterBy,
+    start_date: filterStore.customFilter.startDate,
+    end_date: filterStore.customFilter.endDate,
+  };
+  await Promise.all([
+    invoiceStore.fetchInvoices(currentFilters),
+    expenseStore.fetchExpenses(currentFilters),
+    timesheetStore.fetchTimesheets(currentFilters),
+  ]);
+  initializeCharts();
 };
 
 onMounted(async () => {
@@ -140,7 +168,6 @@ onMounted(async () => {
   ]);
   initializeCharts();
 
-  // Écouteurs spécifiques pour chaque composant
   window.addEventListener("allCardsCollapsed-summary", () => {
     showDashboardSummary.value = false;
   });
@@ -154,18 +181,123 @@ onMounted(async () => {
     showDashboardCharts.value = true;
   });
 });
-
-// Synchronisation des données avec les filtres
-watch(
-  () => [filterStore.filterBy, filterStore.client, filterStore.currency],
-  async () => {
-    await Promise.all([
-      invoiceStore.fetchInvoices({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      expenseStore.fetchExpenses({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      timesheetStore.fetchTimesheets({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-    ]);
-    initializeCharts();
-  },
-  { immediate: true, deep: true }
-);
 </script>
+
+<!-- <script setup lang="ts">
+import { computed, onMounted, ref, nextTick } from "vue";
+import { useClientStore } from "../stores/clients";
+import { useInvoiceStore } from "../stores/invoices";
+import { useExpenseStore } from "../stores/expenses";
+import { useTimesheetStore } from "../stores/timesheets";
+import DashboardActions from "../components/dashboard/DashboardActions.vue";
+import DashboardSummary from "../components/dashboard/DashboardSummary.vue";
+import DashboardCharts from "../components/dashboard/DashboardCharts.vue";
+import DashboardQuickInvoiceModal from "../components/dashboard/DashboardQuickInvoiceModal.vue";
+import { useToastStore } from "../stores/toast";
+import { useFilterStore, type FilterBy, type Currency } from "../stores/filters";
+
+const toastStore = useToastStore();
+const clientStore = useClientStore();
+const invoiceStore = useInvoiceStore();
+const expenseStore = useExpenseStore();
+const timesheetStore = useTimesheetStore();
+const filterStore = useFilterStore();
+const showQuickInvoiceModal = ref(false);
+const showDashboardSummary = ref(true);
+const showDashboardCharts = ref(true);
+const showDashboardActions = ref(true);
+
+const TPS_RATE = 5;
+const TVQ_RATE = 9.975;
+const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE;
+
+const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
+const profitAfterTaxes = computed(() => {
+  const totalTaxes = (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100;
+  return profit.value - totalTaxes;
+});
+const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
+const totalRevenueWithoutTax = computed(() => invoiceStore.totalRevenueWithoutTax);
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: filterStore.currency }).format(amount);
+};
+const initializeCharts = async () => {
+  await nextTick();
+};
+
+const handleInvoiceCreate = async (formData: any) => {
+  await invoiceStore.createSpontaneousInvoice(formData);
+  toastStore.showToast("Facture rapide créée avec succès", "success");
+  showQuickInvoiceModal.value = false;
+};
+
+const handleAddClient = async (clientData: any) => {
+  await clientStore.createClient(clientData);
+  toastStore.showToast("Client ajouté avec succès", "success");
+  showQuickInvoiceModal.value = false; // Assurez-vous que le modal se ferme
+};
+
+const handleFilterChange = (filterType: string, value: string) => {
+  switch (filterType) {
+    case "filterBy":
+      filterStore.setFilterBy(value as FilterBy);
+      break;
+    case "client":
+      filterStore.setClient(value);
+      break;
+    case "currency":
+      filterStore.setCurrency(value as Currency);
+      break;
+  }
+  // Rafraîchir les données après changement de filtre
+  refreshData();
+};
+
+const refreshData = async () => {
+  await Promise.all([
+    invoiceStore.fetchInvoices({
+      client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+      filter_by: filterStore.filterBy,
+      customFilter: filterStore.customFilter.startDate && filterStore.customFilter.endDate 
+        ? filterStore.customFilter 
+        : null,
+    }),
+    expenseStore.fetchExpenses({
+      client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+      filter_by: filterStore.filterBy,
+      start_date: filterStore.customFilter.startDate,
+      end_date: filterStore.customFilter.endDate,
+    }),
+    timesheetStore.fetchTimesheets({
+      client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+      date_from: filterStore.customFilter.startDate,
+      date_to: filterStore.customFilter.endDate,
+    }),
+  ]);
+  initializeCharts();
+};
+
+onMounted(async () => {
+  await Promise.all([
+    clientStore.fetchClients(),
+    invoiceStore.fetchInvoices(),
+    expenseStore.fetchExpenses(),
+    timesheetStore.fetchTimesheets(),
+  ]);
+  initializeCharts();
+
+  // Écouteurs pour les cartes
+  window.addEventListener("allCardsCollapsed-summary", () => {
+    showDashboardSummary.value = false;
+  });
+  window.addEventListener("someCardsVisible-summary", () => {
+    showDashboardSummary.value = true;
+  });
+  window.addEventListener("allCardsCollapsed-charts", () => {
+    showDashboardCharts.value = false;
+  });
+  window.addEventListener("someCardsVisible-charts", () => {
+    showDashboardCharts.value = true;
+  });
+});
+</script> -->

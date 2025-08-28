@@ -38,7 +38,7 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!token.value && !!user.value);
 
   const getUserRoles = computed((): string[] => {
-    console.log('getUserRoles appelé, user.value.roles:', user.value?.roles); // Débogage
+
     if (!user.value?.roles || !Array.isArray(user.value.roles)) return [];
     return user.value.roles;
   });
@@ -186,7 +186,6 @@ export const useAuthStore = defineStore('auth', () => {
       useUserStore().syncCurrentUser();
       return userData;
     } catch (err: any) {
-      console.error('Erreur lors de la récupération du profil:', err.response?.data || err);
       error.value = err.response?.data?.message || 'Erreur lors de la récupération du profil';
       return null;
     } finally {
@@ -209,7 +208,6 @@ export const useAuthStore = defineStore('auth', () => {
         user.value = { ...user.value, roles: response.data.roles || [] };
         cachedUser.value = { ...user.value };
       }
-      console.log('Rôles récupérés:', response.data.roles);
       return response.data.roles || [];
     } catch (err: any) {
       console.error('Erreur lors de la récupération des rôles:', err.response?.data || err);

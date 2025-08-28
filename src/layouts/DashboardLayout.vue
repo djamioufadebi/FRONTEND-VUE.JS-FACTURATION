@@ -30,11 +30,11 @@
       <MainLayout />
     </div>
     <!-- Mobile Overlay -->
-    <!-- <div
-      v-if="sidebarOpen && window.innerWidth < 1024"
+    <div
+      v-if="sidebarOpen && isMobile"
       @click="sidebarOpen = false"
       class="fixed inset-0 z-40 bg-black bg-opacity-25 lg:hidden"
-    ></div> -->
+    ></div>
   </div>
 </template>
 
@@ -46,6 +46,7 @@ import { useSettingsStore } from '../stores/settings'
 import DashboardSidebar from './DashboardSidebar.vue'
 import DashboardHeader from './DashboardHeader.vue'
 import MainLayout from './MainLayout.vue'
+import { onBeforeMount } from 'vue'
 import {
   HomeIcon,
   UsersIcon,
@@ -67,6 +68,7 @@ const isAdmin = computed(() => {
   return authStore.getUserRoles.includes('admin')
 })
 
+const isMobile = ref(false)
 const sidebarOpen = ref(true)
 
 const navigationItems = [
@@ -122,8 +124,10 @@ const pageConfig = {
 const handleResize = () => {
   if (window.innerWidth < 1024) {
     sidebarOpen.value = false
+    isMobile.value = true
   } else {
     sidebarOpen.value = true
+    isMobile.value = false
   }
 }
 
@@ -135,6 +139,10 @@ const currentPageTitle = computed(() => {
 const currentPageDescription = computed(() => {
   const config = pageConfig[route.path as keyof typeof pageConfig]
   return config?.description || ''
+})
+
+onBeforeMount(() => {
+  handleResize()
 })
 
 const toggleSidebar = () => {

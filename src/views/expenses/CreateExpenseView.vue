@@ -5,8 +5,7 @@
         @update:show-camera-modal="handleCameraModalUpdate"
       />
       <div
-        class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl"
-      >
+        class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl">
         <div class="p-2 sm:p-6">
           <ModeSelector v-model:mode="mode" class="mb-4" />
           <form @submit.prevent="handleSubmit" class="space-y-6">

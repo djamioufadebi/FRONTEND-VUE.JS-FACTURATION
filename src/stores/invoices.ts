@@ -152,8 +152,13 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const fetchInvoices = async (filters: {
     search_query?: string | null
     status_filter?: string | null
+    customFilter?: { startDate: string; endDate: string } | null
+    filter_by?: string | null
+    currency?: string | null
+    client?: string | null
     client_id?: number | null
     date_from?: string | null
+    date_to?: string | null
     due_date?: string | null
     page?: number
     period_filter?: string | null

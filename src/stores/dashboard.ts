@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
+import { api } from '../services/api'
 
 export interface DashboardWidget {
   id: string
@@ -388,6 +389,23 @@ export const useDashboardStore = defineStore('dashboard', () => {
     })
   }
 
+  const downloadSummary = (filters: { start_date: string; end_date: string }) => {
+    api.get('/dashboard/summary', { responseType: 'blob', params: filters })
+      .then(response => {
+        const url = window.URL.createObjectURL(new Blob([response.data]))
+        const link = document.createElement('a')
+        link.href = url
+        link.setAttribute('download', 'summary.pdf')
+        document.body.appendChild(link)
+        link.click()
+        link.remove()
+      })
+      .catch(error => {
+        console.error('Error downloading summary:', error)
+      })
+  }
+
+
   return {
     // State
     widgets,
@@ -398,7 +416,6 @@ export const useDashboardStore = defineStore('dashboard', () => {
     compactMode,
     loading,
     error,
-
     // Computed
     visibleWidgets,
     availableWidgets,
@@ -422,6 +439,7 @@ export const useDashboardStore = defineStore('dashboard', () => {
     saveLayout,
     loadLayout,
     exportLayout,
-    importLayout
+    importLayout,
+    downloadSummary
   }
 })

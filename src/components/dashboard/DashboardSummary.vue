@@ -93,7 +93,7 @@ import { useInvoiceStore } from "../../stores/invoices";
 import { useExpenseStore } from "../../stores/expenses";
 import { useTimesheetStore } from "../../stores/timesheets";
 
-const props = defineProps<{
+defineProps<{
   totalHoursThisWeek: number;
   totalBillableHoursThisWeek: number;
   totalAmountThisWeek: number;
@@ -113,32 +113,22 @@ const invoiceStore = useInvoiceStore();
 const expenseStore = useExpenseStore();
 const timesheetStore = useTimesheetStore();
 
-// États pour gérer collapse, minimization et ordre des cartes
 type CardType = "summary" | "financial";
 const isCollapsed = ref<Record<CardType, boolean>>({ summary: false, financial: false });
 const isMinimized = ref<Record<CardType, boolean>>({ summary: false, financial: false });
 const cardOrder = ref<CardType[]>(["summary", "financial"]);
-
-// Calcul des cartes visibles
 const visibleCards = computed(() => cardOrder.value.filter((card) => !isCollapsed.value[card]));
 
-// Fonctions pour basculer les états
 const toggleCollapse = (card: CardType) => {
   isCollapsed.value[card] = !isCollapsed.value[card];
-  if (Object.values(isCollapsed.value).every((c) => c)) {
-    window.dispatchEvent(new Event("allCardsCollapsed-summary"));
-  } else {
-    window.dispatchEvent(new Event("someCardsVisible-summary"));
-  }
+  dispatchCardEvents();
 };
 
 const toggleMinimize = (card: CardType) => {
   isMinimized.value[card] = !isMinimized.value[card];
 };
 
-// Gestion du drag-and-drop
 const draggedCard = ref<CardType | null>(null);
-
 const onDragStart = (event: DragEvent, card: CardType) => {
   draggedCard.value = card;
   event.dataTransfer?.setData("text/plain", card);
@@ -159,93 +149,39 @@ const onDrop = (event: DragEvent, targetCard: CardType) => {
   draggedCard.value = null;
 };
 
-// Synchronisation avec le parent
-watch(visibleCards, (newVisibleCards) => {
-  if (newVisibleCards.length === 0) {
+const dispatchCardEvents = () => {
+  if (Object.values(isCollapsed.value).every((c) => c)) {
     window.dispatchEvent(new Event("allCardsCollapsed-summary"));
   } else {
     window.dispatchEvent(new Event("someCardsVisible-summary"));
   }
-}, { immediate: true });
+};
 
-// Réagir aux changements de filtres
 watch(
-  () => [filterStore.filterBy, filterStore.client, filterStore.currency],
-  async () => {   
-    await Promise.all([
-      invoiceStore.fetchInvoices({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      expenseStore.fetchExpenses({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-      timesheetStore.fetchTimesheets({ client_id: filterStore.client ? parseInt(filterStore.client) : undefined }),
-    ]);
+  () => [filterStore.filterBy, filterStore.client, filterStore.currency, filterStore.customFilter],
+  async (newValues, oldValues) => {
+    if (JSON.stringify(newValues) !== JSON.stringify(oldValues)) {
+      await Promise.all([
+        invoiceStore.fetchInvoices({
+          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+          filter_by: filterStore.filterBy,
+          date_from: filterStore.customFilter.startDate,
+          date_to: filterStore.customFilter.endDate,
+        }),
+        expenseStore.fetchExpenses({
+          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+          filter_by: filterStore.filterBy,
+          start_date: filterStore.customFilter.startDate,
+          end_date: filterStore.customFilter.endDate,
+        }),
+        timesheetStore.fetchTimesheets({
+          client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
+          date_from: filterStore.customFilter.startDate,
+          date_to: filterStore.customFilter.endDate,
+        }),
+      ]);
+    }
   },
   { immediate: true, deep: true }
 );
 </script>
-
-<style scoped>
-.card {
-  background-color: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease-in-out, opacity 0.3s ease;
-  padding: 1rem;
-  min-height: 250px;
-}
-
-.minimized {
-  max-width: 350px;
-  padding: 0.4rem;
-}
-
-.minimized .card-body div {
-  font-size: 0.775rem;
-  margin: 0.25rem 0;
-}
-
-.card-header {
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.card-body {
-  padding: 1rem 0;
-}
-
-.fade-enter-active,
-.fade-leave-active {
-  transition: opacity 0.3s ease, transform 0.3s ease;
-}
-
-.fade-enter-from,
-.fade-leave-to {
-  opacity: 0;
-  transform: translateY(-10px);
-}
-
-.fade-enter-to,
-.fade-leave-from {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (max-width: 640px) {
-  .card {
-    min-height: 200px;
-  }
-  .card-body .grid {
-    grid-template-columns: 1fr;
-    gap: 2;
-  }
-  .card-header h3 {
-    font-size: 1rem;
-  }
-  .card-header .space-x-3 {
-    margin-left: 0.75rem;
-  }
-}
-
-@media (min-width: 1024px) {
-  .card-body .grid {
-    gap: 6px;
-  }
-}
-</style>
