@@ -44,7 +44,7 @@
         <!-- Bouton Réinitialiser -->
         <button
           @click="resetFilters"
-          class="btn-secondary text-[14px] px-3 py-2"
+          class="btn-secondary text-[12px] py-1"
         >
           Réinitialiser
         </button>

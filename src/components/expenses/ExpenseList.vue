@@ -58,11 +58,11 @@
         <table class="min-w-full divide-y divide-gray-200 w-full">
           <thead class="bg-gray-50 hidden sm:table-header-group">
             <tr>
-              <th class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dépense</th>
-              <th class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
-              <th class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Montant</th>
-              <th class="px-2 py-2 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Facture</th>
-              <th class="px-2 py-2 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dépense</th>
+              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
+              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Montant</th>
+              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Facture</th>
+              <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
             </tr>
           </thead>
           <tbody class="bg-white divide-y divide-gray-200">
@@ -71,7 +71,7 @@
               :key="expense.id"
               class="hover:bg-gray-50 transition-colors duration-200"
             >
-              <td class="px-2 py-2 text-sm text-gray-900 sm:table-cell">
+              <td class="px-2 py-1 text-sm text-gray-900 sm:table-cell">
                 <div class="space-y-1">
                   <router-link
                     :to="`/expenses/${expense.id}/show`"
@@ -84,15 +84,15 @@
                   </div>
                 </div>
               </td>
-              <td class="px-2 py-2 text-sm text-gray-900 sm:table-cell">
+              <td class="px-2 py-1 text-sm text-gray-900 sm:table-cell">
                 <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
                   {{ expense.category }}
                 </span>
               </td>
-              <td class="px-2 py-2 text-sm text-gray-900 hidden lg:table-cell">
+              <td class="px-2 py-1 text-sm text-gray-900 hidden lg:table-cell text-right">
                 {{ expense.amount }} {{ expense.currency }}
               </td>
-              <td class="px-2 py-2 text-sm hidden lg:table-cell">
+              <td class="px-2 py-1 text-sm hidden lg:table-cell text-right">
                 <div v-if="expense.picture_path" class="flex items-center space-x-1">
                   <component
                     :is="expense.picture_path.endsWith('.pdf') ? 'DocumentTextIcon' : 'PhotoIcon'"

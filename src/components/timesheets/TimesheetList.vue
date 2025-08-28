@@ -75,10 +75,10 @@
                     {{ timesheet.entries.length }} entrée{{ timesheet.entries.length === 1 ? '' : 's' }}
                   </div>
                 </td>
-                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900">
+                <td class="px-3 py-2 whitespace-nowrap text-xs text-gray-900 text-right">
                   {{ timesheet.total_hours }}h
                 </td>
-                <td class="px-3 py-2 whitespace-nowrap text-xs font-medium text-gray-900">
+                <td class="px-3 py-2 whitespace-nowrap text-xs font-medium text-gray-900 text-right">
                   {{ formatCurrency(timesheet.is_billable ? timesheet.total_amount : 0) }}
                 </td>
                 <td class="px-3 py-2 whitespace-nowrap">
@@ -102,20 +102,6 @@
                         ]"
                         class="w-28"
                         />
-                    <!-- <DropdownButton
-                        button-text="Actions"
-                        :items="[
-                            { label: 'Voir', type: 'router-link', to: `/timesheets/${timesheet.id}/show` },
-                            { label: 'Supprimer', action: () => deleteTimesheet(timesheet.id), colorClass: 'text-red-600' },
-                            ...(timesheet.status !== 'paid' && timesheet.is_billable && !timesheet.invoiced
-                            ? [{ label: 'Facturer', action: () => generateInvoice(timesheet), colorClass: 'text-green-600' }]
-                            : []),
-                            ...(timesheet.invoiced
-                            ? [{ label: 'Télécharger facture', action: () => downloadPDF(timesheet.id), colorClass: 'text-blue-600' }]
-                            : []),
-                        ]"
-                        class="w-28"
-                    /> -->
                   </div>
                 </td>
               </tr>

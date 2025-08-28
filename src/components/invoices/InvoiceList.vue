@@ -127,7 +127,7 @@
                   :key="invoice.id"
                   class="hover:bg-gray-50 transition-colors"
                 >
-                  <td class="px-4 py-3 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <router-link
                       :to="`/invoices/${invoice.id}/show`"
                       class="text-xs sm:text-sm font-medium text-blue-600 hover:text-blue-800 hover:underline"
@@ -149,22 +149,22 @@
                       {{ invoice.spontaneous ? "Spontanée" : "Automatique" }}
                     </span>
                   </td>
-                  <td class="px-4 py-3 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <div class="text-xs sm:text-sm text-gray-900 font-medium">
                       {{ invoice.client?.name }}
                     </div>
                   </td>
-                  <td class="px-4 py-3 whitespace-nowrap">
-                    <div class="text-xs sm:text-sm font-medium text-gray-900">
+                  <td class="px-4 py-1 whitespace-nowrap">
+                    <div class="text-xs sm:text-sm font-medium text-gray-900 text-right">
                       {{ invoice.total_ht || 0 }}
                     </div>
                   </td>
-                  <td class="px-4 py-3 whitespace-nowrap">
-                    <div class="text-xs sm:text-sm font-medium text-gray-900">
+                  <td class="px-4 py-1 whitespace-nowrap">
+                    <div class="text-xs sm:text-sm font-medium text-gray-900 text-right">
                       {{ invoice.total_ttc || 0 }}
                     </div>
                   </td>
-                  <td class="px-4 py-3 whitespace-nowrap">
+                  <td class="px-4 py-1 whitespace-nowrap">
                     <span
                       class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium"
                       :class="getStatusClass(invoice.status)"

@@ -36,7 +36,7 @@
         </button>
 
         <!-- Bouton Réinitialiser -->
-        <button @click="resetFilters" class="btn-secondary text-[14px] px-3 py-2">Réinitialiser</button>
+        <button @click="resetFilters" class="btn-secondary bg-gray-200 hover:bg-gray-300 px-2 py-1">Réinitialiser</button>
       </div>
     </div>
 
