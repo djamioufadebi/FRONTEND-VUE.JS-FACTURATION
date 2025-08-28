@@ -203,17 +203,15 @@ const router = createRouter({
     console.log('Navigating to:', to.path, 'From:', from.path, 'Authenticated:', authStore.isAuthenticated, 'IsRedirecting:', isRedirecting);
 
     if (isRedirecting) {
-      console.warn('Redirection en cours, arrêt de la navigation');
+      //console.warn('Redirection en cours, arrêt de la navigation');
       next(false);
       return;
     }
 
     authStore.initialize().then(() => {
       if (to.meta.requiresAuth && !authStore.isAuthenticated) {
-        console.log('Redirection vers /login pour requiresAuth');
         next({ path: '/login', query: { redirect: to.fullPath }, replace: true });
       } else if (to.meta.requiresGuest && authStore.isAuthenticated) {
-        console.log('Redirection vers /dashboard pour requiresGuest');
         next({ path: '/dashboard', replace: true });
       } else {
         next();
@@ -221,10 +219,9 @@ const router = createRouter({
     }).catch((error) => {
       console.error('Erreur dans le guard:', error);
       authStore.logout(router).then(() => {
-        console.log('Redirection vers /login après erreur');
         next({ path: '/login', query: { redirect: to.fullPath }, replace: true });
       });
     });
-  });
+});
 
 export default router;

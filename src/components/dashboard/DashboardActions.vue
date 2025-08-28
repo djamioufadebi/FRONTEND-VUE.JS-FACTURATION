@@ -10,8 +10,8 @@
             aria-label="Filtrer par mois ou semaine"
             @change="handleFilterByChange"
           >
-            <option value="week">Cette Semaine</option>
-            <option value="last-week">La Semaine Dernière</option>
+            <option value="week">Semaine en cours</option>
+            <option value="last-week">Semaine Dernière</option>
             <option value="month">Mois en cours</option>
             <option value="last-month">Mois dernier</option>
             <option value="last-3-months">3 Mois</option>
@@ -128,7 +128,6 @@ import { Client } from "../../types";
 import { useFilterStore } from "../../stores/filters";
 import { useToastStore } from "../../stores/toast";
 import { api } from "../../services/api";
-// import { useDashboardStore } from "../../stores/dashboard";
 
 defineProps<{
   clients: Client[];
@@ -144,7 +143,6 @@ const customEndDate = ref(filterStore.customFilter.endDate);
 const customFilterContainer = ref<HTMLElement | null>(null);
 const componentContainer = ref<HTMLElement | null>(null);
 const accordionOpen = ref(false);
-// const dashboardStore = useDashboardStore();
 
 const emit = defineEmits(["filterByChanged", "clientChanged", "currencyChanged"]);
 
@@ -172,6 +170,33 @@ watch(currency, (newValue) => {
 
 watch(
   () => filterStore.customFilter,
+  (newValue) => {
+    customStartDate.value = newValue.startDate;
+    customEndDate.value = newValue.endDate;
+  },
+  { deep: true }
+);
+
+watch(
+  () => filterStore.last3Months,
+  (newValue) => {
+    customStartDate.value = newValue.startDate;
+    customEndDate.value = newValue.endDate;
+  },
+  { deep: true }
+);
+
+watch(
+  () => filterStore.last6Months,
+  (newValue) => {
+    customStartDate.value = newValue.startDate;
+    customEndDate.value = newValue.endDate;
+  },
+  { deep: true }
+);
+
+watch(
+  () => filterStore.last12Months,
   (newValue) => {
     customStartDate.value = newValue.startDate;
     customEndDate.value = newValue.endDate;

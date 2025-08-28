@@ -83,8 +83,10 @@
         <!-- User Menu -->
         <div class="relative">
           <button
-            @click="showUserMenu = !showUserMenu"
+            @click="toggleUserMenu"
             class="flex items-center space-x-1 sm:space-x-2 p-1 sm:p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            aria-haspopup="true"
+            :aria-expanded="showUserMenu ? 'true' : 'false'"
           >
             <div class="h-6 sm:h-8 w-6 sm:w-8 rounded-full flex items-center justify-center"
                  :style="{ backgroundColor: settingsStore.preferences.theme.primaryColor }">
@@ -100,12 +102,16 @@
           </button>
 
           <!-- User Dropdown -->
-           <!-- il faut bien gérer cette partie pour qu'il se ferme automatiquement quand on clique en dehors, à l'extérieur, ni'importe oû sur la vue ou en dehors du composant même. -->
-          <div v-if="showUserMenu" class="absolute right-0 mt-1 sm:mt-2 w-40 sm:w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
+          <div
+            v-show="showUserMenu" 
+            ref="userMenuRef"
+            class="absolute right-0 mt-1 sm:mt-2 w-40 sm:w-48 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50 origin-top-right transition-all duration-300 ease-in-out"
+            :class="{ 'scale-100 opacity-100': showUserMenu, 'scale-95 opacity-0 pointer-events-none': !showUserMenu }"
+          >
             <router-link
               to="/company"
               class="flex items-center px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-              @click="showUserMenu = false"
+              @click="closeUserMenu"
             >
               <BuildingOfficeIcon class="h-3 sm:h-4 w-3 sm:w-4 mr-1 sm:mr-3" />
               Mon entreprise
@@ -113,7 +119,7 @@
             <router-link
               to="/settings"
               class="flex items-center px-2 sm:px-4 py-1 sm:py-2 text-xs sm:text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-              @click="showUserMenu = false"
+              @click="closeUserMenu"
             >
               <CogIcon class="h-3 sm:h-4 w-3 sm:w-4 mr-1 sm:mr-3" />
               Paramètres
@@ -130,12 +136,12 @@
         </div>
       </div>
     </div>
-    </header>
+  </header>
 </template>
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
 
 import { useAuthStore } from '../stores/auth'
 import { useSettingsStore } from '../stores/settings'
@@ -164,6 +170,7 @@ const settingsStore = useSettingsStore()
 
 const showUserMenu = ref(false)
 const showNotifications = ref(false)
+const userMenuRef = ref<HTMLElement | null>(null)
 
 const notifications = ref([
   {
@@ -194,6 +201,7 @@ const toggleTheme = () => {
 const handleLogout = () => {
   authStore.logout()
   router.push('/login')
+  closeUserMenu()
 }
 
 const formatNotificationTime = (date: Date) => {
@@ -208,4 +216,35 @@ const formatNotificationTime = (date: Date) => {
   if (minutes > 0) return `Il y a ${minutes} minute${minutes > 1 ? 's' : ''}`
   return 'À l\'instant'
 }
+
+const toggleUserMenu = async () => {
+  showUserMenu.value = !showUserMenu.value
+  await nextTick() // Attendre que le DOM soit mis à jour
+  if (showUserMenu.value) {
+    setTimeout(() => {
+      document.addEventListener('click', handleClickOutside)
+    }, 0) // Délai minimal pour permettre l'ouverture
+  } else {
+    document.removeEventListener('click', handleClickOutside)
+  }
+}
+
+const closeUserMenu = () => {
+  showUserMenu.value = false
+  document.removeEventListener('click', handleClickOutside)
+}
+
+const handleClickOutside = (event: MouseEvent) => {
+  if (userMenuRef.value && !userMenuRef.value.contains(event.target as Node)) {
+    closeUserMenu()
+  }
+}
+
+onMounted(() => {
+  // Aucun écouteur initial nécessaire
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
