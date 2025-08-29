@@ -268,7 +268,7 @@ const form = reactive({
   invoice_date: format(new Date(), 'yyyy-MM-dd'),
   due_date: format(addDays(new Date(), 30), 'yyyy-MM-dd'),
   date_to: '',
-  frequency: 'weekly' as 'weekly' | 'monthly',
+  frequency: 'monthly' as 'monthly' | 'weekly',
   include_taxes: true,
   lines: [] as InvoiceItem[]
 })

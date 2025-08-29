@@ -29,7 +29,7 @@ export interface TimesheetEntry {
   hourly_rate: number
   total: number
   is_billable: boolean
-  status: string
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
   start_time?: string
   end_time?: string
 }

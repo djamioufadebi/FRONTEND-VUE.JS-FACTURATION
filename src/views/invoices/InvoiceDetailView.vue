@@ -61,6 +61,8 @@ const showEmailModal = ref(false);
 
 const invoice = computed(() => invoiceStore.currentInvoice);
 
+
+
 const isSpontaneous = computed(() => {
   return invoice.value?.spontaneous ?? false;
 });
@@ -68,6 +70,7 @@ const isSpontaneous = computed(() => {
 onMounted(async () => {
   const invoiceId = parseInt(route.params.id as string);
   await invoiceStore.fetchInvoice(invoiceId);
+  console.log(invoice.value);
 });
 
 const downloadPDF = async () => {

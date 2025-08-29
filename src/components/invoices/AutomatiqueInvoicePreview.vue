@@ -275,6 +275,8 @@ const props = defineProps<{
 // Extraire invoice à partir des props
 const { invoice } = props;
 
+console.log(invoice);
+
 const formatDate = (date?: string) => {
   return date ? format(parseISO(date), "dd-MMM-yy", { locale: fr }) : "N/A";
 };

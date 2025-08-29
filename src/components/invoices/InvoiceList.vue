@@ -469,6 +469,7 @@ const handleDocumentClick = (event: MouseEvent) => {
 onMounted(() => {
   document.addEventListener("click", handleDocumentClick);
   Promise.all([invoicesStore.fetchInvoices(), clientsStore.fetchClients()]);
+  
 });
 
 onUnmounted(() => {
