@@ -18,7 +18,7 @@
         </div>
       </div>
       <button
-        @click="$emit('toggle-sidebar')"
+        @click="toggleSidebar()"
         class="p-1 sm:p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
       >
         <Bars3Icon v-if="!sidebarOpen" class="h-4 sm:h-5 w-4 sm:w-5 text-gray-600 dark:text-gray-400" />
@@ -34,12 +34,13 @@
           <button
             @click="toggleDropdown(item.name)"
             :class="[
-              'w-full flex items-center px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 group',
+              'w-full flex items-center px-2 sm:px-3 py-2 sm:py-3 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 group',
               isActiveParent(item)
                 ? 'text-white shadow-md'
                 : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
             ]"
             :style="isActiveParent(item) ? { backgroundColor: settingsStore.preferences.theme.primaryColor } : {}"
+            @mouseover="sidebarOpen ? null : toggleSidebar(true)"
           >
             <component
               :is="item.icon"
@@ -98,12 +99,13 @@
           v-else
           :to="item.path"
           :class="[
-            'flex items-center px-2 sm:px-3 py-1 sm:py-2 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 group',
+            'flex items-center px-2 sm:px-3 py-2 sm:py-3 text-xs sm:text-sm font-medium rounded-lg transition-all duration-200 group',
             isActiveRoute(item.path)
               ? 'text-white shadow-md'
               : 'text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700'
           ]"
           :style="isActiveRoute(item.path) ? { backgroundColor: settingsStore.preferences.theme.primaryColor } : {}"
+          @mouseover="sidebarOpen ? null : toggleSidebar(true)"
         >
           <component
             :is="item.icon"
@@ -120,40 +122,40 @@
             {{ item.name }}
           </div>
         </router-link>
-        </template>
-      </nav>
+      </template>
+    </nav>
 
-      <!-- Sidebar Footer -->
-      <div class="p-2 sm:p-4 border-t border-gray-200 dark:border-gray-700">
-        <div v-if="sidebarOpen" class="flex items-center space-x-2 sm:space-x-3">
-          <div class="w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center"
-               :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }">
-            <span class="text-white text-xs sm:text-sm font-medium">
-              {{ authStore.user?.first_name?.charAt(0) }}
-            </span>
-          </div>
-          <div class="flex-1 min-w-0">
-            <p class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
-              {{ authStore.user?.first_name }}
-            </p>
-            <p class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
-              {{ authStore.user?.last_name }}
-            </p>
-            <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
-              {{ authStore.user?.email }}
-            </p>
-          </div>
+    <!-- Sidebar Footer -->
+    <div class="p-2 sm:p-4 border-t border-gray-200 dark:border-gray-700">
+      <div v-if="sidebarOpen" class="flex items-center space-x-2 sm:space-x-3">
+        <div class="w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center"
+             :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }">
+          <span class="text-white text-xs sm:text-sm font-medium">
+            {{ authStore.user?.first_name?.charAt(0) }}
+          </span>
         </div>
-        <div v-else class="flex justify-center">
-          <div class="w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center"
-               :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }">
-            <span class="text-white text-xs sm:text-sm font-medium">
-              {{ authStore.user?.first_name?.charAt(0) }}
-            </span>
-          </div>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+            {{ authStore.user?.first_name }}
+          </p>
+          <p class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white truncate">
+            {{ authStore.user?.last_name }}
+          </p>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate">
+            {{ authStore.user?.email }}
+          </p>
+        </div>
+      </div>
+      <div v-else class="flex justify-center">
+        <div class="w-6 sm:w-8 h-6 sm:h-8 rounded-full flex items-center justify-center"
+             :style="{ backgroundColor: settingsStore.preferences.theme.accentColor }">
+          <span class="text-white text-xs sm:text-sm font-medium">
+            {{ authStore.user?.first_name?.charAt(0) }}
+          </span>
         </div>
       </div>
     </div>
+  </div>
 </template>
 
 <script setup lang="ts">
@@ -166,6 +168,17 @@ import { Bars3Icon } from '@heroicons/vue/24/outline'
 import { XMarkIcon } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon } from '@heroicons/vue/24/outline'
 
+// Définir les props
+const props = defineProps<{
+  sidebarOpen: boolean
+  navigationItems: NavigationItem[]
+}>()
+
+// Définir les événements émis
+const emit = defineEmits<{
+  (e: 'toggle-sidebar', value?: boolean): void
+}>()
+
 interface NavigationItem {
   name: string
   path: string
@@ -174,14 +187,6 @@ interface NavigationItem {
   isDropdown?: boolean
   children?: NavigationItem[]
 }
-
-interface Props {
-  sidebarOpen: boolean
-  navigationItems: NavigationItem[]
-}
-
-defineProps<Props>()
-defineEmits(['toggle-sidebar'])
 
 const route = useRoute()
 const authStore = useAuthStore()
@@ -204,6 +209,32 @@ const toggleDropdown = (itemName: string) => {
     openDropdowns.value.splice(index, 1)
   } else {
     openDropdowns.value.push(itemName)
+    if (!props.sidebarOpen) emit('toggle-sidebar', true) // Forcer l'ouverture sur mobile pour le dropdown
   }
 }
+
+const toggleSidebar = (value?: boolean) => {
+  emit('toggle-sidebar', value !== undefined ? value : !props.sidebarOpen)
+}
 </script>
+
+<style scoped>
+@media (max-width: 1024px) {
+  .sidebar-mobile-open {
+    width: 200px !important; /* Élargir temporairement la sidebar sur mobile */
+  }
+
+  .dropdown-mobile {
+    min-height: 200px; /* Assurer une zone cliquable suffisante */
+  }
+
+  .sidebar-mobile-close {
+    display: none;
+  }
+
+  button[role="menuitem"] {
+    min-height: 48px; /* Accessibilité : zone cliquable minimale */
+    padding: 8px;
+  }
+}
+</style>

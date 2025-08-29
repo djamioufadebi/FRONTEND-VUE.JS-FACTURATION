@@ -13,6 +13,12 @@
       @toggle-sidebar="toggleSidebar"
     />
     <!-- Main Content -->
+    <!-- <div :class="[
+      'flex flex-col transition-all duration-300',
+      settingsStore.preferences.theme.sidebarPosition === 'left'
+        ? (sidebarOpen ? 'ml-64 md:ml-64 lg:ml-72 xl:ml-80' : 'ml-16 md:ml-16 lg:ml-20 xl:ml-24')
+        : (sidebarOpen ? 'mr-64 md:mr-64 lg:mr-72 xl:mr-80' : 'mr-16 md:mr-16 lg:mr-20 xl:mr-24')
+    ]"> -->
     <div :class="[
       'flex flex-col transition-all duration-300',
       settingsStore.preferences.theme.sidebarPosition === 'left'
@@ -27,13 +33,15 @@
         @toggle-sidebar="toggleSidebar"
       />
       <!-- Main Content -->
-      <MainLayout />
+      <main class="flex-1 p-4 sm:p-6 lg:p-8">
+        <MainLayout />
+      </main>
     </div>
     <!-- Mobile Overlay -->
     <div
       v-if="sidebarOpen && isMobile"
       @click="sidebarOpen = false"
-      class="fixed inset-0 z-40 bg-black bg-opacity-25 lg:hidden"
+      class="fixed inset-0 z-30 bg-black bg-opacity-25 lg:hidden"
     ></div>
   </div>
 </template>
@@ -46,7 +54,6 @@ import { useSettingsStore } from '../stores/settings'
 import DashboardSidebar from './DashboardSidebar.vue'
 import DashboardHeader from './DashboardHeader.vue'
 import MainLayout from './MainLayout.vue'
-import { onBeforeMount } from 'vue'
 import {
   HomeIcon,
   UsersIcon,
@@ -68,8 +75,8 @@ const isAdmin = computed(() => {
   return authStore.getUserRoles.includes('admin')
 })
 
+const sidebarOpen = ref(false) // Par défaut fermé sur mobile
 const isMobile = ref(false)
-const sidebarOpen = ref(true)
 
 const navigationItems = [
   { name: 'Tableau de bord', path: '/dashboard', icon: HomeIcon },
@@ -94,15 +101,9 @@ const navigationItems = [
 
 const filteredNavigationItems = computed(() => {
   return navigationItems.filter(item => {
-    // Si l'item a une propriété roles, vérifier que l'utilisateur a au moins un rôle autorisé
     if (item.roles && !isAdmin.value) {
       return false
     }
-    // Si c'est un dropdown, filtrer aussi les enfants
-    /* if (item.isDropdown && item.children) {
-      item.children = item.children.filter(child => !child.roles || isAdmin.value)
-      return item.children.length > 0
-    } */
     return true
   })
 })
@@ -122,12 +123,11 @@ const pageConfig = {
 }
 
 const handleResize = () => {
-  if (window.innerWidth < 1024) {
+  isMobile.value = window.innerWidth < 1024
+  if (isMobile.value) {
     sidebarOpen.value = false
-    isMobile.value = true
   } else {
     sidebarOpen.value = true
-    isMobile.value = false
   }
 }
 
@@ -139,10 +139,6 @@ const currentPageTitle = computed(() => {
 const currentPageDescription = computed(() => {
   const config = pageConfig[route.path as keyof typeof pageConfig]
   return config?.description || ''
-})
-
-onBeforeMount(() => {
-  handleResize()
 })
 
 const toggleSidebar = () => {

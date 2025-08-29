@@ -42,12 +42,14 @@
           Filtres
         </button>
         <!-- Bouton Réinitialiser -->
+        <div class="ml-1 sm:ml-0">
         <button
           @click="resetFilters"
           class="btn-secondary text-[12px] py-1"
         >
           Réinitialiser
         </button>
+        </div>
       </div>
     </div>
     <!-- Panneau flottant des filtres -->

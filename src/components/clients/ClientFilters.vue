@@ -3,7 +3,7 @@
     <div class="flex flex-col sm:flex-row gap-4 items-end justify-end dark:hover:text-gray-300">
       <!-- Bouton Filtres (avec champ de recherche) -->
         <div class="relative z-20 flex items-end gap-4">
-            <div class="relative flex-1 min-w-0 sm:w-1/3 sm:flex-shrink-0 z-10">
+            <div class="flex-1 min-w-0 sm:w-1/2 sm:flex-shrink-0 z-50">
                 <input
                     v-model="searchQuery"
                     type="text"

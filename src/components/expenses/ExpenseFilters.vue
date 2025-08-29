@@ -4,8 +4,8 @@
     <div class="flex flex-col sm:flex-row gap-2 items-start justify-end">
       <!-- Conteneur des boutons à droite (avec champ de recherche) -->
       <div class="flex items-start gap-2 z-20">
-        <div class="relative w-full sm:max-w-xs z-5">
-          <div class="relative">
+        <div class=" min-w-0 sm:w-1/2 sm:flex-shrink-0 z-50">
+          <div class="">
             <input
               v-model="searchQuery"
               type="text"
@@ -19,7 +19,7 @@
         <button
           ref="filterButton"
           @click.stop="toggleFilterPanel"
-          class="btn-secondary flex items-center gap-1 text-[14px] px-3 py-2"
+          class="btn-secondary flex items-center gap-1 text-[14px] px-3 py-1"
           :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
         >
           <svg
@@ -36,7 +36,9 @@
         </button>
 
         <!-- Bouton Réinitialiser -->
-        <button @click="resetFilters" class="btn-secondary bg-gray-200 hover:bg-gray-300 px-2 py-1">Réinitialiser</button>
+        <div class="mt-2 sm:mt-0">
+          <button @click="resetFilters" class="btn-secondary bg-gray-200 hover:bg-gray-300">Réinitialiser</button>
+        </div>
       </div>
     </div>
 

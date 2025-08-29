@@ -67,12 +67,12 @@
             <div class="text-[12px] text-gray-900 truncate max-w-[80px]">{{ client.address || 'N/A' }}</div>
           </td>
           <td class="px-1 py-1 whitespace-nowrap lg:table-cell hidden">
-            <div class="text-[12px] text-gray-500">
+            <div class="text-[12px] text-gray-500 text-right">
               {{ client.hourly_rate ? `${client.hourly_rate} ${client.currency || ''}` : 'N/A' }}
             </div>
           </td>
           <td class="px-1 py-1 whitespace-nowrap lg:table-cell hidden">
-            <div class="text-[12px] text-gray-500">{{ client.weekly_working_hours}}</div>
+            <div class="text-[12px] text-gray-500 text-right">{{ client.weekly_working_hours}}</div>
           </td>
           <td class="px-1 py-1 whitespace-nowrap text-right">
             <DropdownButton
