@@ -78,20 +78,25 @@
                   <label class="block text-sm font-medium text-gray-700 mb-2">Lignes de facture</label>
                   <div v-for="(line, index) in invoiceForm.lines" :key="index" class="flex items-center space-x-4 mb-4">
                     <button
-                      type="button"
+                      type="button" v-if="invoiceForm.lines.length > 1"
                       @click="removeLine(index)"
                       class="p-1 bg-red-600 text-white rounded-full hover:bg-red-700 focus:outline-none"
                     >
                       <i class="fas fa-trash" style="font-size: 12px;"></i>
                     </button>
-                    <textarea
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Description</label>
+                      <textarea
                       v-model="line.description"
                       required
                       placeholder="Description"
                       rows="1"
                       class="flex-1 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                     ></textarea>
-                    <input
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Quantité</label>
+                      <input
                       v-model.number="line.quantity"
                       type="number"
                       min="1"
@@ -100,7 +105,10 @@
                       class="w-24 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                       @input="calculateLineTotal(index)"
                     />
-                    <input
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Prix unitaire</label>
+                      <input
                       v-model.number="line.unit_price"
                       type="number"
                       min="0"
@@ -110,7 +118,10 @@
                       class="w-32 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500"
                       @input="calculateLineTotal(index)"
                     />
-                    <input
+                    </div>
+                    <div>
+                      <label class="block text-sm font-medium text-gray-700 mb-2">Total</label>
+                      <input
                       v-model.number="line.total"
                       type="number"
                       min="0"
@@ -118,6 +129,7 @@
                       readonly
                       class="w-32 p-2.5 border border-gray-200 bg-gray-100 rounded-md shadow-sm"
                     />
+                  </div>
                   </div>
                   <button
                     type="button"

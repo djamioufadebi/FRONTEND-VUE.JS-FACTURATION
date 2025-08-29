@@ -6,11 +6,11 @@
         class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg"
       >
         <CameraIcon class="h-5 w-5 mr-2 text-white" />
-        Scanner
+        Capturer
       </button>
     </div>
 
-    <!-- Modal pour le scan -->
+    <!-- Modal de la caméra -->
     <div
       v-if="showCameraModal"
       class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 overflow-y-auto"
@@ -19,7 +19,7 @@
         class="bg-white rounded-xl p-6 transform transition-all duration-300 ease-in-out max-w-md w-full max-h-[80vh] overflow-y-auto shadow-2xl"
       >
         <div class="flex justify-between items-center mb-4">
-          <h2 class="text-xl font-semibold text-gray-900">Scanner une facture</h2>
+          <h2 class="text-xl font-semibold text-gray-900">Capturer une facture</h2>
           <button @click="closeModal" class="text-gray-500 hover:text-gray-700">
             <XMarkIcon class="h-6 w-6" />
           </button>
@@ -105,7 +105,7 @@
             class="w-full inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-blue-600 text-white font-semibold hover:bg-blue-700 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-md"
             :disabled="isProcessing"
           >
-            <span v-if="!isProcessing">Envoyer</span>
+            <span v-if="!isProcessing">Scanner et envoyer</span>
             <svg
               v-else
               class="animate-spin h-5 w-5 mr-2 text-white"
@@ -127,7 +127,7 @@
                 d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
               ></path>
             </svg>
-            <span v-if="isProcessing">Envoi en cours...</span>
+            <span v-if="isProcessing">Scanner en cours...</span>
           </button>
         </div>
       </div>
@@ -140,6 +140,9 @@ import { ref, onMounted, onUnmounted } from "vue";
 import { CameraIcon, XMarkIcon } from "@heroicons/vue/24/outline";
 import { defineEmits, defineExpose } from "vue";
 import { useRouter } from "vue-router";
+import { useExpenseStore } from '../../stores/expenses';
+
+const expenseStore = useExpenseStore();
 
 const emit = defineEmits(["update:show-camera-modal"]);
 const router = useRouter();
@@ -217,10 +220,18 @@ const sendImageToParent = () => {
     }
     const byteArray = new Uint8Array(byteNumbers);
     const file = new File([byteArray], "captured-image.jpg", { type: "image/jpeg" });
-    const data = { picture: file };
-    emit("update:show-camera-modal", { showCameraModal: false, data });
+    uploadedFileType.value = "picture";
+    submitFile(file);
+  }
+};
+
+const uploadedFileType = ref<string | null>(null);
+
+const submitFile = async (file: File) => {
+  if (uploadedFileType.value) {
+    await expenseStore.processReceiptOCR(file); 
+    showCameraModal.value = false;
     router.push("/expenses/create");
-    isProcessing.value = false;
   }
 };
 

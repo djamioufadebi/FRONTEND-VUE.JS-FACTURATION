@@ -11,55 +11,42 @@
             @change="handleFilterByChange"
           >
             <option value="week">Semaine en cours</option>
-            <option value="last-week">Semaine Dernière</option>
             <option value="month">Mois en cours</option>
-            <option value="last-month">Mois dernier</option>
-            <option value="last-3-months">3 Mois</option>
-            <option value="year">Année en cours</option>
-            <option value="last-year">Année Dernière</option>
             <option value="custom">Personnalisé</option>
           </select>
           <div
             v-if="filterBy === 'custom'"
-            class="absolute z-50 mt-2 w-80 bg-white border border-gray-200 rounded-lg shadow-lg p-3"
-            :style="{ top: '100%', left: '0' }"
+            class="absolute z-50 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 transition-all duration-300 ease-in-out"
+            :style="{ top: '100%', left: '50%', width: '24rem', minHeight: '12rem' }"
             ref="customFilterContainer"
             @click.stop
           >
-            <div class="space-y-2">
+            <div class="space-y-4">
               <div class="border-b border-gray-200">
-                <button
-                  @click="toggleAccordion"
-                  class="w-full text-left p-2 font-semibold text-gray-700 hover:bg-gray-100 focus:outline-none flex justify-between items-center"
-                >
-                  Filtres personnalisés
-                  <i :class="['fas', accordionOpen ? 'fa-chevron-up' : 'fa-chevron-down', 'float-right']"></i>
-                </button>
                 <transition
-                  enter-active-class="transition duration-300 ease-out"
+                  enter-active-class="transition-all duration-300 ease-out"
                   enter-from-class="transform opacity-0 scale-95"
                   enter-to-class="transform opacity-100 scale-100"
-                  leave-active-class="transition duration-200 ease-in"
-                  leave-from-class="transform opacity-100 scale-100"
+                  leave-active-class="transition-all duration-200 ease-in"
                   leave-to-class="transform opacity-0 scale-95"
                 >
-                  <div v-if="accordionOpen" class="p-2">
-                    <div class="grid grid-cols-2 gap-2">
+                  <div v-if="accordionOpen" class="p-4">
+                    <div class="grid grid-cols-2 gap-4">
                       <div>
-                        <label class="block text-sm font-medium text-gray-700">Date de début</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de début</label>
                         <input
                           v-model="customStartDate"
                           type="date"
-                          class="w-full mt-1 p-1 border rounded"
+                          class="w-full mt-1 p-2 border rounded-md mb-2"
                           @change="handleCustomFilterChange"
                         />
                       </div>
                       <div>
-                        <label class="block text-sm font-medium text-gray-700">Date de fin</label>
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
                         <input
                           v-model="customEndDate"
                           type="date"
-                          class="w-full mt-1 p-1 border rounded"
+                          class="w-full mt-1 p-2 border rounded-md mb-2"
                           @change="handleCustomFilterChange"
                         />
                       </div>
@@ -67,13 +54,13 @@
                     <div class="flex justify-end mt-2 space-x-2">
                       <button
                         @click="resetCustomFilters"
-                        class="px-3 py-1 text-sm text-gray-700 bg-gray-200 rounded hover:bg-gray-300"
+                        class="px-4 py-2 text-sm text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300"
                       >
                         Réinitialiser
                       </button>
                       <button
                         @click="closeAccordion"
-                        class="px-3 py-1 text-sm text-white bg-red-500 rounded hover:bg-red-600"
+                        class="px-4 py-2 text-sm text-white bg-red-500 rounded-md hover:bg-red-600"
                       >
                         Fermer
                       </button>
@@ -155,6 +142,14 @@ watch(filterBy, (newValue) => {
     customEndDate.value = "";
     filterStore.setCustomFilter({ startDate: "", endDate: "" });
     accordionOpen.value = false;
+  } else {
+    accordionOpen.value = true; // Ouvre l'accordéon par défaut pour "custom"
+    if (!customStartDate.value && !customEndDate.value) {
+      const now = new Date();
+      customStartDate.value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
+      customEndDate.value = now.toISOString().split("T")[0];
+      filterStore.setCustomFilter({ startDate: customStartDate.value, endDate: customEndDate.value });
+    }
   }
 });
 
@@ -205,12 +200,6 @@ watch(
 );
 
 const handleFilterByChange = () => {
-  if (filterBy.value === "custom" && !customStartDate.value && !customEndDate.value) {
-    const now = new Date();
-    customStartDate.value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
-    customEndDate.value = now.toISOString().split("T")[0];
-    filterStore.setCustomFilter({ startDate: customStartDate.value, endDate: customEndDate.value });
-  }
   emit("filterByChanged", filterBy.value);
 };
 
@@ -233,10 +222,6 @@ const handleCurrencyChange = () => {
   emit("currencyChanged", currency.value);
 };
 
-const toggleAccordion = () => {
-  accordionOpen.value = !accordionOpen.value;
-};
-
 const resetCustomFilters = () => {
   customStartDate.value = "";
   customEndDate.value = "";
@@ -246,9 +231,18 @@ const resetCustomFilters = () => {
 
 const closeAccordion = () => {
   accordionOpen.value = false;
+  filterBy.value = "month"; // Revenir à une option par défaut
 };
 
-
+// Fermer l'accordéon en cliquant en dehors
+const handleClickOutside = (event: MouseEvent) => {
+  if (customFilterContainer.value && !customFilterContainer.value.contains(event.target as Node) && componentContainer.value && !componentContainer.value.contains(event.target as Node)) {
+    accordionOpen.value = false;
+    if (filterBy.value === "custom") {
+      filterBy.value = "month"; // Revenir à une option par défaut
+    }
+  }
+};
 
 const downloadSummary = async () => {
   try {
@@ -288,13 +282,6 @@ const downloadSummary = async () => {
   }
 };
 
-// Fermer l'accordéon en cliquant en dehors de l'accordéon uniquement
-const handleClickOutside = (event: MouseEvent) => {
-  if (customFilterContainer.value && !customFilterContainer.value.contains(event.target as Node)) {
-    accordionOpen.value = false;
-  }
-};
-
 onMounted(() => {
   document.addEventListener("click", handleClickOutside);
 });
@@ -312,8 +299,9 @@ onUnmounted(() => {
   border: 1px solid #e5e7eb;
   border-radius: 0.375rem;
   box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 0.5rem;
-  width: 25rem;
+  padding: 0.75rem;
+  width: 24rem;
+  min-height: 12rem;
 }
 
 .grid-cols-2 > div {

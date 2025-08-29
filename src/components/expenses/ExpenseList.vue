@@ -13,12 +13,12 @@
             <i class="fa fa-plus me-1"></i>
             Ajouter
           </router-link>
-          <button
+          <!-- <button
             @click="$emit('update:show-camera-modal', true)"
             class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
           >
             Scanner
-          </button>
+          </button> -->
           <ScannerView v-model:show-camera-modal="showCameraModal" />
         </div>
       </div>
