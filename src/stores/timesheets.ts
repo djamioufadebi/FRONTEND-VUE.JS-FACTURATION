@@ -120,8 +120,25 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   const saving = ref(false)
   const error = ref<string | null>(null)
   const selectedTimesheet = ref<Timesheet | null>(null)
+  const dayTotals = ref<Record<string, number>>({})
   const currentPage = ref(1)
   const perPage = ref(10)
+  const entries = ref<TimesheetEntry[]>([])
+
+  // Add this with your other refs at the top of the store
+const selectedEntry = ref<TimesheetEntry | null>(null)
+
+// Add this with your other actions
+function setSelectedEntry(entry: TimesheetEntry | null) {
+  selectedEntry.value = entry
+}
+
+  const setDayTotal = (date: string, total: number) => {
+    dayTotals.value[date] = total
+  }
+
+  const getDayTotal = (date: string) => dayTotals.value[date] || 0
+
 
   const currentWeekStart = computed(() => startOfWeek(currentWeek.value, { weekStartsOn: 1 }))
   const currentWeekEnd = computed(() => endOfWeek(currentWeek.value, { weekStartsOn: 1 }))
@@ -201,6 +218,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
           ...Object.fromEntries(Object.entries(filters).filter(([_, v]) => v !== undefined))
         });
       const response = await api.get(`/timesheets?${params.toString()}`);
+        entries.value = response.data.entries || []
       if (response.data && Array.isArray(response.data.data)) {
         timesheets.value = response.data.data.map((t: Timesheet) => ({
           ...t,
@@ -518,6 +536,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
 
   return {
     timesheets,
+    entries,
     weeklyTimesheets,
     currentWeek,
     loading,
@@ -525,6 +544,9 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     error,
     currentPage,
     perPage,
+    dayTotals,
+    setDayTotal,
+    getDayTotal,
     fetchSummary,
     getWeekDates,
     generateInvoiceFromTimesheet,
@@ -543,6 +565,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     fetchWeeklyTimesheets,
     saveEntry,
     saveBatchEntries,
+    setSelectedEntry,
+    selectedEntry,
     copyWeek,
     deleteEntry,
     deleteTimesheet,

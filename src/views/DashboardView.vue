@@ -31,6 +31,9 @@
         :format-currency="formatCurrency"
         :total-clients="clientStore.clientsCount"
         :invoices-count="invoiceStore.invoicesCount"
+        :margin="margin"
+        :tps="tps"
+        :tvq="tvq"
       />
     </div>
     <button
@@ -53,6 +56,7 @@
         :invoices-count="invoiceStore.invoicesCount"
         :total-expenses="expenseStore.totalExpenses"
         :total-revenue="invoiceStore.totalRevenue"
+       
       />
     </div>
     <button
@@ -108,6 +112,14 @@ const profitAfterTaxes = computed(() => {
   const totalTaxes = (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100;
   return profit.value - totalTaxes;
 });
+
+//TSP
+const tps = computed(() => (invoiceStore.totalRevenue * TPS_RATE) / 100);
+const tvq = computed(() => (invoiceStore.totalRevenue * TVQ_RATE) / 100);
+
+//en pourcentage
+const margin = computed(() => (profit.value / invoiceStore.totalRevenue) );
+
 const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
 const totalRevenueWithoutTax = computed(() => invoiceStore.totalRevenueWithoutTax);
 const formatCurrency = (amount: number) => {

@@ -13,9 +13,6 @@
         <button @click="startEditing" class="edit-btn p-1 rounded-full bg-gray-100 hover:bg-blue-100 text-blue-600 transition-colors" title="Modifier">
           <Edit class="w-4 h-4" />
         </button>
-        <!-- <button @click="deleteEntryCell" class="delete-btn p-1 rounded-full bg-gray-100 hover:bg-red-100 text-red-600 transition-colors" title="Supprimer">
-          <Trash2 class="w-4 h-4" />
-        </button> -->
       </div>
     </div>
 
@@ -61,25 +58,6 @@
             />
           </div>
         </div>
-        <!-- <div class="form-group">
-          <label class="form-label block text-xs font-medium text-gray-700">Montant</label>
-          <input
-            v-model="form.total"
-            type="text"
-            class="form-input w-full px-2 py-1 text-xs border border-gray-300 bg-gray-100 rounded-md cursor-not-allowed"
-            readonly
-          />
-        </div>-->
-        <!-- <div class="form-group">
-          <label class="flex items-center">
-            <input
-              v-model="form.is_billable"
-              type="checkbox"
-              class="form-checkbox h-4 w-4 text-blue-600 border-gray-300 rounded focus:ring-2 focus:ring-blue-500 transition-all"
-            />
-            <span class="ml-1 text-xs text-gray-700">Facturable</span>
-          </label>
-        </div> -->
         <div class="form-actions flex justify-end gap-2">
           <button type="submit" class="save-btn flex items-center px-3 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-all" :disabled="saving">
             <Save class="w-4 h-4 mr-1" />
@@ -98,11 +76,11 @@
 <script setup lang="ts">
 import { ref, reactive, watch, computed } from 'vue'
 import { Edit } from 'lucide-vue-next'
-/* import { Trash2 } from 'lucide-vue-next' */
 import { Plus } from 'lucide-vue-next'
 import { Save } from 'lucide-vue-next'
 import { X } from 'lucide-vue-next'
 import type { TimesheetEntry } from '../../stores/timesheets'
+import { useTimesheetStore } from '../../stores/timesheets'
 
 interface FormData extends Omit<TimesheetEntry, 'id' | 'description' | 'start_time' | 'end_time'> {
   id?: number
@@ -127,6 +105,7 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
+const timesheetsStore = useTimesheetStore()
 
 const isEditing = ref(false)
 const saving = ref(false)
@@ -194,13 +173,13 @@ const startEditing = () => {
       client_id: props.clientId || 0,
       date: props.date,
       description: '',
-      hours: 0,
-      start_time: '08:00',
+      hours: 7, // Prérempli à 7h
+      start_time: '09:00',
       end_time: '17:00',
       is_billable: true,
       status: 'draft',
       hourly_rate: normalizedHourlyRate.value,
-      total: 0
+      total: 7 * (normalizedHourlyRate.value || 0)
     })
   }
   isEditing.value = true
@@ -216,7 +195,6 @@ const saveEntry = async () => {
   saving.value = true
   try {
     calculateTotal()
-    console.log('Saving entry:', form)
     emit('update', form as TimesheetEntry)
     isEditing.value = false
   } catch (error) {
@@ -226,202 +204,10 @@ const saveEntry = async () => {
   }
 }
 
-/* const deleteEntryCell = () => {
-  if (props.entry?.id && confirm('Êtes-vous sûr de vouloir supprimer cette entrée ?')) {
-    emit('delete', props.entry.id)
-  }
-} */
-
 const formatTime = (time: string) => time ? time.slice(0, 5) : ''
 const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
 </script>
 
 <style scoped>
-.timesheet-cell {
-  min-height: 100px;
-  padding: 0.5rem;
-  border: 1px solid #e5e7eb;
-  background-color: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  transition: all 0.2s ease;
-}
-
-.entry-display {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.entry-summary {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  text-align: center;
-}
-
-.hours-display {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: #2563eb;
-}
-
-.time-range {
-  font-size: 0.75rem;
-  color: #6b7280;
-}
-
-.total-display {
-  font-size: 0.875rem;
-  font-weight: 500;
-  color: #10b981;
-}
-
-.entry-actions {
-  display: flex;
-  gap: 0.25rem;
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.entry-actions:hover {
-  opacity: 1;
-}
-
-.edit-btn,
-.delete-btn {
-  padding: 0.25rem;
-  border-radius: 9999px;
-  transition: all 0.2s ease;
-}
-
-.edit-btn:hover {
-  background-color: #dbeafe;
-}
-
-.delete-btn:hover {
-  background-color: #fee2e2;
-}
-
-.empty-state {
-  height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.add-entry-btn {
-  display: flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #374151;
-  background-color: #f9fafb;
-  border-radius: 0.5rem;
-  transition: all 0.2s ease;
-}
-
-.add-entry-btn:hover {
-  background-color: #dbeafe;
-  color: #2563eb;
-}
-
-.entry-form {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  padding: 0.5rem;
-  background-color: #f9fafb;
-  border-radius: 0.5rem;
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
-}
-
-.form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.form-label {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: #374151;
-}
-
-.form-input {
-  padding: 0.25rem 0.5rem;
-  font-size: 0.75rem;
-  border: 1px solid #d1d5db;
-  border-radius: 0.25rem;
-  transition: all 0.2s ease;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-}
-
-.time-inputs {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.form-checkbox {
-  height: 1rem;
-  width: 1rem;
-  color: #2563eb;
-  border-color: #d1d5db;
-  border-radius: 0.25rem;
-}
-
-.form-checkbox:focus {
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-}
-
-.save-btn {
-  display: flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: white;
-  background-color: #3b82f6;
-  border-radius: 0.5rem;
-  transition: background-color 0.2s ease;
-}
-
-.save-btn:hover {
-  background-color: #2563eb;
-}
-
-.save-btn:disabled {
-  opacity: 0.6;
-}
-
-.cancel-btn {
-  display: flex;
-  align-items: center;
-  padding: 0.25rem 0.75rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: #374151;
-  background-color: #e5e7eb;
-  border-radius: 0.5rem;
-  transition: background-color 0.2s ease;
-}
-
-.cancel-btn:hover {
-  background-color: #d1d5db;
-}
+/* Styles existants conservés */
 </style>

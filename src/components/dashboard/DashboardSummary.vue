@@ -2,7 +2,7 @@
   <div class="container mx-auto">
     <div
       id="dashboard-cards"
-      class="grid grid-cols-1 gap-6"
+      class="grid grid-cols-1 gap-4"
       style="min-height: 0"
     >
       <div
@@ -20,11 +20,19 @@
         @drop="onDrop($event, card)"
       >
         <div
-          class="card-header flex items-center justify-between bg-gradient-to-r from-gray-100 to-white p-2 rounded-t-lg border-b-2 border-gray-200"
+          class="card-header flex items-center justify-between p-1 rounded-t-lg border-b-2"
+          :class="{
+            'bg-blue-100 border-blue-200': card === 'summary',
+            'bg-gray-100 border-gray-200': card === 'financial',
+          }"
         >
-          <h3 class="text-xl font-semibold text-gray-900 me-3">
+          <h3 class="text-lg font-semibold text-gray-900 me-2">
             <span
-              class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm"
+              class="px-1 py-0.5 rounded-full text-xs"
+              :class="{
+                'bg-blue-200 text-blue-800': card === 'summary',
+                'bg-gray-200 text-gray-800': card === 'financial',
+              }"
             >
               {{ card === "summary" ? "Hebdomadaire" : "Financier" }}
             </span>
@@ -34,148 +42,166 @@
                 : "Résumé financier"
             }}
           </h3>
-          <div class="space-x-3 me-3">
+          <div class="space-x-2 me-2">
             <router-link
               v-if="card === 'summary'"
               to="/timesheets"
-              class="text-sm text-primary-800 hover:text-primary-700 underline font-medium"
+              class="text-xs text-blue-800 hover:text-blue-700 underline font-medium"
             >
               Voir tout
             </router-link>
             <button
               @click="toggleCollapse(card)"
-              class="p-1 hover:bg-gray-200 rounded-full transition-colors"
+              class="p-0.5 hover:bg-gray-200 rounded-full transition-colors"
             >
               <i
                 v-if="isCollapsed[card]"
                 class="fas fa-times text-gray-500 hover:text-gray-700"
-                style="font-size: 12px"
+                style="font-size: 10px"
               ></i>
               <i
                 v-else
                 class="fas fa-chevron-down text-gray-500 hover:text-gray-700"
-                style="font-size: 12px"
+                style="font-size: 10px"
               ></i>
             </button>
             <button
               @click="toggleMinimize(card)"
-              class="p-1 hover:bg-gray-200 rounded-full transition-colors"
+              class="p-0.5 hover:bg-gray-200 rounded-full transition-colors"
             >
               <i
                 v-if="isMinimized[card]"
                 class="fas fa-chevron-up text-gray-500 hover:text-gray-700"
-                style="font-size: 12px"
+                style="font-size: 10px"
               ></i>
               <i
                 v-else
                 class="fas fa-chevron-down text-gray-500 hover:text-gray-700"
-                style="font-size: 12px"
+                style="font-size: 10px"
               ></i>
             </button>
           </div>
         </div>
         <transition name="fade">
           <div
-            class="card-body p-4 bg-white rounded-b-lg border-2 border-gray-100"
+            class="card-body p-1 bg-white rounded-b-lg border"
+            :class="{
+              'border-blue-100': card === 'summary',
+              'border-gray-100': card === 'financial',
+            }"
             v-show="!isCollapsed[card]"
           >
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+              <!-- Activités hebdomadaires -->
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'summary'"
+                class="p-1 rounded-lg shadow-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-white"
               >
-                <div class="text-2xl font-bold text-blue-700 mb-1">
-                  {{ totalHoursThisWeek }}h
-                </div>
-                <div class="text-md text-gray-600 font-medium">
-                  Heures travaillées
+                <div class="flex items-center text-sm font-bold text-blue-700">
+                  <span class="text-xs text-gray-600 font-medium">Heures travaillées :</span>
+                  <strong class="ml-1">{{ totalHoursThisWeek }}h</strong>
                 </div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'summary'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
               >
-                <div class="text-2xl font-bold text-green-600 mb-1">
-                  {{ totalBillableHoursThisWeek }}h
-                </div>
-                <div class="text-md text-gray-600 font-medium">
-                  Heures facturables
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">Heures facturables :</span>
+                  <strong class="ml-1">{{ totalBillableHoursThisWeek }}h</strong>
                 </div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'summary'"
+                class="p-1 rounded-lg shadow-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-white"
               >
-                <div class="text-2xl font-bold text-primary-700 mb-1">
-                  {{ formatCurrency(totalAmountThisWeek) }}
+                <div class="flex items-center text-sm font-bold text-blue-700">
+                  <span class="text-xs text-gray-600 font-medium">À facturer :</span>
+                  <strong class="ml-1">{{ formatCurrency(totalAmountThisWeek) }}</strong>
                 </div>
-                <div class="text-md text-gray-600 font-medium">À facturer</div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'summary'"
+                class="p-1 rounded-lg shadow-lg border border-blue-200 bg-gradient-to-br from-blue-50 to-white"
               >
-                <div class="text-2xl font-bold text-primary-700 mb-1">
-                  {{ totalClients }}
+                <div class="flex items-center text-sm font-bold text-blue-700">
+                  <span class="text-xs text-gray-600 font-medium">Total Clients actifs :</span>
+                  <strong class="ml-1">{{ totalClients }}</strong>
                 </div>
-                <div class="text-md text-gray-600 font-medium">
-                  Total Clients actifs
+              </div>
+              <!-- Résumé financier -->
+              <div
+                v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
+              >
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">Revenus HT :</span>
+                  <strong class="ml-1">{{ formatCurrency(totalRevenueWithoutTax) }}</strong>
                 </div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-red-200 bg-gradient-to-br from-red-50 to-white"
               >
-                <div class="text-xl font-bold text-green-700 mb-1">
-                  {{ formatCurrency(totalRevenue) }}
-                </div>
-                <div class="text-md text-gray-600 font-medium">Revenu TTC</div>
-              </div>
-              <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
-                v-if="card === 'financial'"
-              >
-                <div class="text-xl font-bold text-red-700 mb-1">
-                  {{ formatCurrency(totalExpenses) }}
-                </div>
-                <div class="text-md text-gray-600 font-medium">
-                  Dépenses Totales
+                <div class="flex items-center text-sm font-bold text-red-700">
+                  <span class="text-xs text-gray-600 font-medium">Dépenses :</span>
+                  <strong class="ml-1">{{ formatCurrency(totalExpenses) }}</strong>
                 </div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-white"
               >
-                <div
-                  class="text-xl font-bold mb-1"
-                  :class="profit >= 0 ? 'text-green-700' : 'text-red-700'"
-                >
-                  {{ formatCurrency(profit) }}
-                </div>
-                <div class="text-md text-gray-600 font-medium">Profit net</div>
-              </div>
-              <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
-                v-if="card === 'financial'"
-              >
-                <div class="text-md text-gray-600 font-medium">
-                  <div
-                    class="text-xl font-bold mb-1"
-                    :class="totalTaxes >= 0 ? 'text-green-700' : 'text-red-700'"
-                  >
-                    {{ formatCurrency(totalTaxes) }}
-                  </div>
-                  Taxes Perçues ({{ TOTAL_TAX_RATE }}%)
+                <div class="flex items-center text-sm font-bold" :class="profit >= 0 ? 'text-green-700' : 'text-red-700'">
+                  <span class="text-xs text-gray-600 font-medium">Profit net :</span>
+                  <strong class="ml-1">{{ formatCurrency(profit) }}</strong>
                 </div>
               </div>
               <div
-                class="p-4 bg-gradient-to-br from-white to-gray-50 border-r border-gray-200 last:border-r-0 rounded-lg shadow-md"
                 v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-yellow-200 bg-gradient-to-br from-yellow-50 to-white"
               >
-                <div class="text-xl font-bold text-green-700 mb-1">
-                  {{ formatCurrency(totalRevenueWithoutTax) }}
+                <div class="flex items-center text-sm font-bold text-yellow-700">
+                  <span class="text-xs text-gray-600 font-medium">Marge :</span>
+                  <strong class="ml-1">{{ (margin * 100).toFixed(2) }}%</strong>
                 </div>
-                <div class="text-md text-gray-600 font-medium">Revenus HT</div>
+              </div>
+             
+              <div
+                v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
+              >
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">Revenus TTC :</span>
+                  <strong class="ml-1">{{ formatCurrency(totalRevenue) }}</strong>
+                </div>
+              </div>
+              <div
+                v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
+              >
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">Taxe :</span>
+                  <strong class="ml-1">{{ formatCurrency(totalTaxes) }}</strong>
+                </div>
+              </div>
+              <div
+                v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
+              >
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">TPS :</span>
+                  <strong class="ml-1">{{ formatCurrency(tps) }}</strong>
+                </div>
+              </div>
+              <div
+                v-if="card === 'financial'"
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
+              >
+                <div class="flex items-center text-sm font-bold text-green-700">
+                  <span class="text-xs text-gray-600 font-medium">TVQ :</span>
+                  <strong class="ml-1">{{ formatCurrency(tvq) }}</strong>
+                </div>
               </div>
             </div>
           </div>
@@ -204,6 +230,9 @@ defineProps<{
   totalClients: number;
   TOTAL_TAX_RATE: number;
   profitAfterTaxes: number;
+  margin: number;
+  tps: number;
+  tvq: number;
   formatCurrency: (amount: number) => string;
 }>();
 
@@ -223,8 +252,6 @@ const isMinimized = ref<Record<CardType, boolean>>({
 });
 const cardOrder = ref<CardType[]>(["summary", "financial"]);
 
-
-// Calcul des cartes visibles
 const visibleCards = computed(() =>
   cardOrder.value.filter((card) => !isCollapsed.value[card])
 );
@@ -258,7 +285,6 @@ const onDrop = (event: DragEvent, targetCard: CardType) => {
   draggedCard.value = null;
 };
 
-// Synchronisation avec le parent
 watch(
   visibleCards,
   (newVisibleCards) => {
@@ -270,7 +296,6 @@ watch(
   },
   { immediate: true }
 );
-
 
 watch(
   () => [filterStore.filterBy, filterStore.client, filterStore.currency],
@@ -300,29 +325,25 @@ watch(
 <style scoped>
 .card {
   background-color: white;
-  border-radius: 0.5rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  border-radius: 0.375rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: all 0.3s ease-in-out, opacity 0.3s ease;
-  padding: 1rem;
-  min-height: 250px;
+  padding: 0.5rem;
+  min-height: 80px;
 }
 
 .minimized {
-  max-width: 350px;
-  padding: 0.4rem;
+  max-width: 300px;
+  padding: 0.25rem;
 }
 
 .minimized .card-body div {
-  font-size: 0.775rem;
-  margin: 0.25rem 0;
-}
-
-.card-header {
-  border-bottom: 1px solid #e5e7eb;
+  font-size: 0.7rem;
+  margin: 0.125rem 0;
 }
 
 .card-body {
-  padding: 1rem 0;
+  padding: 0.5rem 0;
 }
 
 .fade-enter-active,
@@ -333,7 +354,7 @@ watch(
 .fade-enter-from,
 .fade-leave-to {
   opacity: 0;
-  transform: translateY(-10px);
+  transform: translateY(-8px);
 }
 
 .fade-enter-to,
@@ -344,24 +365,23 @@ watch(
 
 @media (max-width: 640px) {
   .card {
-    min-height: 200px;
+    min-height: 150px;
   }
   .card-body .grid {
     grid-template-columns: 1fr;
-    gap: 2;
+    gap: 1;
   }
   .card-header h3 {
-    font-size: 1rem;
+    font-size: 0.875rem;
   }
-  .card-header .space-x-3 {
-    margin-left: 0.75rem;
+  .card-header .space-x-2 {
+    margin-left: 0.5rem;
   }
 }
 
 @media (min-width: 1024px) {
   .card-body .grid {
-    gap: 6px;
+    gap: 4px;
   }
 }
 </style>
->>>>>>> main
