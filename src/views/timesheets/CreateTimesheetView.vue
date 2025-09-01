@@ -27,7 +27,7 @@
                 step="0.25"
                 min="0"
                 max="24"
-                @input="validateHours"
+                @input="(e) => validateHours(Number((e.target as HTMLInputElement).value))"
                 class="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
                 :class="{ 'border-red-500': validationErrors.hours }"
               />
@@ -164,12 +164,12 @@ import { TransitionChild } from '@headlessui/vue'
 import { TransitionRoot } from '@headlessui/vue'
 import { Save, X } from 'lucide-vue-next'
 import FullCalendar from '@fullcalendar/vue3'
-import type { CalendarApi, EventClickArg, EventDropArg } from '@fullcalendar/core'
+import type { EventClickArg, EventDropArg } from '@fullcalendar/core'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
-import TimesheetCell from './TimesheetCell.vue'
+// import TimesheetCell from './TimesheetCell.vue'
 import CreateTimesheetHeader from './CreateTimesheetHeader.vue'
 import ClientSelector from './ClientSelector.vue'
 import type { TimesheetEntry } from '../../stores/timesheets'
@@ -443,7 +443,7 @@ const fetchData = async () => {
   }
 }
 
-const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+//const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
 
 onMounted(async () => await fetchData())
 watch(() => timesheetsStore.currentWeek, async () => await fetchData())

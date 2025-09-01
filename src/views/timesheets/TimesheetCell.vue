@@ -80,7 +80,7 @@ import { Plus } from 'lucide-vue-next'
 import { Save } from 'lucide-vue-next'
 import { X } from 'lucide-vue-next'
 import type { TimesheetEntry } from '../../stores/timesheets'
-import { useTimesheetStore } from '../../stores/timesheets'
+// import { useTimesheetStore } from '../../stores/timesheets'
 
 interface FormData extends Omit<TimesheetEntry, 'id' | 'description' | 'start_time' | 'end_time'> {
   id?: number
@@ -105,7 +105,7 @@ interface Emits {
 
 const props = defineProps<Props>()
 const emit = defineEmits<Emits>()
-const timesheetsStore = useTimesheetStore()
+// const timesheetsStore = useTimesheetStore()
 
 const isEditing = ref(false)
 const saving = ref(false)
