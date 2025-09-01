@@ -4,8 +4,3 @@
     <p class="text-xs sm:text-sm font-medium text-gray-700">Saississez les heures travillées par semaine pour vos clients</p>
   </div>
 </template>
-
-<script setup>
-import { ref } from 'vue';
-
-</script>
