@@ -19,7 +19,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noFallthroughCasesInSwitch": true,
-    "types": ["node", "vite/client"] // Ajoutez ces types
+    "types": ["node", "vite/client", "jquery", "select2"]
   },
   "include": ["src/**/*.ts", "src/**/*.tsx", "src/**/*.vue", "node_modules/lucide-vue-next/**/*"]
 
