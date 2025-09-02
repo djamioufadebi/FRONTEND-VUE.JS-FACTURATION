@@ -34,7 +34,7 @@
                 'bg-gray-200 text-gray-800': card === 'financial',
               }"
             >
-              {{ card === "summary" ? "Hebdomadaire" : "Financier" }}
+            
             </span>
             {{
               card === "summary"
@@ -89,8 +89,7 @@
               'border-blue-100': card === 'summary',
               'border-gray-100': card === 'financial',
             }"
-            v-show="!isCollapsed[card]"
-          >
+            v-show="!isCollapsed[card]">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
               <!-- Activités hebdomadaires -->
               <div
@@ -178,8 +177,7 @@
               </div>
               <div
                 v-if="card === 'financial'"
-                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
-              >
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white">
                 <div class="flex items-center text-sm font-bold text-green-700">
                   <span class="text-xs text-gray-600 font-medium">Taxe :</span>
                   <strong class="ml-1">{{ formatCurrency(totalTaxes) }}</strong>
@@ -187,8 +185,7 @@
               </div>
               <div
                 v-if="card === 'financial'"
-                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white"
-              >
+                class="p-1 rounded-lg shadow-lg border border-green-200 bg-gradient-to-br from-green-50 to-white">
                 <div class="flex items-center text-sm font-bold text-green-700">
                   <span class="text-xs text-gray-600 font-medium">TPS :</span>
                   <strong class="ml-1">{{ formatCurrency(tps) }}</strong>
@@ -333,13 +330,13 @@ watch(
 }
 
 .minimized {
-  max-width: 300px;
+  max-width: 550px;
   padding: 0.25rem;
 }
 
 .minimized .card-body div {
-  font-size: 0.7rem;
-  margin: 0.125rem 0;
+  font-size: 0.5rem;
+  margin: 0.0625rem 0;
 }
 
 .card-body {
