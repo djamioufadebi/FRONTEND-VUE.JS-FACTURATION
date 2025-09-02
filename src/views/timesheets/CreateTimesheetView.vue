@@ -2,7 +2,6 @@
   <div>
     <div class="timesheets-page min-h-screen bg-gray-100 p-2 sm:p-3 dark:bg-gray-800 dark:text-white">
       <CreateTimesheetHeader />
-      <!-- Barre de navigation responsive -->
       <div class="navigation-bar flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
         <button
           @click="timesheetsStore.previousWeek(); fetchData()"
@@ -13,11 +12,9 @@
           <i class="fa fa-chevron-left"></i>
           Précédente
         </button>
-        <!-- Affichage des dates de la semaine -->
         <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
           {{ formatWeekRange(timesheetsStore.currentWeekStart, timesheetsStore.currentWeekEnd) }}
         </div>
-        <!-- Current Week Button -->
         <button
           @click="timesheetsStore.goToCurrentWeek(); fetchData()"
           :disabled="timesheetsStore.loading || clientsStore.loading"
@@ -34,19 +31,16 @@
           <i class="fa fa-chevron-right"></i>
         </button>
       </div>
-      <!-- Timesheet Grid -->
       <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4 dark:bg-gray-600 dark:text-white dark:border-gray-700">
-        <!-- Client Selection with Select2 -->
         <div class="client-selection-container mb-2 sm:mb-4">
-          <select id="clientSelect" ref="clientSelect" class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700">
-            <option value="" disabled selected>Sélectionner un client</option>
-            <option v-for="client in filteredClients" :key="client.id" :value="client.id">
+          <select id="clientSelect" ref="clientSelect" class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700" @change="handleClientSelection(parseInt($event.target.value))">
+            <option value="" disabled>Sélectionner un client</option>
+            <option v-for="client in filteredClients" :key="client.id" :value="client.id" :selected="client.id === selectedClientId">
               {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
             </option>
           </select>
         </div>
         <div class="timesheet-grid overflow-x-auto">
-
           <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
             <div class="client-column-header text-xs sm:text-sm font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500">Client</div>
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column-header text-center p-1 sm:p-2 bg-gray-50 border-r border-gray-300 dark:border-gray-500" :class="{ 'bg-gray-100': day.isWeekend }">
@@ -55,7 +49,6 @@
             </div>
             <div class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg">Total</div>
           </div>
-
           <div v-for="(row, rowIndex) in timesheetRows" :key="rowIndex" class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
               <span class="text-xs sm:text-sm font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
@@ -70,12 +63,11 @@
               </div>
             </div>
             <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1 dark:bg-gray-600 dark:text-white">
-              <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 1" title="Supprimer la ligne">
+              <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 0" title="Supprimer la ligne">
                 <Trash2 class="w-3 sm:w-4 h-3 sm:h-4" />
               </button>
             </div>
           </div>
-
           <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
               <strong class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Total semaine</strong>
@@ -84,12 +76,10 @@
               <div class="daily-total text-xs sm:text-sm font-medium text-gray-900 dark:text-white">{{ getDayTotal(day.date) }}h</div>
             </div>
           </div>
-
         </div>
       </div>
-      <!-- Global Comment -->
       <div class="mt-2">
-        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire</label>
+        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire global</label>
         <textarea
           v-model="globalComment"
           class="w-full px-2 sm:px-3 py-1 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 dark:text-white dark:bg-gray-600 dark:hover:bg-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
@@ -97,7 +87,6 @@
           placeholder="Ajoutez un commentaire pour la semaine..."
         ></textarea>
       </div>
-      <!-- Footer Actions -->
       <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
         <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
           <i class="fas fa-copy"></i>
@@ -111,7 +100,6 @@
         </button>
       </div>
     </div>
-    <!-- Copy Week Modal -->
     <TransitionRoot as="template" :show="showCopyModal">
       <Dialog as="div" class="relative z-50" @close="showCopyModal = false">
         <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0" enter-to="opacity-100" leave="ease-in duration-200" leave-from="opacity-100" leave-to="opacity-0">
@@ -190,9 +178,9 @@ const handleClientSelection = (clientId: number) => {
   if (!timesheetRows.value.some(row => row.client_id === clientId)) {
     addTimesheetRowForClient(clientId)
   }
-  selectedClientId.value = null // Réinitialiser après sélection
+  selectedClientId.value = clientId
   if (clientSelect.value) {
-    clientSelect.value.value = '' // Réinitialiser le Select2
+    clientSelect.value.value = clientId.toString() // Mettre à jour la valeur du select
     $(clientSelect.value).trigger('change') // Mettre à jour Select2
   }
 }
@@ -223,7 +211,7 @@ const addTimesheetRowForClient = (clientId: number) => {
 }
 
 const removeTimesheetRow = (index: number) => {
-  if (timesheetRows.value.length > 1) {
+  if (timesheetRows.value.length > 0) {
     timesheetRows.value.splice(index, 1)
   }
 }
@@ -339,10 +327,20 @@ const formatWeekRange = (startDate: Date, endDate: Date): string => {
 onMounted(async () => {
   await fetchData()
   initializeSelect2()
+  // Sélectionner automatiquement le premier client si disponible
+  if (filteredClients.value.length > 0 && !selectedClientId.value) {
+    const firstClientId = filteredClients.value[0].id
+    handleClientSelection(firstClientId)
+  }
 })
 
 watch(() => timesheetsStore.currentWeek, async () => {
   await fetchData()
+  // Réinitialiser la sélection si la semaine change
+  if (filteredClients.value.length > 0 && !selectedClientId.value) {
+    const firstClientId = filteredClients.value[0].id
+    handleClientSelection(firstClientId)
+  }
 })
 
 const initializeSelect2 = () => {
