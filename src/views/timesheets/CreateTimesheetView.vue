@@ -2,26 +2,26 @@
   <div>
     <div class="timesheets-page min-h-screen bg-gray-100 p-2 sm:p-3 dark:bg-gray-800 dark:text-white">
       <CreateTimesheetHeader />
-      <!-- il faut bien faire le responsive du navigation des boutons pour mobile et tablette et pc et tous les ecrans -->
-      <div class="navigation-bar flex justify-between items-center mb-2 sm:mb-4">
+      <!-- Barre de navigation responsive -->
+      <div class="navigation-bar flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
         <button
           @click="timesheetsStore.previousWeek(); fetchData()"
           :disabled="timesheetsStore.loading || clientsStore.loading"
           class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 
-          disabled:opacity-50 w-full sm:w-auto mb-1 sm:mb-0 dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+          disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
         >
           <i class="fa fa-chevron-left"></i>
           Précédente
         </button>
         <!-- Affichage des dates de la semaine -->
-        <div class="week-info text-center font-bold mb-1 sm:mb-0 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700 ">
+        <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
           {{ formatWeekRange(timesheetsStore.currentWeekStart, timesheetsStore.currentWeekEnd) }}
         </div>
         <!-- Current Week Button -->
         <button
           @click="timesheetsStore.goToCurrentWeek(); fetchData()"
           :disabled="timesheetsStore.loading || clientsStore.loading"
-          class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 dark:bg-blue-700 dark:hover:bg-blue-800"
+          class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
         >
           Semaine actuelle
         </button>
@@ -38,7 +38,7 @@
       <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4 dark:bg-gray-600 dark:text-white dark:border-gray-700">
         <!-- Client Selection with Select2 -->
         <div class="client-selection-container mb-2 sm:mb-4">
-          <select id="clientSelect" ref="clientSelect" class="w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700">
+          <select id="clientSelect" ref="clientSelect" class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700">
             <option value="" disabled selected>Sélectionner un client</option>
             <option v-for="client in filteredClients" :key="client.id" :value="client.id">
               {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
@@ -46,17 +46,19 @@
           </select>
         </div>
         <div class="timesheet-grid overflow-x-auto">
-          <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
-            <div class="client-column-header text-xs font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500">Client</div>
+
+          <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
+            <div class="client-column-header text-xs sm:text-sm font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500">Client</div>
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column-header text-center p-1 sm:p-2 bg-gray-50 border-r border-gray-300 dark:border-gray-500" :class="{ 'bg-gray-100': day.isWeekend }">
-              <div class="day-name text-xs font-medium text-gray-900">{{ day.shortName }}</div>
-              <div class="day-number text-xs text-gray-500">{{ day.dayNumber }}</div>
+              <div class="day-name text-xs sm:text-sm font-medium text-gray-900">{{ day.shortName }}</div>
+              <div class="day-number text-xs sm:text-sm text-gray-500">{{ day.dayNumber }}</div>
             </div>
             <div class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg">Total</div>
           </div>
-          <div v-for="(row, rowIndex) in timesheetRows" :key="rowIndex" class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
+
+          <div v-for="(row, rowIndex) in timesheetRows" :key="rowIndex" class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
-              <span class="text-xs font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
+              <span class="text-xs sm:text-sm font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
             </div>
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-50': day.isWeekend }">
               <TimesheetCell :date="day.date" :client-id="row.client_id || 0" :entry="getEntryForDay(rowIndex, day.date)" :hourly-rate="getClientHourlyRate(row.client_id)" @update="updateEntry" />
@@ -64,7 +66,7 @@
             <div class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white">
               <div class="row-total space-y-0.5 sm:space-y-1">
                 <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ getRowTotal(rowIndex) }}h</div>
-                <div class="total-amount text-xs text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
+                <div class="total-amount text-xs sm:text-sm text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
               </div>
             </div>
             <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1 dark:bg-gray-600 dark:text-white">
@@ -73,34 +75,36 @@
               </button>
             </div>
           </div>
-          <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
+
+          <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
-              <strong class="text-xs font-medium text-gray-900 dark:text-white">Total semaine</strong>
+              <strong class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Total semaine</strong>
             </div>
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 text-center border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-100': day.isWeekend }">
               <div class="daily-total text-xs sm:text-sm font-medium text-gray-900 dark:text-white">{{ getDayTotal(day.date) }}h</div>
             </div>
           </div>
+
         </div>
       </div>
       <!-- Global Comment -->
       <div class="mt-2">
-        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire global</label>
+        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire</label>
         <textarea
           v-model="globalComment"
-          class="w-full px-2 sm:px-3 py-1 text-xs border border-gray-300 dark:border-gray-600 dark:text-white dark:bg-gray-600 dark:hover:bg-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+          class="w-full px-2 sm:px-3 py-1 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 dark:text-white dark:bg-gray-600 dark:hover:bg-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
           rows="2"
           placeholder="Ajoutez un commentaire pour la semaine..."
         ></textarea>
       </div>
       <!-- Footer Actions -->
       <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
-        <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto">
+        <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
           <i class="fas fa-copy"></i>
           <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
           <span v-else>Copier semaine</span>
         </button>
-        <button @click="saveWeek" :disabled="timesheetsStore.saving || !timesheetRows.length" class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto">
+        <button @click="saveWeek" :disabled="timesheetsStore.saving || !timesheetRows.length" class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
           <i class="fas fa-save"></i>
           <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
           <span v-else>Sauvegarder</span>
@@ -116,21 +120,21 @@
         <div class="fixed inset-0 z-10 overflow-y-auto">
           <div class="flex min-h-full items-center justify-center p-2 sm:p-3 text-center">
             <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0 translate-y-4 sm:scale-95" enter-to="opacity-100 translate-y-0 sm:scale-100" leave="ease-in duration-200" leave-from="opacity-100 translate-y-0 sm:scale-100" leave-to="opacity-0 translate-y-4 sm:scale-95">
-              <DialogPanel class="modal-panel bg-white rounded-lg p-2 sm:p-3 text-left shadow w-full max-w-xs sm:max-w-sm transform transition-all">
+              <DialogPanel class="modal-panel bg-white rounded-lg p-2 sm:p-3 text-left shadow w-full max-w-xs sm:max-w-sm md:max-w-md transform transition-all">
                 <div class="modal-header flex items-start gap-1 sm:gap-2 mb-1 sm:mb-2">
                   <div class="modal-icon flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full bg-blue-100">
                     <i class="fa fa-copy text-blue-600 text-base sm:text-lg"></i>
                   </div>
                   <div class="modal-title-section">
                     <DialogTitle as="h3" class="modal-title text-xs sm:text-sm font-semibold text-gray-900">Copier une semaine</DialogTitle>
-                    <p class="modal-description text-xs text-gray-500">Sélectionnez la semaine à copier dans la semaine actuelle.</p>
+                    <p class="modal-description text-xs sm:text-sm text-gray-500">Sélectionnez la semaine à copier dans la semaine actuelle.</p>
                   </div>
                 </div>
                 <div class="modal-actions flex gap-1 sm:gap-2">
-                  <button type="button" @click="copyPreviousWeek" class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all" :disabled="timesheetsStore.loading || clientsStore.loading">
+                  <button type="button" @click="copyPreviousWeek" class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all" :disabled="timesheetsStore.loading || clientsStore.loading">
                     Semaine précédente
                   </button>
-                  <button type="button" @click="showCopyModal = false" class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all">
+                  <button type="button" @click="showCopyModal = false" class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs sm:text-sm font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all">
                     Annuler
                   </button>
                 </div>
@@ -254,7 +258,6 @@ const getDayTotal = (date: string): number => {
   }, 0)
 }
 
-
 const getClientName = (clientId: number): string | undefined => {
   return clientsStore.clients.find(c => c.id === clientId)?.name
 }
@@ -265,7 +268,6 @@ const updateEntry = async (entryData: TimesheetEntry) => {
   await timesheetsStore.saveEntry(entryData)
   await fetchData()
 }
-
 
 const saveWeek = async () => {
   const timesheetsData: TimesheetInput[] = timesheetRows.value
@@ -388,12 +390,18 @@ const initializeSelect2 = () => {
 
 .grid-header-row, .timesheet-row, .weekly-totals-row {
   display: grid;
-  grid-template-columns: 1fr repeat(7, minmax(60px, 1fr)) minmax(80px, 1fr);
+  grid-template-columns: 1fr repeat(7, minmax(50px,1fr)) minmax(80px,1fr);
 }
 
 @media (min-width: 640px) {
   .grid-header-row, .timesheet-row, .weekly-totals-row {
-    grid-template-columns: 1fr repeat(7, minmax(80px, 1fr)) minmax(100px, 1fr);
+    grid-template-columns: 1fr repeat(7, minmax(80px,1fr)) minmax(100px,1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-header-row, .timesheet-row, .weekly-totals-row {
+    grid-template-columns: 1fr repeat(7, minmax(100px,1fr)) minmax(120px,1fr);
   }
 }
 
