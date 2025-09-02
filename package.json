@@ -49,6 +49,7 @@
     "vue3-toastify": "^0.2.8"
   },
   "devDependencies": {
+    "@types/date-fns": "^2.5.3",
     "@types/debug": "^4.1.12",
     "@types/jquery": "^3.5.33",
     "@types/lodash": "^4.17.18",
