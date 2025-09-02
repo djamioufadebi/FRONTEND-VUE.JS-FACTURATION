@@ -33,7 +33,15 @@
       </div>
       <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4 dark:bg-gray-600 dark:text-white dark:border-gray-700">
         <div class="client-selection-container mb-2 sm:mb-4">
-          <select id="clientSelect" ref="clientSelect" class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700" @change="handleClientSelection(parseInt($event.target.value))">
+          <select 
+            id="clientSelect" 
+            ref="clientSelect" 
+            class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700" 
+            @change="(e: Event) => {
+              const target = e.target as HTMLSelectElement;
+              if (target) handleClientSelection(parseInt(target.value));
+            }"
+          >
             <option value="" disabled>Sélectionner un client</option>
             <option v-for="client in filteredClients" :key="client.id" :value="client.id" :selected="client.id === selectedClientId">
               {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
@@ -79,7 +87,7 @@
         </div>
       </div>
       <div class="mt-2">
-        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire global</label>
+        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire</label>
         <textarea
           v-model="globalComment"
           class="w-full px-2 sm:px-3 py-1 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 dark:text-white dark:bg-gray-600 dark:hover:bg-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
