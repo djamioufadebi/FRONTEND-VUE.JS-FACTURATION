@@ -50,9 +50,10 @@
   },
   "devDependencies": {
     "@types/debug": "^4.1.12",
-    "@types/jquery": "^3.5.32",
+    "@types/jquery": "^3.5.33",
     "@types/lodash": "^4.17.18",
     "@types/node": "^24.0.13",
+    "@types/select2": "^4.0.63",
     "@vitejs/plugin-vue": "^5.1.3",
     "autoprefixer": "^10.4.16",
     "postcss": "^8.4.32",

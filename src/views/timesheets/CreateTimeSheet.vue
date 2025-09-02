@@ -313,7 +313,7 @@
   import { Building2 } from 'lucide-vue-next'
   import { useTimesheetStore } from '../../stores/timesheets'
   import { useClientStore } from '../../stores/clients'
-  import TimesheetCell from './TimesheetCell.vue'
+  import TimesheetCell from './TimesheetCell0.vue'
   import type { TimesheetEntry, TimesheetInput } from '../../stores/timesheets'
   import { useToastStore } from '../../stores/toast'
   import { useRouter } from 'vue-router'

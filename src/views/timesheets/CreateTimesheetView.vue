@@ -1,66 +1,96 @@
 <template>
-  <div class="timesheets-page min-h-screen bg-gray-100 sm:p-2 md:p-3">
-    <!-- Header -->
+  <div>
     <CreateTimesheetHeader />
-    <!-- Timesheet Calendar -->
-    <div class="timesheet-calendar-card bg-white rounded-lg shadow sm:p-2 md:p-3 mb-2 sm:mb-4">
-      <!-- Client Selector -->
-      <ClientSelector class="mb-2" @client-selected="handleClientSelection" />
-      <!-- Calendar -->
-      <FullCalendar
-        :options="calendarOptions"
-        ref="fullCalendar"
-        @eventClick="handleEventClick"
-      />
-      <!-- Edit Panel -->
-      <transition name="fade">
-        <div v-if="selectedEvent" class="edit-panel bg-white rounded-lg shadow-lg p-3 mt-2 border border-gray-200">
-          <h3 v-if="selectedEvent" class="text-sm font-semibold text-gray-900 mb-2">
-            Modifier les heures - {{ selectedEvent.event.title }} ({{ selectedEvent.event.startStr }})
-          </h3>
-          <form @submit.prevent="saveEditedEntry" class="space-y-3">
-            <div class="form-group">
-              <label class="block text-xs font-medium text-gray-700">Heures</label>
-              <input
-                v-model.number="editedEntry.hours"
-                type="number"
-                step="0.25"
-                min="0"
-                max="24"
-                @input="(e) => validateHours(Number((e.target as HTMLInputElement).value))"
-                class="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                :class="{ 'border-red-500': validationErrors.hours }"
-              />
-              <span v-if="validationErrors.hours" class="text-xs text-red-500">{{ validationErrors.hours }}</span>
+    <div class="timesheets-page min-h-screen bg-gray-100 p-2 sm:p-3">
+      <!-- Navigation Hebdomadaire -->
+      <div class="navigation-bar flex justify-between items-center mb-2 sm:mb-4">
+        <button
+            @click="timesheetsStore.previousWeek(); fetchData()"
+            :disabled="timesheetsStore.loading || clientsStore.loading"
+            class="nav-btn flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-blue-600 disabled:opacity-50 w-full sm:w-auto mb-1 sm:mb-0"
+          >
+            <i class="fa fa-chevron-left"></i>
+            Précédente
+          </button>
+          <!-- ici je veux afficher les dates de la semaine -->
+          <div class="week-info text-center mb-1 sm:mb-0">
+            {{ timesheetsStore.currentWeekStart }} - {{ timesheetsStore.currentWeekEnd }}
+          </div>
+
+        <!-- Current Week Button -->
+        <button
+              @click="timesheetsStore.goToCurrentWeek(); fetchData()"
+              :disabled="timesheetsStore.loading || clientsStore.loading"
+              class="current-week-btn px-2 sm:px-3 py-1 text-xs font-medium text-blue-600 bg-blue-50 rounded hover:bg-blue-100 disabled:opacity-50"
+            >
+              Semaine actuelle
+        </button>
+        <button
+            @click="timesheetsStore.nextWeek(); fetchData()"
+            :disabled="timesheetsStore.loading || clientsStore.loading"
+            class="nav-btn flex items-center gap-1 text-xs font-medium text-gray-600 hover:text-blue-600 disabled:opacity-50 w-full sm:w-auto"
+          >
+            Suivante
+            <i class="fa fa-chevron-right"></i>
+          </button>
+      </div>
+      <!-- Timesheet Grid -->
+      <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4">
+        <!-- Client Selection with Select2 -->
+        <div class="client-selection-container mb-2 sm:mb-4">
+          <select id="clientSelect" ref="clientSelect" class="w-full px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all">
+            <option value="" disabled selected>Sélectionner un client</option>
+            <option v-for="client in filteredClients" :key="client.id" :value="client.id">
+              {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
+            </option>
+          </select>
+        </div>
+        <div class="timesheet-grid overflow-x-auto">
+          <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-1 sm:gap-2 pb-1 sm:pb-2 border-b-2 border-gray-200">
+            <div class="client-column-header text-xs font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg">Client</div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column-header text-center p-1 sm:p-2 bg-gray-50" :class="{ 'bg-gray-100': day.isWeekend }">
+              <div class="day-name text-xs font-medium text-gray-900">{{ day.shortName }}</div>
+              <div class="day-number text-xs text-gray-500">{{ day.dayNumber }}</div>
             </div>
-            <div class="form-group">
-              <label class="block text-xs font-medium text-gray-700">Horaires</label>
-              <div class="flex gap-2">
-                <input
-                  v-model="editedEntry.start_time"
-                  type="time"
-                  class="w-1/2 px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  @change="calculateHoursFromTime"
-                />
-                <input
-                  v-model="editedEntry.end_time"
-                  type="time"
-                  class="w-1/2 px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-                  @change="calculateHoursFromTime"
-                />
+            <div class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg">
+              <div class="text-xs font-medium text-gray-900">Total</div>
+            </div>
+          </div>
+          <div v-for="(row, rowIndex) in timesheetRows" :key="rowIndex" class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-1 sm:gap-2 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200">
+            <div class="client-column p-1 sm:p-2">
+              <span class="text-xs font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
+            </div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1" :class="{ 'bg-gray-50': day.isWeekend }">
+              <TimesheetCell :date="day.date" :client-id="row.client_id || 0" :entry="getEntryForDay(rowIndex, day.date)" :hourly-rate="getClientHourlyRate(row.client_id)" @update="updateEntry" />
+            </div>
+            <div class="total-column p-1 sm:p-2 text-center">
+              <div class="row-total space-y-0.5 sm:space-y-1">
+                <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ getRowTotal(rowIndex) }}h</div>
+                <div class="total-amount text-xs text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
               </div>
             </div>
-            <div class="form-actions flex justify-end gap-2">
-              <button type="submit" class="btn btn-primary px-3 py-1 text-xs" :disabled="saving">
-                <Save class="w-4 h-4 mr-1" /> Sauver
-              </button>
-              <button type="button" @click="cancelEdit" class="btn btn-secondary px-3 py-1 text-xs">
-                <X class="w-4 h-4 mr-1" /> Annuler
+            <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1">
+              <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 1" title="Supprimer la ligne">
+                <Trash2 class="w-3 sm:w-4 h-3 sm:h-4" />
               </button>
             </div>
-          </form>
+          </div>
+          <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(60px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] gap-1 sm:gap-2 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
+            <div class="client-column p-1 sm:p-2">
+              <strong class="text-xs font-medium text-gray-900">Total semaine</strong>
+            </div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 text-center" :class="{ 'bg-gray-100': day.isWeekend }">
+              <div class="daily-total text-xs sm:text-sm font-medium text-gray-900">{{ getDayTotal(day.date) }}h</div>
+            </div>
+            <div class="total-column p-1 sm:p-2 text-center">
+              <div class="grand-total space-y-0.5 sm:space-y-1">
+                <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ timesheetsStore.weeklyTotal }}h</div>
+                <div class="total-amount text-xs text-green-600 font-medium">{{ formatCurrency(getWeeklyAmount()) }}</div>
+              </div>
+            </div>
+          </div>
         </div>
-      </transition>
+      </div>
       <!-- Global Comment -->
       <div class="mt-2">
         <label class="block text-xs sm:text-sm font-medium text-gray-700">Commentaire global</label>
@@ -73,20 +103,12 @@
       </div>
       <!-- Footer Actions -->
       <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
-        <button
-          @click="showCopyModal = true"
-          :disabled="timesheetsStore.loading || clientsStore.loading"
-          class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto"
-        >
+        <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto">
           <i class="fas fa-copy"></i>
           <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
           <span v-else>Copier semaine</span>
         </button>
-        <button
-          @click="saveWeek"
-          :disabled="timesheetsStore.saving || !activeClients.length"
-          class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto"
-        >
+        <button @click="saveWeek" :disabled="timesheetsStore.saving || !timesheetRows.length" class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs font-medium w-full sm:w-auto">
           <i class="fas fa-save"></i>
           <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
           <span v-else>Sauvegarder</span>
@@ -96,28 +118,12 @@
     <!-- Copy Week Modal -->
     <TransitionRoot as="template" :show="showCopyModal">
       <Dialog as="div" class="relative z-50" @close="showCopyModal = false">
-        <TransitionChild
-          as="template"
-          enter="ease-out duration-300"
-          enter-from="opacity-0"
-          enter-to="opacity-100"
-          leave="ease-in duration-200"
-          leave-from="opacity-100"
-          leave-to="opacity-0"
-        >
+        <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0" enter-to="opacity-100" leave="ease-in duration-200" leave-from="opacity-100" leave-to="opacity-0">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
         </TransitionChild>
         <div class="fixed inset-0 z-10 overflow-y-auto">
           <div class="flex min-h-full items-center justify-center p-2 sm:p-3 text-center">
-            <TransitionChild
-              as="template"
-              enter="ease-out duration-300"
-              enter-from="opacity-0 translate-y-4 sm:scale-95"
-              enter-to="opacity-100 translate-y-0 sm:scale-100"
-              leave="ease-in duration-200"
-              leave-from="opacity-100 translate-y-0 sm:scale-100"
-              leave-to="opacity-0 translate-y-4 sm:scale-95"
-            >
+            <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0 translate-y-4 sm:scale-95" enter-to="opacity-100 translate-y-0 sm:scale-100" leave="ease-in duration-200" leave-from="opacity-100 translate-y-0 sm:scale-100" leave-to="opacity-0 translate-y-4 sm:scale-95">
               <DialogPanel class="modal-panel bg-white rounded-lg p-2 sm:p-3 text-left shadow w-full max-w-xs sm:max-w-sm transform transition-all">
                 <div class="modal-header flex items-start gap-1 sm:gap-2 mb-1 sm:mb-2">
                   <div class="modal-icon flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full bg-blue-100">
@@ -129,19 +135,10 @@
                   </div>
                 </div>
                 <div class="modal-actions flex gap-1 sm:gap-2">
-                  <button
-                    type="button"
-                    @click="copyPreviousWeek"
-                    class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all"
-                    :disabled="timesheetsStore.loading || clientsStore.loading"
-                  >
+                  <button type="button" @click="copyPreviousWeek" class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all" :disabled="timesheetsStore.loading || clientsStore.loading">
                     Semaine précédente
                   </button>
-                  <button
-                    type="button"
-                    @click="showCopyModal = false"
-                    class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all"
-                  >
+                  <button type="button" @click="showCopyModal = false" class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all">
                     Annuler
                   </button>
                 </div>
@@ -162,17 +159,16 @@ import { DialogPanel } from '@headlessui/vue'
 import { DialogTitle } from '@headlessui/vue'
 import { TransitionChild } from '@headlessui/vue'
 import { TransitionRoot } from '@headlessui/vue'
-import { Save, X } from 'lucide-vue-next'
+import { Trash2 } from 'lucide-vue-next'
+import { Plus } from 'lucide-vue-next'
 import FullCalendar from '@fullcalendar/vue3'
-import type { EventClickArg, EventDropArg } from '@fullcalendar/core'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import interactionPlugin from '@fullcalendar/interaction'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
-// import TimesheetCell from './TimesheetCell.vue'
+import TimesheetCell from './TimesheetCell.vue'
 import CreateTimesheetHeader from '../../components/timesheets/CreateTimesheetHeader.vue'
-import ClientSelector from './ClientSelector.vue'
-import type { TimesheetEntry } from '../../stores/timesheets'
+import type { TimesheetEntry, TimesheetInput } from '../../stores/timesheets'
 import { useToastStore } from '../../stores/toast'
 import { useRouter } from 'vue-router'
 
@@ -181,282 +177,204 @@ const timesheetsStore = useTimesheetStore()
 const clientsStore = useClientStore()
 const showCopyModal = ref(false)
 const globalComment = ref('')
-const selectedEvent = ref<EventClickArg | null>(null)
-const editedEntry = ref<TimesheetEntry>({
-  client_id: 0,
-  date: '',
-  hours: 7,
-  hourly_rate: 0,
-  total: 0,
-  is_billable: true,
-  status: 'draft',
-  start_time: '09:00',
-  end_time: '17:00'
-})
-const saving = ref(false)
-const validationErrors = ref<{ hours?: string }>({})
-const fullCalendar = ref<InstanceType<typeof FullCalendar> | null>(null)
+const selectedClientId = ref<number | null>(null)
+const clientSelect = ref<HTMLSelectElement | null>(null)
 
 const router = useRouter()
 
-const activeClients = computed(() => clientsStore.clients?.filter(client => client.status === 'active') || [])
+interface TimesheetRow {
+  client_id: number | null
+  entries: { [key: string]: TimesheetEntry }
+}
 
-const calendarOptions = computed(() => ({
-  plugins: [dayGridPlugin, interactionPlugin],
-  initialView: 'customWeek',
-  customButtons: {
-    prevWeek: {
-      text: 'Semaine précédente',
-      click: () => { timesheetsStore.previousWeek(); fetchData(); }
-    },
-    nextWeek: {
-      text: 'Semaine suivante',
-      click: () => { timesheetsStore.nextWeek(); fetchData(); }
-    },
-    currentWeek: {
-      text: 'Semaine actuelle',
-      click: () => { timesheetsStore.goToCurrentWeek(); fetchData(); }
-    }
-  },
-  headerToolbar: {
-    left: 'prevWeek',
-    center: 'title',
-    right: 'nextWeek currentWeek'
-  },
-  titleFormat: { year: 'numeric', month: 'long', day: 'numeric' } as const,
-  dayCellContent: (args: { dayNumberText: string }) => ({ html: `<span class="day-number">${args.dayNumberText.replace(' ', '')}</span>` }),
-  events: activeClients.value.flatMap(client => {
-    return timesheetsStore.weekDays.map(day => ({
-      id: `${client.id}-${day.date}`,
-      clientId: client.id,
-      title: client.name,
-      start: day.date,
-      end: day.date,
-      editable: true,
-      durationEditable: false,
-      allDay: false,
-      backgroundColor: '#2563eb',
-      borderColor: '#2563eb',
-      textColor: '#ffffff',
-      classNames: ['client-event'],
-      extendedProps: {
-        hours: 7,
-        hourlyRate: client.hourly_rate || 0,
-        total: 7 * (client.hourly_rate || 0)
-      }
-    }))
-  }),
-  eventClick: handleEventClick,
-  eventDrop: handleEventDrop,
-  height: 'auto',
-  dayMaxEvents: true,
-  weekends: true,
-  firstDay: 0,
-  views: {
-    customWeek: {
-      type: 'dayGrid',
-      duration: { days: 7 },
-      buttonText: 'Semaine'
-    }
-  }
-}))
+const timesheetRows = ref<TimesheetRow[]>([])
 
-const timesheetRows = ref<{ client_id: number }[]>([])
-
+const filteredClients = computed(() => {
+  return clientsStore.clients || []
+})
 
 const handleClientSelection = (clientId: number) => {
-  if (!activeClients.value.some(c => c.id === clientId)) return
-  timesheetRows.value = [{ client_id: clientId }]
-}
-
-const handleEventClick = (info: EventClickArg) => {
-  selectedEvent.value = info
-  const event = info.event
-  editedEntry.value = {
-    ...timesheetsStore.entries.find(e => e.client_id === event.extendedProps.clientId && e.date === event.startStr) || {
-      client_id: event.extendedProps.clientId,
-      date: event.startStr,
-      hours: event.extendedProps.hours,
-      hourly_rate: event.extendedProps.hourlyRate,
-      total: event.extendedProps.total,
-      is_billable: true,
-      status: 'draft',
-      start_time: '09:00',
-      end_time: '17:00'
-    }
+  if (!timesheetRows.value.some(row => row.client_id === clientId)) {
+    addTimesheetRowForClient(clientId)
   }
-  info.jsEvent.preventDefault()
-}
-
-const handleEventDrop = (info: EventDropArg) => {
-  const event = info.event
-  const newHours = parseFloat(prompt('Entrez les nouvelles heures (0-24) :', event.extendedProps.hours.toString()) || '0')
-  if (newHours >= 0 && newHours <= 24 && validateHours(newHours)) {
-    event.setExtendedProp('hours', newHours)
-    event.setExtendedProp('total', newHours * event.extendedProps.hourlyRate)
-    saveEditedEntry()
+  selectedClientId.value = null // Réinitialiser après sélection
+  if (clientSelect.value) {
+    clientSelect.value.value = '' // Réinitialiser le Select2
+    $(clientSelect.value).trigger('change') // Mettre à jour Select2
   }
 }
 
-const validateHours = (hours: number) => {
-  validationErrors.value = {}
-  if (hours < 0 || hours > 24) {
-    validationErrors.value.hours = 'Les heures doivent être entre 0 et 24.'
-    return false
-  }
-  return true
-}
-
-const calculateHoursFromTime = () => {
-  if (editedEntry.value.start_time && editedEntry.value.end_time) {
-    const start = new Date(`2000-01-01T${editedEntry.value.start_time}:00`)
-    const end = new Date(`2000-01-01T${editedEntry.value.end_time}:00`)
-    if (end > start) {
-      const diffMs = end.getTime() - start.getTime()
-      editedEntry.value.hours = Math.round((diffMs / (1000 * 60 * 60)) * 4) / 4
-      editedEntry.value.total = editedEntry.value.hours * editedEntry.value.hourly_rate
-    }
-  }
-}
-
-const saveEditedEntry = async () => {
-  if (!validateHours(editedEntry.value.hours)) return
-  saving.value = true
-  try {
-    await timesheetsStore.saveEntry({ ...editedEntry.value, total: editedEntry.value.hours * editedEntry.value.hourly_rate })
-    toastStore.showToast('Entrée mise à jour avec succès !', 'success')
-    selectedEvent.value = null
-    await fetchData()
-  } catch (error) {
-    toastStore.showToast('Erreur lors de la mise à jour.', 'error')
-    console.error(error)
-  } finally {
-    saving.value = false
-  }
-}
-
-const cancelEdit = () => {
-  selectedEvent.value = null
-  editedEntry.value = {
-    client_id: 0,
-    date: '',
-    hours: 7,
-    hourly_rate: 0,
-    total: 0,
-    is_billable: true,
-    status: 'draft',
-    start_time: '09:00',
-    end_time: '17:00'
-  }
-}
-
-const saveWeek = async () => {
-  if (!activeClients.value.length) {
-    toastStore.showToast('Aucun client actif à sauvegarder.', 'warning')
-    return
-  }
-  saving.value = true
-  try {
-    const timesheetsData = activeClients.value.map(client => {
-      const clientEntries = timesheetsStore.weekDays.map(day => {
-        const entry = timesheetsStore.entries.find(e => e.client_id === client.id && e.date === day.date) || {
+const addTimesheetRowForClient = (clientId: number) => {
+  const client = clientsStore.clients.find(c => c.id === clientId)
+  if (client && client.weekly_working_hours) {
+    const row: TimesheetRow = { client_id: client.id, entries: {} }
+    const dailyHours = client.weekly_working_hours / 5
+    timesheetsStore.weekDays.forEach(day => {
+      if (!day.isWeekend) {
+        row.entries[day.date] = {
           client_id: client.id,
           date: day.date,
-          hours: 7,
+          description: '',
+          hours: dailyHours,
           hourly_rate: client.hourly_rate || 0,
-          total: 7 * (client.hourly_rate || 0),
+          total: dailyHours * (client.hourly_rate || 0),
           is_billable: true,
           status: 'draft',
           start_time: '09:00',
           end_time: '17:00'
         }
-        return entry
-      })
+      }
+    })
+    timesheetRows.value.push(row)
+  }
+}
+
+const removeTimesheetRow = (index: number) => {
+  if (timesheetRows.value.length > 1) {
+    timesheetRows.value.splice(index, 1)
+  }
+}
+
+const getEntryForDay = (rowIndex: number, date: string): TimesheetEntry | null => {
+  const row = timesheetRows.value[rowIndex]
+  return row.entries[date] || null
+}
+
+const getClientHourlyRate = (clientId: number | null): number => {
+  return clientsStore.clients.find(c => c.id === clientId)?.hourly_rate || 0
+}
+
+const getRowTotal = (rowIndex: number): number => {
+  return timesheetsStore.weekDays.reduce((sum, day) => {
+    const entry = getEntryForDay(rowIndex, day.date)
+    return sum + (entry?.hours || 0)
+  }, 0)
+}
+
+const getRowAmount = (rowIndex: number): number => {
+  return timesheetsStore.weekDays.reduce((sum, day) => {
+    const entry = getEntryForDay(rowIndex, day.date)
+    return sum + (entry?.total || 0)
+  }, 0)
+}
+
+const getDayTotal = (date: string): number => {
+  return timesheetRows.value.reduce((sum, row) => {
+    const entry = row.entries[date]
+    return sum + (entry?.hours || 0)
+  }, 0)
+}
+
+const getWeeklyAmount = (): number => {
+  return Object.values(timesheetsStore.weeklyTotalByClient).reduce((sum, summary) => sum + (summary.amount || 0), 0)
+}
+
+const getClientName = (clientId: number): string | undefined => {
+  return clientsStore.clients.find(c => c.id === clientId)?.name
+}
+
+const updateEntry = async (entryData: TimesheetEntry) => {
+  const rowIndex = timesheetRows.value.findIndex(row => row.client_id === entryData.client_id)
+  if (rowIndex > -1) timesheetRows.value[rowIndex].entries[entryData.date] = entryData
+  await timesheetsStore.saveEntry(entryData)
+  await fetchData()
+}
+
+const deleteEntry = (entryId: number) => {
+  timesheetRows.value.forEach(row => {
+    Object.keys(row.entries).forEach(date => {
+      if (row.entries[date]?.id === entryId) {
+        delete row.entries[date]
+      }
+    })
+  })
+}
+
+const saveWeek = async () => {
+  const timesheetsData: TimesheetInput[] = timesheetRows.value
+    .filter(row => row.client_id !== null)
+    .map((row): TimesheetInput => {
+      const entries = timesheetsStore.weekDays
+        .filter(day => row.entries[day.date] && row.entries[day.date].hours > 0)
+        .map(day => ({
+          ...row.entries[day.date],
+          client_id: row.client_id!,
+          date: day.date
+        }))
+      const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0)
       return {
-        client_id: client.id,
+        client_id: row.client_id!,
         date: timesheetsStore.currentWeekStart.toISOString().split('T')[0],
-        hours: clientEntries.reduce((sum, e) => sum + e.hours, 0),
-        description: '',
+        hours: totalHours,
+        description: row.entries[timesheetsStore.weekDays[0].date]?.description || '',
         global_comment: globalComment.value,
         status: 'draft',
         start_time: '09:00',
         end_time: '17:00',
-        is_billable: true,
-        entries: clientEntries
+        is_billable: entries.every(entry => entry.is_billable),
+        entries: entries
       }
     })
-    await timesheetsStore.saveBatchEntries(timesheetsData)
-    toastStore.showToast('Feuille de temps sauvegardée avec succès !', 'success')
-    router.push({ name: 'Timesheets' })
-  } catch (error) {
-    toastStore.showToast('Erreur lors de la sauvegarde.', 'error')
-    console.error(error)
-  } finally {
-    saving.value = false
-  }
+  await timesheetsStore.saveBatchEntries(timesheetsData)
+  toastStore.showToast('Feuille de temps créée avec succès !', 'success')
+  await fetchData()
+  router.push({ name: 'Timesheets' })
 }
 
 const copyPreviousWeek = async () => {
-  saving.value = true
-  try {
-    const previousWeek = subWeeks(timesheetsStore.currentWeekStart, 1)
-    await timesheetsStore.copyWeek(previousWeek)
-    toastStore.showToast('Semaine copiée avec succès !', 'success')
-    showCopyModal.value = false
-    await fetchData()
-  } catch (error) {
-    toastStore.showToast('Erreur lors de la copie.', 'error')
-    console.error(error)
-  } finally {
-    saving.value = false
-  }
+  const previousWeek = subWeeks(timesheetsStore.currentWeekStart, 1)
+  await timesheetsStore.copyWeek(previousWeek)
+  showCopyModal.value = false
+  await fetchData()
 }
 
 const fetchData = async () => {
-  saving.value = true
-  try {
-    await Promise.all([
-      timesheetsStore.fetchTimesheets(),
-      clientsStore.fetchClients({
-        searchQuery: '',
-        statusFilter: 'active',
-        dateFilter: '',
-        contractDateFilter: '',
-        contractEndDateFilter: '',
-        hourlyRateFilter: null,
-        currencyFilter: '',
-        cityFilter: '',
-        postalCodeFilter: '',
-        countryFilter: '',
-        typeFilter: ''
-      }, 1, 50)
-    ])
-    if (fullCalendar.value) {
-      fullCalendar.value.getApi().gotoDate(timesheetsStore.currentWeekStart)
-      fullCalendar.value.getApi().render()
-    }
-  } catch (error) {
-    toastStore.showToast('Erreur lors du chargement des données.', 'error')
-    console.error(error)
-  } finally {
-    saving.value = false
-  }
+  await Promise.all([
+    timesheetsStore.fetchTimesheets(),
+    clientsStore.fetchClients({
+      searchQuery: '',
+      statusFilter: '',
+      dateFilter: '',
+      contractDateFilter: '',
+      contractEndDateFilter: '',
+      hourlyRateFilter: null,
+      currencyFilter: '',
+      cityFilter: '',
+      postalCodeFilter: '',
+      countryFilter: '',
+      typeFilter: ''
+    }, 1, 50)
+  ])
 }
 
-//const formatCurrency = (amount: number) => new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+}
 
-onMounted(async () => await fetchData())
-watch(() => timesheetsStore.currentWeek, async () => await fetchData())
+onMounted(async () => {
+  await fetchData()
+  initializeSelect2()
+})
+
+watch(() => timesheetsStore.currentWeek, async () => {
+  await fetchData()
+})
+
+const initializeSelect2 = () => {
+  if (clientSelect.value) {
+    $(clientSelect.value).select2({
+      placeholder: "Rechercher un client",
+      allowClear: true,
+      width: '100%'
+    }).on('change', function(e) {
+      const clientId = parseInt(e.target.value)
+      if (clientId) handleClientSelection(clientId)
+    })
+  }
+}
 </script>
 
 <style scoped>
-.fade-enter-active, .fade-leave-active {
-  transition: opacity 0.3s ease;
-}
-.fade-enter-from, .fade-leave-to {
-  opacity: 0;
-}
-
 .btn {
   @apply px-2 sm:px-3 py-1 rounded transition-colors duration-200;
 }
@@ -477,18 +395,31 @@ watch(() => timesheetsStore.currentWeek, async () => await fetchData())
   @apply bg-gray-100 cursor-not-allowed;
 }
 
-.client-event {
-  cursor: pointer;
-  padding: 2px;
-  border-radius: 4px;
+.navigation-bar {
+  margin-bottom: 1rem;
 }
 
-.client-event:hover {
-  opacity: 0.8;
+.timesheet-grid {
+  overflow-x: auto;
 }
 
-.edit-panel {
-  position: relative;
-  z-index: 10;
+.grid-header-row, .timesheet-row, .weekly-totals-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(7, minmax(60px, 1fr)) minmax(80px, 1fr);
+}
+
+@media (min-width: 640px) {
+  .grid-header-row, .timesheet-row, .weekly-totals-row {
+    grid-template-columns: 1fr repeat(7, minmax(80px, 1fr)) minmax(100px, 1fr);
+  }
+}
+
+.client-column-header, .day-column-header, .total-column-header {
+  padding: 0.5rem 1rem;
+}
+
+.total-column {
+  padding: 0.25rem 0.5rem;
+  text-align: center;
 }
 </style>
