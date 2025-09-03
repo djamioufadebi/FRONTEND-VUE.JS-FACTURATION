@@ -1,640 +1,451 @@
 <template>
-  <div class="fixed inset-0 z-50 overflow-y-auto" v-if="show">
-    <div
-      class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0"
-    >
-      <div
-        class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity"
-        @click="$emit('close')"
-        aria-hidden="true"
-      ></div>
-      <div
-        class="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full"
-      >
-        <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-4">
-          <h3 class="text-xl leading-6 font-semibold">Facture rapide</h3>
+  <div>
+    <div class="timesheets-page min-h-screen bg-gray-100 p-2 sm:p-3 dark:bg-gray-800 dark:text-white">
+      <CreateTimesheetHeader />
+      <div class="navigation-bar flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
+        <button
+          @click="timesheetsStore.previousWeek(); fetchData()"
+          :disabled="timesheetsStore.loading || clientsStore.loading"
+          class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 
+          disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+        >
+          <i class="fa fa-chevron-left"></i>
+          Précédente
+        </button>
+        <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+          {{ formatWeekRange(timesheetsStore.currentWeekStart, timesheetsStore.currentWeekEnd) }}
         </div>
-        <div class="bg-white px-6 py-6">
-          <div class="sm:flex sm:items-start">
-            <div class="w-full">
-              <form @submit.prevent="handleSubmit" class="space-y-6">
-                <!-- Sélection du client -->
-                <div>
-                  <label
-                    for="clientSelect"
-                    class="block text-sm font-medium text-gray-700 mb-2"
-                    >Client *</label
-                  >
-                  <div class="flex items-center space-x-4">
-                    <div class="relative w-full">
-                      <select
-                        ref="clientSelect"
-                        id="clientSelect"
-                        v-model="invoiceForm.client_id"
-                        required
-                        class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent text-sm"
-                        aria-placeholder="Sélectionner un client"
-                      >
-                        <option value="" disabled>Sélectionner un client</option>
-                        <option
-                          v-for="client in spontaneousClients"
-                          :key="client.id"
-                          :value="client.id"
-                        >
-                          {{ client.name }}
-                        </option>
-                      </select>
-                    </div>
-                    <button
-                      type="button"
-                      @click="showAddClientForm = true"
-                      class="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-                    >
-                      Ajouter
-                    </button>
-                  </div>
-                  <!-- Informations du client sélectionné -->
-                  <transition
-                    enter-active-class="transition ease-out duration-200"
-                    enter-from-class="transform opacity-0 scale-95"
-                    enter-to-class="transform opacity-100 scale-100"
-                    leave-active-class="transition ease-in duration-150"
-                    leave-from-class="transform opacity-100 scale-100"
-                    leave-to-class="transform opacity-0 scale-95"
-                  >
-                    <div
-                      v-if="selectedClient"
-                      class="mt-4 p-4 bg-gray-50 rounded-md border border-gray-200"
-                    >
-                      <h4 class="text-sm font-medium text-gray-900 mb-2">
-                        Informations du client
-                      </h4>
-                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-gray-700">
-                        <div v-if="selectedClient.email">
-                          <span class="font-medium">Email :</span>
-                          {{ selectedClient.email }}
-                        </div>
-                        <div v-if="selectedClient.phone">
-                          <span class="font-medium">Téléphone :</span>
-                          {{ selectedClient.phone }}
-                        </div>
-                        <div v-if="selectedClient.address">
-                          <span class="font-medium">Adresse :</span>
-                          {{ selectedClient.address }}
-                        </div>
-                      </div>
-                    </div>
-                  </transition>
-                </div>
-
-                <!-- Formulaire d'ajout de client -->
-                <transition
-                  enter-active-class="transition ease-out duration-200"
-                  enter-from-class="transform opacity-0 scale-95"
-                  enter-to-class="transform opacity-100 scale-100"
-                  leave-active-class="transition ease-in duration-150"
-                  leave-from-class="transform opacity-100 scale-100"
-                  leave-to-class="transform opacity-0 scale-95"
-                >
-                  <div
-                    v-if="showAddClientForm"
-                    class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200"
-                  >
-                    <h4 class="text-md font-medium text-gray-900 mb-3">Nouveau client</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          for="clientName"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Nom *</label
-                        >
-                        <input
-                          id="clientName"
-                          v-model="newClient.name"
-                          type="text"
-                          required
-                          placeholder="Nom du client"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          :class="{ 'border-red-500': errors.newClient.name }"
-                        />
-                        <p
-                          v-if="errors.newClient.name"
-                          class="mt-1 text-sm text-red-600"
-                        >
-                          {{ errors.newClient.name }}
-                        </p>
-                      </div>
-                      <div>
-                        <label
-                          for="clientEmail"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Email</label
-                        >
-                        <input
-                          id="clientEmail"
-                          v-model="newClient.email"
-                          type="email"
-                          placeholder="Email"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          :class="{ 'border-red-500': errors.newClient.email }"
-                        />
-                        <p
-                          v-if="errors.newClient.email"
-                          class="mt-1 text-sm text-red-600"
-                        >
-                          {{ errors.newClient.email }}
-                        </p>
-                      </div>
-                      <div>
-                        <label
-                          for="clientPhone"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Téléphone</label
-                        >
-                        <input
-                          id="clientPhone"
-                          v-model="newClient.phone"
-                          type="text"
-                          placeholder="Téléphone"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          for="clientAddress"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Adresse</label
-                        >
-                        <input
-                          id="clientAddress"
-                          v-model="newClient.address"
-                          type="text"
-                          placeholder="Adresse"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                    <div class="flex justify-end space-x-3 mt-4">
-                      <button
-                        type="button"
-                        @click="showAddClientForm = false"
-                        class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        type="button"
-                        @click="addClient"
-                        class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-                        :disabled="!newClient.name"
-                      >
-                        Enregistrer
-                      </button>
-                    </div>
-                  </div>
-                </transition>
-
-                <!-- Lignes de la facture -->
-                <div>
-                  <label class="block text-sm font-medium text-gray-700 mb-2"
-                    >Lignes de facture</label
-                  >
-                  <div class="space-y-4">
-                    <transition-group
-                      name="list"
-                      tag="div"
-                      class="space-y-4"
-                      enter-active-class="transition ease-out duration-200"
-                      enter-from-class="transform opacity-0 scale-95"
-                      enter-to-class="transform opacity-100 scale-100"
-                      leave-active-class="transition ease-in duration-150"
-                      leave-from-class="transform opacity-100 scale-100"
-                      leave-to-class="transform opacity-0 scale-95"
-                    >
-                      <div
-                        v-for="(line, index) in invoiceForm.lines"
-                        :key="index"
-                        class="flex items-end space-x-4"
-                      >
-                        <button
-                          v-if="invoiceForm.lines.length > 1"
-                          type="button"
-                          @click="removeLine(index)"
-                          class="p-2 bg-red-600 text-white rounded-full hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
-                          aria-label="Supprimer la ligne"
-                        >
-                          <TrashIcon class="h-4 w-4" />
-                        </button>
-                        <div class="flex-1">
-                          <label
-                            :for="'line-description-' + index"
-                            class="block text-sm font-medium text-gray-700 mb-1 pt-2"
-                            >Description *</label
-                          >
-                          <textarea
-                            :id="'line-description-' + index"
-                            v-model="line.description"
-                            required
-                            placeholder="Description"
-                            rows="1"
-                            class="w-full p-3 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.description }"
-                          ></textarea>
-                          <p
-                            v-if="errors.lines[index]?.description"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].description }}
-                          </p>
-                        </div>
-                        <div>
-                          <label
-                            :for="'line-quantity-' + index"
-                            class="block text-sm font-medium text-gray-700 mb-1"
-                            >Quantité *</label
-                          >
-                          <input
-                            :id="'line-quantity-' + index"
-                            v-model.number="line.quantity"
-                            type="number"
-                            min="1"
-                            required
-                            placeholder="Quantité"
-                            class="w-24 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.quantity }"
-                            @input="calculateLineTotal(index)"
-                          />
-                          <p
-                            v-if="errors.lines[index]?.quantity"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].quantity }}
-                          </p>
-                        </div>
-                        <div>
-                          <label
-                            :for="'line-unit-price-' + index"
-                            class="block text-sm font-medium text-gray-700 mb-1"
-                            >Prix unitaire *</label
-                          >
-                          <input
-                            :id="'line-unit-price-' + index"
-                            v-model.number="line.unit_price"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            required
-                            placeholder="Prix unitaire"
-                            class="w-32 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.unit_price }"
-                            @input="calculateLineTotal(index)"
-                          />
-                          <p
-                            v-if="errors.lines[index]?.unit_price"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].unit_price }}
-                          </p>
-                        </div>
-                        <div>
-                          <label
-                            :for="'line-total-' + index"
-                            class="block text-sm font-medium text-gray-700 mb-1"
-                            >Total</label
-                          >
-                          <input
-                            :id="'line-total-' + index"
-                            v-model.number="line.total"
-                            type="number"
-                            min="0"
-                            step="0.01"
-                            readonly
-                            class="w-32 p-2.5 border border-gray-200 bg-gray-100 rounded-md shadow-sm"
-                          />
-                        </div>
-                      </div>
-                    </transition-group>
-                    <button
-                      type="button"
-                      @click="addLine"
-                      class="mt-2 px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-                    >
-                      Ajouter une ligne
-                    </button>
-                  </div>
-                </div>
-
-                <!-- Détails des prix -->
-                <div>
-                  <div class="space-y-3">
-                    <div class="flex justify-between">
-                      <span class="text-sm font-medium text-gray-600">Sous-total :</span>
-                      <span class="text-sm font-medium text-gray-900">{{
-                        subtotal.toFixed(2)
-                      }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-sm font-medium text-gray-600"
-                        >TPS ({{ invoiceStore.TPS_RATE }}%) :</span
-                      >
-                      <span class="text-sm font-medium text-gray-900">{{
-                        tpsAmount.toFixed(2)
-                      }}</span>
-                    </div>
-                    <div class="flex justify-between">
-                      <span class="text-sm font-medium text-gray-600"
-                        >TVQ ({{ invoiceStore.TVQ_RATE }}%) :</span
-                      >
-                      <span class="text-sm font-medium text-gray-900">{{
-                        tvqAmount.toFixed(2)
-                      }}</span>
-                    </div>
-                    <div class="border-t pt-3">
-                      <div class="flex justify-between">
-                        <span class="text-lg font-bold text-gray-900">Total :</span>
-                        <span class="text-lg font-bold text-gray-900">{{
-                          total.toFixed(2)
-                        }}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </form>
+        <button
+          @click="timesheetsStore.goToCurrentWeek(); fetchData()"
+          :disabled="timesheetsStore.loading || clientsStore.loading"
+          class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
+        >
+          Semaine actuelle
+        </button>
+        <button
+          @click="timesheetsStore.nextWeek(); fetchData()"
+          :disabled="timesheetsStore.loading || clientsStore.loading"
+          class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+        >
+          Suivante
+          <i class="fa fa-chevron-right"></i>
+        </button>
+      </div>
+      <div class="timesheet-grid-card bg-white rounded-lg shadow p-2 sm:p-3 mb-2 sm:mb-4 dark:bg-gray-600 dark:text-white dark:border-gray-700">
+        <div class="client-selection-container mb-2 sm:mb-4">
+          <select 
+            id="clientSelect" 
+            ref="clientSelect" 
+            class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700" 
+            @change="(e: Event) => {
+              const target = e.target as HTMLSelectElement;
+              if (target) handleClientSelection(parseInt(target.value));
+            }"
+          >
+            <option value="" disabled>Sélectionner un client</option>
+            <option v-for="client in filteredClients" :key="client.id" :value="client.id" :selected="client.id === selectedClientId">
+              {{ client.name }} - {{ formatCurrency(client.hourly_rate || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
+            </option>
+          </select>
+        </div>
+        <div class="timesheet-grid overflow-x-auto">
+          <div class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
+            <div class="client-column-header text-xs sm:text-sm font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500">Client</div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column-header text-center p-1 sm:p-2 bg-gray-50 border-r border-gray-300 dark:border-gray-500" :class="{ 'bg-gray-100': day.isWeekend }">
+              <div class="day-name text-xs sm:text-sm font-medium text-gray-900">{{ day.shortName }}</div>
+              <div class="day-number text-xs sm:text-sm text-gray-500">{{ day.dayNumber }}</div>
+            </div>
+            <div class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg">Total</div>
+          </div>
+          <div v-for="(row, rowIndex) in timesheetRows" :key="rowIndex" class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700">
+            <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
+              <span class="text-xs sm:text-sm font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
+            </div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-50': day.isWeekend }">
+              <TimesheetCell :date="day.date" :client-id="row.client_id || 0" :entry="getEntryForDay(rowIndex, day.date)" :hourly-rate="getClientHourlyRate(row.client_id)" @update="updateEntry" />
+            </div>
+            <div class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white">
+              <div class="row-total space-y-0.5 sm:space-y-1">
+                <div class="total-hours text-xs sm:text-sm font-bold text-gray-900">{{ getRowTotal(rowIndex) }}h</div>
+                <div class="total-amount text-xs sm:text-sm text-green-600 font-medium">{{ formatCurrency(getRowAmount(rowIndex)) }}</div>
+              </div>
+            </div>
+            <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1 dark:bg-gray-600 dark:text-white">
+              <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 0" title="Supprimer la ligne">
+                <Trash2 class="w-3 sm:w-4 h-3 sm:h-4" />
+              </button>
+            </div>
+          </div>
+          <div class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg">
+            <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
+              <strong class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Total semaine</strong>
+            </div>
+            <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 text-center border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-100': day.isWeekend }">
+              <div class="daily-total text-xs sm:text-sm font-medium text-gray-900 dark:text-white">{{ getDayTotal(day.date) }}h</div>
             </div>
           </div>
         </div>
-        <div class="bg-gray-50 px-6 py-4 sm:px-6 sm:flex sm:flex-row-reverse">
-          <button
-            type="submit"
-            @click="handleSubmit"
-            :disabled="loading || !isFormValid"
-            class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors"
-          >
-            <span v-if="loading">Création...</span>
-            <span v-else>Créer la facture</span>
-          </button>
-          <button
-            type="button"
-            @click="$emit('close')"
-            class="px-6 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 mt-2 sm:mt-0 sm:ml-3 me-3"
-          >
-            Annuler
-          </button>
-        </div>
+      </div>
+      <div class="mt-2">
+        <label class="block text-xs sm:text-sm font-medium text-gray-700 dark:text-white">Commentaire</label>
+        <textarea
+          v-model="globalComment"
+          class="w-full px-2 sm:px-3 py-1 text-xs sm:text-sm border border-gray-300 dark:border-gray-600 dark:text-white dark:bg-gray-600 dark:hover:bg-gray-700 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all"
+          rows="2"
+          placeholder="Ajoutez un commentaire pour la semaine..."
+        ></textarea>
+      </div>
+      <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
+        <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
+          <i class="fas fa-copy"></i>
+          <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
+          <span v-else>Copier semaine</span>
+        </button>
+        <button @click="saveWeek" :disabled="timesheetsStore.saving || !timesheetRows.length" class="btn btn-primary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
+          <i class="fas fa-save"></i>
+          <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
+          <span v-else>Sauvegarder</span>
+        </button>
       </div>
     </div>
+    <TransitionRoot as="template" :show="showCopyModal">
+      <Dialog as="div" class="relative z-50" @close="showCopyModal = false">
+        <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0" enter-to="opacity-100" leave="ease-in duration-200" leave-from="opacity-100" leave-to="opacity-0">
+          <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" />
+        </TransitionChild>
+        <div class="fixed inset-0 z-10 overflow-y-auto">
+          <div class="flex min-h-full items-center justify-center p-2 sm:p-3 text-center">
+            <TransitionChild as="template" enter="ease-out duration-300" enter-from="opacity-0 translate-y-4 sm:scale-95" enter-to="opacity-100 translate-y-0 sm:scale-100" leave="ease-in duration-200" leave-from="opacity-100 translate-y-0 sm:scale-100" leave-to="opacity-0 translate-y-4 sm:scale-95">
+              <DialogPanel class="modal-panel bg-white rounded-lg p-2 sm:p-3 text-left shadow w-full max-w-xs sm:max-w-sm md:max-w-md transform transition-all">
+                <div class="modal-header flex items-start gap-1 sm:gap-2 mb-1 sm:mb-2">
+                  <div class="modal-icon flex h-6 sm:h-8 w-6 sm:w-8 items-center justify-center rounded-full bg-blue-100">
+                    <i class="fa fa-copy text-blue-600 text-base sm:text-lg"></i>
+                  </div>
+                  <div class="modal-title-section">
+                    <DialogTitle as="h3" class="modal-title text-xs sm:text-sm font-semibold text-gray-900">Copier une semaine</DialogTitle>
+                    <p class="modal-description text-xs sm:text-sm text-gray-500">Sélectionnez la semaine à copier dans la semaine actuelle.</p>
+                  </div>
+                </div>
+                <div class="modal-actions flex gap-1 sm:gap-2">
+                  <button type="button" @click="copyPreviousWeek" class="btn btn-primary flex-1 px-1 sm:px-2 py-1 text-xs sm:text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded transition-all" :disabled="timesheetsStore.loading || clientsStore.loading">
+                    Semaine précédente
+                  </button>
+                  <button type="button" @click="showCopyModal = false" class="btn btn-secondary flex-1 px-1 sm:px-2 py-1 text-xs sm:text-sm font-semibold text-gray-700 bg-gray-200 hover:bg-gray-300 rounded transition-all">
+                    Annuler
+                  </button>
+                </div>
+              </DialogPanel>
+            </TransitionChild>
+          </div>
+        </div>
+      </Dialog>
+    </TransitionRoot>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, ref, reactive, computed, watch, onMounted, onUnmounted } from "vue";
-import { TrashIcon } from "@heroicons/vue/24/outline";
-import { useInvoiceStore } from "../../stores/invoices";
-import type { Client } from "../../stores/clients";
-import $ from "jquery";
-import "select2/dist/js/select2.min.js";
+import { ref, computed, onMounted, watch } from 'vue'
+import { subWeeks, format } from 'date-fns';
+import { fr } from 'date-fns/locale/fr';
+import { Dialog } from '@headlessui/vue'
+import { DialogPanel } from '@headlessui/vue'
+import { DialogTitle } from '@headlessui/vue'
+import { TransitionChild } from '@headlessui/vue'
+import { TransitionRoot } from '@headlessui/vue'
+import { Trash2 } from 'lucide-vue-next'
+import { useTimesheetStore } from '../../stores/timesheets'
+import { useClientStore } from '../../stores/clients'
+import TimesheetCell from './TimesheetCell.vue'
+import CreateTimesheetHeader from '../../components/timesheets/CreateTimesheetHeader.vue'
+import type { TimesheetEntry, TimesheetInput } from '../../stores/timesheets'
+import { useToastStore } from '../../stores/toast'
+import { useRouter } from 'vue-router'
 
-// Définir les props avec TypeScript
-interface Props {
-  show: boolean;
-  clients: Client[];
-  loading: boolean;
+const toastStore = useToastStore()
+const timesheetsStore = useTimesheetStore()
+const clientsStore = useClientStore()
+const showCopyModal = ref(false)
+const globalComment = ref('')
+const selectedClientId = ref<number | null>(null)
+const clientSelect = ref<HTMLSelectElement | null>(null)
+
+const router = useRouter()
+
+interface TimesheetRow {
+  client_id: number | null
+  entries: { [key: string]: TimesheetEntry }
 }
-const props = defineProps<Props>();
 
-// Définir les emits
-const emit = defineEmits<{
-  (e: "create", invoice: any): void;
-  (e: "close"): void;
-  (e: "addClient", client: any): void;
-}>();
+const timesheetRows = ref<TimesheetRow[]>([])
 
-// Filtrer les clients spontanés
-const spontaneousClients = computed(() =>
-  props.clients.filter((client) => client.spontaneous === true)
-);
+const filteredClients = computed(() => {
+  return clientsStore.clients || []
+})
 
-// État réactif pour le formulaire
-const invoiceStore = useInvoiceStore();
-const showAddClientForm = ref(false);
-const clientSelect = ref<HTMLSelectElement | null>(null);
-const newClient = reactive({
-  name: "",
-  email: "",
-  phone: "",
-  address: "",
-  spontaneous: true,
-});
-const invoiceForm = reactive({
-  client_id: "",
-  invoice_date: new Date().toISOString().split("T")[0],
-  due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0],
-  lines: [
-    { description: "", quantity: 1, unit_price: 0, total: 0 },
-  ] as { description: string; quantity: number; unit_price: number; total: number }[],
-  total: 0,
-});
+const handleClientSelection = (clientId: number) => {
+  if (!timesheetRows.value.some(row => row.client_id === clientId)) {
+    addTimesheetRowForClient(clientId)
+  }
+  selectedClientId.value = clientId
+  if (clientSelect.value) {
+    clientSelect.value.value = clientId.toString() 
+    $(clientSelect.value).trigger('change') 
+  }
+}
 
-// État des erreurs pour la validation
-const errors = reactive<{
-  newClient: { name?: string; email?: string };
-  lines: Array<{ description?: string; quantity?: string; unit_price?: string }>;
-}>({
-  newClient: {},
-  lines: [],
-});
+const addTimesheetRowForClient = (clientId: number) => {
+  const client = clientsStore.clients.find(c => c.id === clientId)
+  if (client && client.weekly_working_hours) {
+    const row: TimesheetRow = { client_id: client.id, entries: {} }
+    const dailyHours = client.weekly_working_hours / 5
+    timesheetsStore.weekDays.forEach(day => {
+      if (!day.isWeekend) {
+        row.entries[day.date] = {
+          client_id: client.id,
+          date: day.date,
+          description: '',
+          hours: dailyHours,
+          hourly_rate: client.hourly_rate || 0,
+          total: dailyHours * (client.hourly_rate || 0),
+          is_billable: true,
+          status: 'draft',
+          start_time: '09:00',
+          end_time: '17:00'
+        }
+      }
+    })
+    timesheetRows.value.push(row)
+  }
+}
 
-// Client sélectionné pour afficher les informations
-const selectedClient = computed(() =>
-  props.clients.find((client) => client.id === Number(invoiceForm.client_id))
-);
+const removeTimesheetRow = (index: number) => {
+  if (timesheetRows.value.length > 0) {
+    timesheetRows.value.splice(index, 1)
+  }
+}
 
-// Initialisation de Select2
+const getEntryForDay = (rowIndex: number, date: string): TimesheetEntry | null => {
+  const row = timesheetRows.value[rowIndex]
+  return row.entries[date] || null
+}
+
+const getClientHourlyRate = (clientId: number | null): number => {
+  return clientsStore.clients.find(c => c.id === clientId)?.hourly_rate || 0
+}
+
+const getRowTotal = (rowIndex: number): number => {
+  return timesheetsStore.weekDays.reduce((sum, day) => {
+    const entry = getEntryForDay(rowIndex, day.date)
+    return sum + (entry?.hours || 0)
+  }, 0)
+}
+
+const getRowAmount = (rowIndex: number): number => {
+  return timesheetsStore.weekDays.reduce((sum, day) => {
+    const entry = getEntryForDay(rowIndex, day.date)
+    return sum + (entry?.total || 0)
+  }, 0)
+}
+
+const getDayTotal = (date: string): number => {
+  return timesheetRows.value.reduce((sum, row) => {
+    const entry = row.entries[date]
+    return sum + (entry?.hours || 0)
+  }, 0)
+}
+
+const getClientName = (clientId: number): string | undefined => {
+  return clientsStore.clients.find(c => c.id === clientId)?.name
+}
+
+const updateEntry = async (entryData: TimesheetEntry) => {
+  const rowIndex = timesheetRows.value.findIndex(row => row.client_id === entryData.client_id)
+  if (rowIndex > -1) timesheetRows.value[rowIndex].entries[entryData.date] = entryData
+  await timesheetsStore.saveEntry(entryData)
+  await fetchData()
+}
+
+const saveWeek = async () => {
+  const timesheetsData: TimesheetInput[] = timesheetRows.value
+    .filter(row => row.client_id !== null)
+    .map((row): TimesheetInput => {
+      const entries = timesheetsStore.weekDays
+        .filter(day => row.entries[day.date] && row.entries[day.date].hours > 0)
+        .map(day => ({
+          ...row.entries[day.date],
+          client_id: row.client_id!,
+          date: day.date
+        }))
+      const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0)
+      return {
+        client_id: row.client_id!,
+        date: timesheetsStore.currentWeekStart.toISOString().split('T')[0],
+        hours: totalHours,
+        description: row.entries[timesheetsStore.weekDays[0].date]?.description || '',
+        global_comment: globalComment.value,
+        status: 'draft',
+        start_time: '09:00',
+        end_time: '17:00',
+        is_billable: entries.every(entry => entry.is_billable),
+        entries: entries
+      }
+    })
+  await timesheetsStore.saveBatchEntries(timesheetsData)
+  toastStore.showToast('Feuille de temps créée avec succès !', 'success')
+  await fetchData()
+  router.push({ name: 'Timesheets' })
+}
+
+const copyPreviousWeek = async () => {
+  const previousWeek = subWeeks(timesheetsStore.currentWeekStart, 1)
+  await timesheetsStore.copyWeek(previousWeek)
+  showCopyModal.value = false
+  await fetchData()
+}
+
+const fetchData = async () => {
+  await Promise.all([
+    timesheetsStore.fetchTimesheets(),
+    clientsStore.fetchClients({
+      searchQuery: '',
+      statusFilter: '',
+      dateFilter: '',
+      contractDateFilter: '',
+      contractEndDateFilter: '',
+      hourlyRateFilter: null,
+      currencyFilter: '',
+      cityFilter: '',
+      postalCodeFilter: '',
+      countryFilter: '',
+      typeFilter: ''
+    }, 1, 50)
+  ])
+}
+
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount)
+}
+
+const formatWeekRange = (startDate: Date, endDate: Date): string => {
+  const start = format(startDate, 'd MMMM', { locale: fr })
+  const end = format(endDate, 'd MMMM', { locale: fr })
+  return `${start} - ${end}`
+}
+
+onMounted(async () => {
+  await fetchData()
+  initializeSelect2()
+  // Sélectionner automatiquement le premier client si disponible
+  if (filteredClients.value.length > 0 && !selectedClientId.value) {
+    const firstClientId = filteredClients.value[0].id
+    handleClientSelection(firstClientId)
+  }
+})
+
+watch(() => timesheetsStore.currentWeek, async () => {
+  await fetchData()
+  // Réinitialiser la sélection si la semaine change
+  if (filteredClients.value.length > 0 && !selectedClientId.value) {
+    const firstClientId = filteredClients.value[0].id
+    handleClientSelection(firstClientId)
+  }
+})
+
 const initializeSelect2 = () => {
   if (clientSelect.value) {
     $(clientSelect.value).select2({
       placeholder: "Rechercher un client",
       allowClear: true,
-      width: "100%",
-      dropdownParent: $(clientSelect.value).parent(), // Attache la dropdown au parent pour éviter les problèmes de z-index
-    }).on("change", (e) => {
-      const clientId = e.target.value;
-      invoiceForm.client_id = clientId || "";
-    });
-    // Synchroniser la valeur initiale
-    $(clientSelect.value).val(invoiceForm.client_id || "").trigger("change");
+      width: '100%'
+    }).on('change', function(e) {
+      const clientId = parseInt(e.target.value)
+      if (clientId) handleClientSelection(clientId)
+    })
   }
-};
-
-// Nettoyage de Select2
-const destroySelect2 = () => {
-  if (clientSelect.value) {
-    $(clientSelect.value).select2("destroy").off();
-  }
-};
-
-// Calculs des prix
-const calculateLineTotal = (index: number) => {
-  const line = invoiceForm.lines[index];
-  line.total = line.quantity * line.unit_price || 0;
-  calculateTotal();
-};
-
-const calculateTotal = () => {
-  invoiceForm.total = invoiceForm.lines.reduce((sum, line) => sum + (line.total || 0), 0);
-};
-
-const subtotal = computed(() => {
-  return invoiceForm.lines.reduce((sum, line) => sum + (line.total || 0), 0);
-});
-
-const tpsAmount = computed(() => {
-  return subtotal.value * (invoiceStore.TPS_RATE / 100);
-});
-
-const tvqAmount = computed(() => {
-  return subtotal.value * (invoiceStore.TVQ_RATE / 100);
-});
-
-const total = computed(() => {
-  return subtotal.value + tpsAmount.value + tvqAmount.value;
-});
-
-// Validation du formulaire
-const isFormValid = computed(() => {
-  return (
-    !!invoiceForm.client_id &&
-    invoiceForm.lines.every(
-      (line) => line.description && line.quantity > 0 && line.unit_price >= 0
-    )
-  );
-});
-
-// Gestion des lignes
-const addLine = () => {
-  invoiceForm.lines.push({ description: "", quantity: 1, unit_price: 0, total: 0 });
-  errors.lines.push({});
-};
-
-const removeLine = (index: number) => {
-  if (invoiceForm.lines.length > 1) {
-    invoiceForm.lines.splice(index, 1);
-    errors.lines.splice(index, 1);
-    calculateTotal();
-  }
-};
-
-// Gestion du client
-const validateNewClient = () => {
-  errors.newClient = {};
-  let isValid = true;
-  if (!newClient.name) {
-    errors.newClient.name = "Le nom du client est requis.";
-    isValid = false;
-  }
-  if (newClient.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newClient.email)) {
-    errors.newClient.email = "L'email n'est pas valide.";
-    isValid = false;
-  }
-  return isValid;
-};
-
-const addClient = () => {
-  if (validateNewClient()) {
-    emit("addClient", { ...newClient });
-    newClient.name = "";
-    newClient.email = "";
-    newClient.phone = "";
-    newClient.address = "";
-    showAddClientForm.value = false;
-  }
-};
-
-// Validation des lignes
-const validateLines = () => {
-  errors.lines = invoiceForm.lines.map(() => ({}));
-  let isValid = true;
-  invoiceForm.lines.forEach((line, index) => {
-    if (!line.description) {
-      errors.lines[index].description = "La description est requise.";
-      isValid = false;
-    }
-    if (!line.quantity || line.quantity <= 0) {
-      errors.lines[index].quantity = "La quantité doit être supérieure à 0.";
-      isValid = false;
-    }
-    if (line.unit_price < 0) {
-      errors.lines[index].unit_price = "Le prix unitaire ne peut pas être négatif.";
-      isValid = false;
-    }
-  });
-  return isValid;
-};
-
-// Soumission du formulaire
-const handleSubmit = () => {
-  if (isFormValid.value && validateLines()) {
-    emit("create", { ...invoiceForm, total: total.value });
-  }
-};
-
-// Lifecycle hooks pour Select2
-onMounted(() => {
-  initializeSelect2();
-});
-
-onUnmounted(() => {
-  destroySelect2();
-});
-
-// Surveillance des lignes pour recalculer le total
-watch(
-  () => invoiceForm.lines,
-  () => calculateTotal(),
-  { deep: true }
-);
-
-// Surveillance des clients pour réinitialiser Select2
-watch(
-  () => props.clients,
-  () => {
-    destroySelect2();
-    initializeSelect2();
-  },
-  { deep: true }
-);
-
-// Synchroniser la valeur de Select2 avec invoiceForm.client_id
-watch(
-  () => invoiceForm.client_id,
-  (newValue) => {
-    if (clientSelect.value) {
-      $(clientSelect.value).val(newValue || "").trigger("change");
-    }
-  }
-);
+}
 </script>
 
 <style scoped>
-/* Personnalisation des styles de Select2 pour correspondre à TailwindCSS */
-.select2-container--default .select2-selection--single {
-  @apply border border-gray-200 rounded-md shadow-sm p-2.5 text-sm;
+.btn {
+  @apply px-2 sm:px-3 py-1 rounded transition-colors duration-200;
 }
-.select2-container--default .select2-selection--single:focus {
-  @apply ring-2 ring-blue-500 border-transparent;
+
+.btn-primary {
+  @apply bg-blue-600 text-white hover:bg-blue-700;
 }
-.select2-container--default .select2-selection--single .select2-selection__rendered {
-  @apply text-gray-900;
+
+.btn-primary:disabled {
+  @apply bg-blue-400 cursor-not-allowed;
 }
-.select2-container--default .select2-selection--single .select2-selection__arrow {
-  @apply right-2 top-1/2 transform -translate-y-1/2;
+
+.btn-secondary {
+  @apply bg-gray-200 text-gray-700 hover:bg-gray-300;
 }
-.select2-container--default .select2-dropdown {
-  @apply border border-gray-200 rounded-md shadow-lg bg-white;
+
+.btn-secondary:disabled {
+  @apply bg-gray-100 cursor-not-allowed;
 }
-.select2-container--default .select2-results__option--highlighted[aria-selected] {
-  @apply bg-blue-600 text-white;
+
+.navigation-bar {
+  margin-bottom: 1rem;
+}
+
+.timesheet-grid {
+  overflow-x: auto;
+}
+
+.grid-header-row, .timesheet-row, .weekly-totals-row {
+  display: grid;
+  grid-template-columns: 1fr repeat(7, minmax(50px,1fr)) minmax(80px,1fr);
+}
+
+@media (min-width: 640px) {
+  .grid-header-row, .timesheet-row, .weekly-totals-row {
+    grid-template-columns: 1fr repeat(7, minmax(80px,1fr)) minmax(100px,1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .grid-header-row, .timesheet-row, .weekly-totals-row {
+    grid-template-columns: 1fr repeat(7, minmax(100px,1fr)) minmax(120px,1fr);
+  }
+}
+
+.client-column-header, .day-column-header, .total-column-header {
+  padding: 0.5rem 1rem;
+}
+
+.total-column {
+  padding: 0.25rem 0.5rem;
+  text-align: center;
+}
+
+/* Ajout de styles pour les barres verticales */
+.client-column-header,
+.day-column-header,
+.total-column-header,
+.client-column,
+.day-column,
+.total-column {
+  border-right: 1px solid;
+  border-color: theme('colors.gray.300');
+}
+
+.client-column-header:last-child,
+.day-column-header:last-child,
+.total-column-header:last-child,
+.client-column:last-child,
+.day-column:last-child,
+.total-column:last-child {
+  border-right: none;
+}
+
+.dark .client-column-header,
+.dark .day-column-header,
+.dark .total-column-header,
+.dark .client-column,
+.dark .day-column,
+.dark .total-column {
+  border-color: theme('colors.gray.500');
 }
 </style>

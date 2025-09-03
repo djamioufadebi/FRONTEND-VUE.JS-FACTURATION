@@ -387,10 +387,12 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, ref, reactive, computed, watch } from "vue";
+import { defineProps, defineEmits, ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { TrashIcon } from "@heroicons/vue/24/outline";
 import { useInvoiceStore } from "../../stores/invoices";
 import type { Client } from "../../stores/clients";
+import $ from "jquery";
+import "select2/dist/js/select2.min.js";
 
 // Définir les props avec TypeScript
 interface Props {
@@ -448,6 +450,36 @@ const errors = reactive<{
 const selectedClient = computed(() =>
   props.clients.find((client) => client.id === Number(invoiceForm.client_id))
 );
+
+// Initialisation de Select2
+const initializeSelect2 = async () => {
+  if (clientSelect.value) {
+    await nextTick(); // Attendre que le DOM soit complètement rendu
+    $(clientSelect.value).select2({
+      placeholder: "Rechercher un client",
+      allowClear: true,
+      width: "100%",
+      dropdownParent: $(clientSelect.value).closest(".relative"), // Attache la dropdown au conteneur parent pour z-index
+      theme: "default", // Utiliser le thème par défaut, personnalisé via CSS
+    }).on("change", (e) => {
+      const clientId = e.target.value;
+      invoiceForm.client_id = clientId || "";
+    });
+    // Synchroniser la valeur initiale
+    $(clientSelect.value).val(invoiceForm.client_id || "").trigger("change");
+  }
+};
+
+// Nettoyage de Select2
+const destroySelect2 = () => {
+  if (clientSelect.value) {
+    try {
+      $(clientSelect.value).select2("destroy").off();
+    } catch (e) {
+      console.warn("Erreur lors de la destruction de Select2:", e);
+    }
+  }
+};
 
 // Calculs des prix
 const calculateLineTotal = (index: number) => {
@@ -515,7 +547,7 @@ const validateNewClient = () => {
   return isValid;
 };
 
-const addClient = () => {
+const addClient = async () => {
   if (validateNewClient()) {
     emit("addClient", { ...newClient });
     newClient.name = "";
@@ -523,6 +555,8 @@ const addClient = () => {
     newClient.phone = "";
     newClient.address = "";
     showAddClientForm.value = false;
+    await nextTick(); // Attendre que le DOM soit mis à jour
+    initializeSelect2(); // Réinitialiser Select2 après ajout de client
   }
 };
 
@@ -554,22 +588,73 @@ const handleSubmit = () => {
   }
 };
 
-// Surveillance des lignes pour recalculer le total
+// Lifecycle hooks pour Select2
+onMounted(() => {
+  if (props.show) {
+    initializeSelect2();
+  }
+});
+
+onUnmounted(() => {
+  destroySelect2();
+});
+
+// Surveillance de la prop show pour initialiser Select2 lorsque la modale s'ouvre
 watch(
-  () => invoiceForm.lines,
-  () => calculateTotal(),
-  { deep: true }
+  () => props.show,
+  (newValue) => {
+    if (newValue) {
+      nextTick(() => initializeSelect2());
+    } else {
+      destroySelect2();
+    }
+  }
 );
 
-// Surveillance du client sélectionné pour réinitialiser Select2 si nécessaire
+// Surveillance des clients pour réinitialiser Select2
 watch(
   () => props.clients,
   () => {
+    destroySelect2();
+    if (props.show) {
+      nextTick(() => initializeSelect2());
+    }
+  },
+  { deep: true }
+);
+
+// Synchroniser la valeur de Select2 avec invoiceForm.client_id
+watch(
+  () => invoiceForm.client_id,
+  (newValue) => {
     if (clientSelect.value) {
-      const $select = $(clientSelect.value);
-      $select.val("").trigger("change");
-      invoiceForm.client_id = "";
+      $(clientSelect.value).val(newValue || "").trigger("change");
     }
   }
 );
 </script>
+
+<style scoped>
+/* Personnalisation des styles de Select2 pour correspondre à TailwindCSS */
+.select2-container--default .select2-selection--single {
+  @apply border border-gray-200 rounded-md shadow-sm p-2.5 text-sm;
+}
+.select2-container--default .select2-selection--single:focus {
+  @apply ring-2 ring-blue-500 border-transparent;
+}
+.select2-container--default .select2-selection--single .select2-selection__rendered {
+  @apply text-gray-900;
+}
+.select2-container--default .select2-selection--single .select2-selection__arrow {
+  @apply right-2 top-1/2 transform -translate-y-1/2;
+}
+.select2-container--default .select2-dropdown {
+  @apply border border-gray-200 rounded-md shadow-lg bg-white z-[1001];
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  @apply bg-blue-600 text-white;
+}
+.select2-container--default .select2-results__option {
+  @apply text-sm text-gray-900;
+}
+</style>
