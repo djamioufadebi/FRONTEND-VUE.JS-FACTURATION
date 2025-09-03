@@ -1,19 +1,19 @@
 <template>
   <div
-    class="relative p-4 rounded-lg shadow flex flex-col gap-3 mt-3"
+    class="relative p-1 flex flex-col gap-4 mt-0 dark:text-white"
     @click="handleOutsideClick"
   >
     <!-- Ligne avec champ de recherche et boutons -->
-    <div class="flex flex-col sm:flex-row gap-2 items-start justify-end">
+    <div class="flex flex-col sm:flex-row gap-2 items-end justify-end">
       <!-- Conteneur des boutons à droite (avec champ de recherche) -->
-      <div class="flex items-start gap-2 z-20">
-        <div class="relative w-full sm:max-w-xs z-10">
+      <div class="flex items-start gap-2 z-50">
+        <div class="relative w-full sm:max-w-xs z-50">
           <div class="relative">
             <input
               v-model="filters.search_query"
               type="text"
               placeholder="Numéro, client..."
-              class="pl-6 pr-3 py-0 form-input text-[14px]"
+              class="pl-2 pr-3 py-0 form-input text-[10px]"
               @input="debounceSearch"
             />
           </div>
@@ -22,30 +22,26 @@
         <button
           ref="filterButton"
           @click.stop="toggleFilterPanel"
-          class="btn-secondary flex items-center gap-1 text-[14px] px-3 py-2"
+          class="btn-secondary flex items-center text-[12px] px-0"
           :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke-width="1.5"
-            stroke="currentColor"
-            class="size-5"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z"
-            />
-          </svg>
+        <svg
+                xmlns="http://www.w3.org/2000/svg"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke-width="1.5"
+                stroke="currentColor"
+                class="size-5"
+            >
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
+            </svg>
           Filtres
         </button>
         <!-- Bouton Réinitialiser -->
-        <div class="ml-1 sm:ml-0">
+        <div class="mt-1 sm:mt-0">
         <button
           @click="resetFilters"
-          class="btn-secondary text-[12px] py-1"
+          class="btn-secondary text-[12px] px-0"
         >
           Réinitialiser
         </button>
@@ -419,12 +415,12 @@ defineExpose({
   @apply w-full;
 }
 .form-input {
-  @apply w-full px-3 py-2 border border-gray-300 rounded text-[14px] focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+  @apply w-full px-3 py-2 border border-gray-300 text-[12px] focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
 }
 .form-label {
-  @apply block text-[12px] font-medium text-gray-500 mb-1;
+  @apply block text-[8px] font-medium text-gray-500 mb-1;
 }
 .btn-secondary {
-  @apply bg-gray-200 text-gray-700 hover:bg-gray-300 rounded px-3 py-2 transition-colors;
+  @apply bg-gray-200 text-gray-700 hover:bg-gray-300 rounded px-2 py-1 transition-colors;
 }
 </style>

@@ -8,26 +8,45 @@
           Liste des factures ({{ total }})
         </h3>
         <div class="relative flex items-center">
-          <DropdownButton colorClass="text-white hover:text-white bg-blue-600 hover:bg-blue-700"
-            button-text="Créer une facture"
-            :items="[
-              {
-                label: 'Facture Automatique',
-                action: () => {
-                  invoicesStore.showNormalModal = true;
-                },
-                colorClass: 'text-white hover:text-white bg-blue-600 hover:bg-blue-700',
-              },
-              {
-                label: 'Facture Rapide',
-                action: () => {
-                  invoicesStore.showSpontaneousModal = true;
-                },
-                colorClass: 'text-white hover:text-white bg-blue-600 hover:bg-blue-700',
-              },
-            ]"
-            class="px-2 py-2 bg-white border border-gray-200 rounded-md shadow-sm text-sm font-medium text-gray-900 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
-          />
+          <button
+            @click="toggleDropdown"
+            class="flex items-center px-2 py-2 bg-blue-600 border border-blue-600 rounded-md shadow-sm text-sm font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+            :aria-expanded="isOpen ? 'true' : 'false'"
+            aria-controls="create-invoice-dropdown"
+          >
+            Créer une facture
+            <ChevronDownIcon class="ml-2 h-5 w-5 text-white" />
+          </button>
+          <transition
+            enter-active-class="transition ease-out duration-200"
+            enter-from-class="transform opacity-0 scale-95"
+            enter-to-class="transform opacity-100 scale-100"
+            leave-active-class="transition ease-in duration-150"
+            leave-from-class="transform opacity-100 scale-100"
+            leave-to-class="transform opacity-0 scale-95"
+          >
+            <ul
+              v-if="isOpen"
+              id="create-invoice-dropdown"
+              class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-[1000]"
+              role="menu"
+            >
+              <li
+                class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 cursor-pointer"
+                @click="invoicesStore.showNormalModal = true; isOpen = false"
+                role="menuitem"
+              >
+                Facture Automatique
+              </li>
+              <li
+                class="px-4 py-2 text-sm text-white bg-yellow-600 hover:bg-yellow-700 cursor-pointer"
+                @click="invoicesStore.showSpontaneousModal = true; isOpen = false"
+                role="menuitem"
+              >
+                Facture Rapide
+              </li>
+            </ul>
+          </transition>
         </div>
       </div>
     </div>
@@ -355,7 +374,7 @@ import {
   onMounted,
   onUnmounted,
 } from "vue";
-import { DocumentTextIcon } from "@heroicons/vue/24/outline";
+import { DocumentTextIcon, ChevronDownIcon } from "@heroicons/vue/24/outline";
 import InvoiceFilters from "./InvoiceFilters.vue";
 import type { Client } from "../../stores/clients";
 import type { User } from "../../stores/users";
@@ -397,12 +416,31 @@ const showEmailModal = ref(false);
 const selectedInvoiceId = ref<number | null>(null);
 const selectedEmail = ref<string | null>(null);
 const showAddClientForm = ref(false);
+const isOpen = ref(false); // État pour gérer l'ouverture du dropdown
 const currentPage = computed(() => props.currentPage);
 const lastPage = computed(() => props.lastPage);
 const total = computed(() => props.total);
 const invoicesStore = useInvoiceStore();
 const clientsStore = useClientStore();
 const filterComponent = ref<InstanceType<typeof InvoiceFilters> | null>(null);
+
+const toggleDropdown = () => {
+  isOpen.value = !isOpen.value;
+};
+
+const handleClickOutside = (event: MouseEvent) => {
+  const dropdown = document.getElementById('create-invoice-dropdown');
+  const button = event.target as Node;
+  if (dropdown && !dropdown.contains(button) && !(button as HTMLElement).closest('button')) {
+    isOpen.value = false;
+  }
+};
+
+const handleKeydown = (event: KeyboardEvent) => {
+  if (event.key === 'Escape') {
+    isOpen.value = false;
+  }
+};
 
 const handleNormalInvoice = async (invoiceData: any) => {
   try {
@@ -467,12 +505,15 @@ const handleDocumentClick = (event: MouseEvent) => {
 };
 
 onMounted(() => {
+  document.addEventListener("click", handleClickOutside);
   document.addEventListener("click", handleDocumentClick);
+  document.addEventListener("keydown", handleKeydown);
   Promise.all([invoicesStore.fetchInvoices(), clientsStore.fetchClients()]);
-  
 });
 
 onUnmounted(() => {
+  document.removeEventListener("click", handleClickOutside);
   document.removeEventListener("click", handleDocumentClick);
+  document.removeEventListener("keydown", handleKeydown);
 });
 </script>

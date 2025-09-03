@@ -22,7 +22,7 @@
         <div
           class="card-header flex items-center justify-between p-1 rounded-t-lg border-b-2"
           :class="{
-            'bg-blue-100 border-blue-200': card === 'summary',
+            'bg-gray-120 border-gray-200': card === 'summary',
             'bg-gray-100 border-gray-200': card === 'financial',
           }"
         >
@@ -30,8 +30,8 @@
             <span
               class="px-1 py-0.5 rounded-full text-xs"
               :class="{
-                'bg-blue-200 text-blue-800': card === 'summary',
-                'bg-gray-200 text-gray-800': card === 'financial',
+                'bg-gray-120 text-gray-800': card === 'summary',
+                'bg-gray-100 text-gray-800': card === 'financial',
               }"
             >
             
