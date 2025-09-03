@@ -178,8 +178,9 @@ interface TimesheetRow {
 
 const timesheetRows = ref<TimesheetRow[]>([])
 
+//Filtrer les clients et prendre les clients actifs et non spontaneous
 const filteredClients = computed(() => {
-  return clientsStore.clients || []
+  return clientsStore.clients?.filter(c => c.spontaneous === false) 
 })
 
 const handleClientSelection = (clientId: number) => {
