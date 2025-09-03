@@ -145,8 +145,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { subWeeks, format } from 'date-fns/esm';
-import { fr } from 'date-fns/esm/locale';
+import { subWeeks, format } from 'date-fns';
+import { fr } from 'date-fns/locale';
 import { Dialog } from '@headlessui/vue'
 import { DialogPanel } from '@headlessui/vue'
 import { DialogTitle } from '@headlessui/vue'
