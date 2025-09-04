@@ -195,13 +195,13 @@
                     },
                     { 
                       label: 'Supprimer', 
-                      action: () => deleteTimesheet(selectedTimesheet), 
+                      action: () => deleteTimesheet(selectedTimesheet!), 
                       colorClass: 'text-red-600' 
                     },
                     ...(selectedTimesheet.status !== 'invoiced' && selectedTimesheet.is_billable && !selectedTimesheet.invoiced
                       ? [{ 
                           label: 'Facturer', 
-                          action: () => generateInvoice(selectedTimesheet), 
+                          action: () => selectedTimesheet && generateInvoice(selectedTimesheet), 
                           colorClass: 'text-green-600' 
                         }]
                       : [])
@@ -264,7 +264,6 @@ import { useToastStore } from '../../stores/toast';
 import type { TimesheetEntry } from '../../stores/timesheets';
 import { format } from 'date-fns';
 
-
 const router = useRouter();
 const timesheetStore = useTimesheetStore();
 const clientStore = useClientStore();
@@ -291,7 +290,6 @@ const formatCurrency = (amount: number) => {
 const formatWeekRange = (start: Date, end: Date) => {
   return `${format(start, 'd MMM')} - ${format(end, 'd MMM yyyy')}`;
 };
-
 
 const filteredClients = computed(() => {
   return clientStore.clients?.filter(c => c.spontaneous === false) || [];
