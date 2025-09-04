@@ -23,14 +23,12 @@
             enter-to-class="transform opacity-100 scale-100"
             leave-active-class="transition ease-in duration-150"
             leave-from-class="transform opacity-100 scale-100"
-            leave-to-class="transform opacity-0 scale-95"
-          >
+            leave-to-class="transform opacity-0 scale-95">
             <ul
               v-if="isOpen"
               id="create-invoice-dropdown"
               class="absolute top-full right-0 mt-2 w-48 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md shadow-lg z-[1000]"
-              role="menu"
-            >
+              role="menu">
               <li
                 class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 cursor-pointer"
                 @click="invoicesStore.showNormalModal = true; isOpen = false"
@@ -41,8 +39,7 @@
               <li
                 class="px-4 py-2 text-sm text-white bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer"
                 @click="invoicesStore.showSpontaneousModal = true; isOpen = false"
-                role="menuitem"
-              >
+                role="menuitem">
                 Facture Rapide
               </li>
             </ul>

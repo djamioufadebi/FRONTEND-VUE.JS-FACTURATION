@@ -1,3 +1,4 @@
+
 <template>
   <div class="space-y-6">
     <div v-if="timesheetStore.loading" class="text-center py-2 text-blue-600">
@@ -64,6 +65,7 @@
         </div>
         <!-- Client Selection -->
         <div class="client-selection-container mb-4">
+          <label for="clientSelect" class="block text-md font-bold text-black underline">Client</label>
           <select
             id="clientSelect"
             ref="clientSelect"
@@ -163,12 +165,13 @@
                   class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500"
                   :class="{ 'bg-gray-50 dark:bg-gray-700': day.isWeekend }"
                 >
-                  <TimesheetCell
+                  <TimesheetCellList
                     :date="day.date"
                     :client-id="selectedTimesheet.client_id"
                     :entry="getEntryForDay(selectedTimesheet, day.date)"
                     :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
-                    :read-only="true"
+                    :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'"
+                    @update="updateTimesheetEntry"
                   />
                 </div>
                 <div
@@ -201,7 +204,7 @@
                     ...(selectedTimesheet.status !== 'invoiced' && selectedTimesheet.is_billable && !selectedTimesheet.invoiced
                       ? [{ 
                           label: 'Facturer', 
-                          action: () => selectedTimesheet && generateInvoice(selectedTimesheet), 
+                          action: () => generateInvoice(selectedTimesheet!), 
                           colorClass: 'text-green-600' 
                         }]
                       : [])
@@ -256,7 +259,7 @@ import { ClockIcon, PlusIcon } from '@heroicons/vue/24/outline';
 import DropdownButton from '../../components/ui/DropdownButton.vue';
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue';
 import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue';
-import TimesheetCell from './TimesheetCell.vue';
+import TimesheetCellList from '../../components/timesheets/TimesheetCellList.vue';
 import { useRouter } from 'vue-router';
 import { useTimesheetStore } from '../../stores/timesheets';
 import { useClientStore } from '../../stores/clients';
@@ -328,7 +331,6 @@ const selectedTimesheet = computed(() => {
   const timesheet = mappedTimesheets.value.find(
     (ts) => ts.client_id === selectedClientId.value
   ) || null;
-  console.log('Selected Timesheet:', timesheet); // Debug log
   return timesheet;
 });
 
@@ -348,13 +350,31 @@ const navigateToCreate = () => {
 
 const fetchData = async () => {
   try {
-    console.log('Fetching timesheets for client:', selectedClientId.value, 'week:', timesheetStore.currentWeekStart);
     await timesheetStore.fetchTimesheets({ client_id: selectedClientId.value ?? undefined });
     await nextTick();
     initializeSelect2();
   } catch (error) {
     console.error('Erreur lors du rechargement des données:', error);
     toastStore.showToast('Erreur lors du chargement des données', 'error');
+  }
+};
+
+const updateTimesheetEntry = async (entry: TimesheetEntry) => {
+  if (!selectedTimesheet.value) {
+    toastStore.showToast('Aucune feuille de temps sélectionnée', 'error');
+    return;
+  }
+  try {
+    const success = await timesheetStore.updateTimesheetEntry(selectedTimesheet.value.id, entry);
+    if (success) {
+      toastStore.showToast('Entrée mise à jour avec succès !', 'success');
+      await fetchData(); // Refresh data to reflect updated totals
+    } else {
+      toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error');
+    }
+  } catch (error) {
+    console.error('Erreur updateTimesheetEntry:', error);
+    toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error');
   }
 };
 
@@ -414,14 +434,13 @@ const handleClientSelection = async (clientId: number) => {
 };
 
 const initializeSelect2 = async () => {
-  console.log('Initialisation de Select2, jQuery:', typeof $ === 'function', 'Select2:', typeof $.fn.select2 === 'function');
   if (clientSelect.value && typeof $.fn.select2 === 'function') {
     try {
       await nextTick();
       $(clientSelect.value).select2({
         placeholder: 'Rechercher un client',
         allowClear: true,
-        width: '100%',
+        width: '50%',
         dropdownParent: $(clientSelect.value).closest('.client-selection-container'),
         theme: 'default',
       })
@@ -436,11 +455,9 @@ const initializeSelect2 = async () => {
         });
       $(clientSelect.value).val(selectedClientId.value?.toString() || '').trigger('change');
     } catch (e) {
-      console.error('Erreur lors de l\'initialisation de Select2:', e);
       toastStore.showToast('Erreur lors de l\'initialisation du sélecteur de clients', 'error');
     }
   } else {
-    console.warn('Select2 ou jQuery non chargé correctement.');
     toastStore.showToast('Sélecteur de clients non initialisé', 'warning');
   }
 };

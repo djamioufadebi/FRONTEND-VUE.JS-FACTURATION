@@ -391,8 +391,6 @@ import { defineProps, defineEmits, ref, reactive, computed, watch, onMounted, on
 import { TrashIcon } from "@heroicons/vue/24/outline";
 import { useInvoiceStore } from "../../stores/invoices";
 import type { Client } from "../../stores/clients";
-import $ from "jquery";
-import "select2/dist/js/select2.min.js";
 
 // Définir les props avec TypeScript
 interface Props {
@@ -458,9 +456,9 @@ const initializeSelect2 = async () => {
     $(clientSelect.value).select2({
       placeholder: "Rechercher un client",
       allowClear: true,
-      width: "100%",
-      dropdownParent: $(clientSelect.value).closest(".relative"), // Attache la dropdown au conteneur parent pour z-index
-      theme: "default", // Utiliser le thème par défaut, personnalisé via CSS
+      width: "50%",
+      dropdownParent: $(clientSelect.value).closest(".relative"), 
+      theme: "default", 
     }).on("change", (e) => {
       const clientId = e.target.value;
       invoiceForm.client_id = clientId || "";
