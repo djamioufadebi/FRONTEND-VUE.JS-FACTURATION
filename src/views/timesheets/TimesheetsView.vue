@@ -1,255 +1,255 @@
 
 <template>
   <div class="space-y-6">
-    <div v-if="timesheetStore.loading" class="text-center py-2 text-blue-600">
-      Chargement en cours...
-    </div>
-    <div v-if="timesheetStore.error" class="text-center py-2 text-red-500">
-      {{ timesheetStore.error }}
-    </div>
-    <TimesheetStats
-      :total-hours="timesheetStore.totalHoursThisWeek"
-      :total-billable-hours="timesheetStore.totalBillableHoursThisWeek"
-      :total-amount="timesheetStore.totalAmountThisWeek"
-      :efficiency-rate="efficiencyRate"
-      :format-currency="formatCurrency"
-    />
-    <div class="card w-full">
-      <div class="card-header flex justify-between items-center p-2 sm:p-6">
-        <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-          Feuilles de temps
-        </h3>
-        <button
-          @click="navigateToCreate"
-          class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50"
-          :disabled="loading"
-          aria-label="Créer une nouvelle feuille de temps"
-        >
-          <PlusIcon class="h-5 w-5 mr-2" />
-          Nouvelle Feuille
-        </button>
+      <div v-if="timesheetStore.loading" class="text-center py-2 text-blue-600">
+        Chargement en cours...
       </div>
-      <div class="p-1 sm:p-6">
-        <!-- Navigation Bar -->
-        <div class="navigation-bar flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
+      <div v-if="timesheetStore.error" class="text-center py-2 text-red-500">
+        {{ timesheetStore.error }}
+      </div>
+      <TimesheetStats
+        :total-hours="timesheetStore.totalHoursThisWeek"
+        :total-billable-hours="timesheetStore.totalBillableHoursThisWeek"
+        :total-amount="timesheetStore.totalAmountThisWeek"
+        :efficiency-rate="efficiencyRate"
+        :format-currency="formatCurrency"
+      />
+      <div class="card w-full">
+        <div class="card-header flex justify-between items-center p-2 sm:p-6">
+          <h3 class="text-lg font-medium text-gray-900 dark:text-white">
+            Feuilles de temps
+          </h3>
           <button
-            @click="timesheetStore.previousWeek(); fetchData()"
-            :disabled="loading"
-            class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
-          >
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
-            Précédente
-          </button>
-          <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
-            {{ formatWeekRange(timesheetStore.currentWeekStart, timesheetStore.currentWeekEnd) }}
-          </div>
-          <button
-            @click="timesheetStore.goToCurrentWeek(); fetchData()"
-            :disabled="loading"
-            class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
-          >
-            Semaine actuelle
-          </button>
-          <button
-            @click="timesheetStore.nextWeek(); fetchData()"
-            :disabled="loading"
-            class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
-          >
-            Suivante
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-        <!-- Client Selection -->
-        <div class="client-selection-container mb-4">
-          <label for="clientSelect" class="block text-md font-bold text-black underline">Client</label>
-          <select
-            id="clientSelect"
-            ref="clientSelect"
-            class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-white dark:border-gray-700"
-          >
-            <option value="" disabled>Sélectionner un client</option>
-            <option
-              v-for="client in filteredClients"
-              :key="client.id"
-              :value="client.id"
-              :selected="client.id === selectedClientId"
-            >
-              {{ client.name }} - {{ formatCurrency(Number(client.hourly_rate) || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
-            </option>
-          </select>
-        </div>
-        <!-- Calendar Grid -->
-        <div v-if="loading" class="card-body p-0">
-          <div class="flex items-center justify-center py-4 sm:py-6" role="status">
-            <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
-            <span class="ml-2 text-gray-600 dark:text-gray-300">Chargement...</span>
-          </div>
-        </div>
-        <div v-else-if="!selectedClientId || !selectedTimesheet" class="card-body p-0 text-center">
-          <ClockIcon class="mx-auto h-12 w-12 text-gray-400" />
-          <p class="mt-2 text-lg text-gray-900 dark:text-white">
-            {{ selectedClientId ? "Aucune feuille de temps pour ce client" : "Sélectionnez un client" }}
-          </p>
-          <p v-if="!selectedClientId" class="text-gray-500 dark:text-gray-400">
-            Choisissez un client pour afficher sa feuille de temps
-          </p>
-          <button
-            v-if="!selectedClientId"
             @click="navigateToCreate"
-            class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
-            aria-label="Créer une feuille de temps"
+            class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50"
+            :disabled="loading"
+            aria-label="Créer une nouvelle feuille de temps"
           >
-            Créer feuille de temps
+            <PlusIcon class="h-5 w-5 mr-2" />
+            Nouvelle Feuille
           </button>
         </div>
-        <div v-else class="overflow-x-auto">
-          <div v-if="selectedTimesheet" class="timesheet-grid">
-            <div
-              class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
+        <div class="p-1 sm:p-6">
+          <!-- Navigation Bar -->
+          <div class="navigation-bar flex flex-col sm:flex-row justify-between items-center mb-2 sm:mb-4">
+            <button
+              @click="timesheetStore.previousWeek(); fetchData()"
+              :disabled="loading"
+              class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
             >
-              <div
-                class="client-column-header text-xs sm:text-sm font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500 dark:bg-gray-700 dark:text-white"
-              >
-                Client
-              </div>
-              <div
-                v-for="day in timesheetStore.weekDays"
-                :key="day.date"
-                class="day-column-header text-center p-1 sm:p-2 bg-gray-50 border-r border-gray-300 dark:border-gray-500 dark:bg-gray-700"
-                :class="{ 'bg-gray-100 dark:bg-gray-600': day.isWeekend }"
-              >
-                <div class="day-name text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                  {{ day.shortName }}
-                </div>
-                <div class="day-number text-xs sm:text-sm text-gray-500 dark:text-gray-400">
-                  {{ day.dayNumber }}
-                </div>
-              </div>
-              <div
-                class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg dark:bg-gray-700 dark:text-white"
-              >
-                Total
-              </div>
-              <div
-                class="actions-column-header text-center p-1 sm:p-2 bg-gray-50 dark:bg-gray-700 dark:text-white"
-              >
-                Actions
-              </div>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+              </svg>
+              Précédente
+            </button>
+            <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
+              {{ formatWeekRange(timesheetStore.currentWeekStart, timesheetStore.currentWeekEnd) }}
             </div>
-            <transition
-              enter-active-class="transition ease-out duration-200"
-              enter-from-class="transform opacity-0 scale-95"
-              enter-to-class="transform opacity-100 scale-100"
-              leave-active-class="transition ease-in duration-150"
-              leave-from-class="transform opacity-100 scale-100"
-              leave-to-class="transform opacity-0 scale-95"
+            <button
+              @click="timesheetStore.goToCurrentWeek(); fetchData()"
+              :disabled="loading"
+              class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
             >
+              Semaine actuelle
+            </button>
+            <button
+              @click="timesheetStore.nextWeek(); fetchData()"
+              :disabled="loading"
+              class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+            >
+              Suivante
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
+          <!-- Client Selection -->
+          <div class="client-selection-container mb-4">
+            <label for="clientSelect" class="block text-md font-bold text-black underline">Client</label>
+            <select
+              id="clientSelect"
+              ref="clientSelect"
+              class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-white dark:border-gray-700"
+            >
+              <option value="" disabled>Sélectionner un client</option>
+              <option
+                v-for="client in filteredClients"
+                :key="client.id"
+                :value="client.id"
+                :selected="client.id === selectedClientId"
+              >
+                {{ client.name }} - {{ formatCurrency(Number(client.hourly_rate) || 0) }}/h ({{ client.weekly_working_hours || 0 }}h/semaine)
+              </option>
+            </select>
+          </div>
+          <!-- Calendar Grid -->
+          <div v-if="loading" class="card-body p-0">
+            <div class="flex items-center justify-center py-4 sm:py-6" role="status">
+              <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+              <span class="ml-2 text-gray-600 dark:text-gray-300">Chargement...</span>
+            </div>
+          </div>
+          <div v-else-if="!selectedClientId || !selectedTimesheet" class="card-body p-0 text-center">
+            <ClockIcon class="mx-auto h-12 w-12 text-gray-400" />
+            <p class="mt-2 text-lg text-gray-900 dark:text-white">
+              {{ selectedClientId ? "Aucune feuille de temps pour ce client" : "Sélectionnez un client" }}
+            </p>
+            <p v-if="!selectedClientId" class="text-gray-500 dark:text-gray-400">
+              Choisissez un client pour afficher sa feuille de temps
+            </p>
+            <button
+              v-if="!selectedClientId"
+              @click="navigateToCreate"
+              class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
+              aria-label="Créer une feuille de temps"
+            >
+              Créer feuille de temps
+            </button>
+          </div>
+          <div v-else class="overflow-x-auto">
+            <div v-if="selectedTimesheet" class="timesheet-grid">
               <div
-                v-if="selectedTimesheet"
-                class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
+                class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
               >
                 <div
-                  class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
+                  class="client-column-header text-xs sm:text-sm font-medium text-gray-900 p-1 sm:p-2 bg-gray-50 rounded-tl-lg border-r border-gray-300 dark:border-gray-500 dark:bg-gray-700 dark:text-white"
                 >
-                  <span class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                    {{ selectedTimesheet.client.name || 'Inconnu' }}
-                  </span>
+                  Client
                 </div>
                 <div
                   v-for="day in timesheetStore.weekDays"
                   :key="day.date"
-                  class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500"
-                  :class="{ 'bg-gray-50 dark:bg-gray-700': day.isWeekend }"
+                  class="day-column-header text-center p-1 sm:p-2 bg-gray-50 border-r border-gray-300 dark:border-gray-500 dark:bg-gray-700"
+                  :class="{ 'bg-gray-100 dark:bg-gray-600': day.isWeekend }"
                 >
-                  <TimesheetCellList
-                    :date="day.date"
-                    :client-id="selectedTimesheet.client_id"
-                    :entry="getEntryForDay(selectedTimesheet, day.date)"
-                    :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
-                    :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'"
-                    @update="updateTimesheetEntry"
-                  />
-                </div>
-                <div
-                  class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white"
-                >
-                  <div class="row-total space-y-0.5 sm:space-y-1">
-                    <div class="total-hours text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
-                      {{ Number(selectedTimesheet.total_hours) || 0 }}h
-                    </div>
-                    <div
-                      class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
-                    >
-                      {{ formatCurrency(selectedTimesheet.is_billable ? Number(selectedTimesheet.total_amount) || 0 : 0) }}
-                    </div>
+                  <div class="day-name text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
+                    {{ day.shortName }}
+                  </div>
+                  <div class="day-number text-xs sm:text-sm text-gray-500 dark:text-gray-400">
+                    {{ day.dayNumber }}
                   </div>
                 </div>
-                <DropdownButton
-                  button-text="Actions"
-                  :items="[
-                    { 
-                      label: 'Voir', 
-                      type: 'router-link', 
-                      to: `/timesheets/${selectedTimesheet.id}/show` 
-                    },
-                    { 
-                      label: 'Supprimer', 
-                      action: () => deleteTimesheet(selectedTimesheet!), 
-                      colorClass: 'text-red-600' 
-                    },
-                    ...(selectedTimesheet.status !== 'invoiced' && selectedTimesheet.is_billable && !selectedTimesheet.invoiced
-                      ? [{ 
-                          label: 'Facturer', 
-                          action: () => generateInvoice(selectedTimesheet!), 
-                          colorClass: 'text-green-600' 
-                        }]
-                      : [])
-                  ]"
-                  class="w-28"
-                />
-              </div>
-            </transition>
-            <div
-              class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
-            >
-              <div
-                class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
-              >
-                <strong class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                  Total semaine
-                </strong>
-              </div>
-              <div
-                v-for="day in timesheetStore.weekDays"
-                :key="day.date"
-                class="day-column p-0.5 sm:p-1 text-center border-r border-gray-200 dark:border-gray-500"
-                :class="{ 'bg-gray-100 dark:bg-gray-600': day.isWeekend }"
-              >
-                <div class="daily-total text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                  {{ getDayTotal(day.date) }}h
+                <div
+                  class="total-column-header text-center p-1 sm:p-2 bg-gray-50 rounded-tr-lg dark:bg-gray-700 dark:text-white"
+                >
+                  Total
+                </div>
+                <div
+                  class="actions-column-header text-center p-1 sm:p-2 bg-gray-50 dark:bg-gray-700 dark:text-white"
+                >
+                  Actions
                 </div>
               </div>
+              <transition
+                enter-active-class="transition ease-out duration-200"
+                enter-from-class="transform opacity-0 scale-95"
+                enter-to-class="transform opacity-100 scale-100"
+                leave-active-class="transition ease-in duration-150"
+                leave-from-class="transform opacity-100 scale-100"
+                leave-to-class="transform opacity-0 scale-95"
+              >
+                <div
+                  v-if="selectedTimesheet"
+                  class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
+                >
+                  <div
+                    class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
+                  >
+                    <span class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
+                      {{ selectedTimesheet.client.name || 'Inconnu' }}
+                    </span>
+                  </div>
+                  <div
+                    v-for="day in timesheetStore.weekDays"
+                    :key="day.date"
+                    class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500"
+                    :class="{ 'bg-gray-50 dark:bg-gray-700': day.isWeekend }"
+                  >
+                    <TimesheetCellList
+                      :date="day.date"
+                      :client-id="selectedTimesheet.client_id"
+                      :entry="getEntryForDay(selectedTimesheet, day.date)"
+                      :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
+                      :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'"
+                      @update="updateTimesheetEntry"
+                    />
+                  </div>
+                  <div
+                    class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white"
+                  >
+                    <div class="row-total space-y-0.5 sm:space-y-1">
+                      <div class="total-hours text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
+                        {{ Number(selectedTimesheet.total_hours) || 0 }}h
+                      </div>
+                      <div
+                        class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
+                      >
+                        {{ formatCurrency(selectedTimesheet.is_billable ? Number(selectedTimesheet.total_amount) || 0 : 0) }}
+                      </div>
+                    </div>
+                  </div>
+                  <DropdownButton
+                    button-text="Actions"
+                    :items="[
+                      { 
+                        label: 'Voir', 
+                        type: 'router-link', 
+                        to: `/timesheets/${selectedTimesheet.id}/show` 
+                      },
+                      { 
+                        label: 'Supprimer', 
+                        action: () => deleteTimesheet(selectedTimesheet!), 
+                        colorClass: 'text-red-600' 
+                      },
+                      ...(selectedTimesheet.status !== 'invoiced' && selectedTimesheet.is_billable && !selectedTimesheet.invoiced
+                        ? [{ 
+                            label: 'Facturer', 
+                            action: () => generateInvoice(selectedTimesheet!), 
+                            colorClass: 'text-green-600' 
+                          }]
+                        : [])
+                    ]"
+                    class="w-28"
+                  />
+                </div>
+              </transition>
               <div
-                class="total-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
-              ></div>
-              <div
-                class="actions-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
-              ></div>
+                class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
+              >
+                <div
+                  class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
+                >
+                  <strong class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
+                    Total semaine
+                  </strong>
+                </div>
+                <div
+                  v-for="day in timesheetStore.weekDays"
+                  :key="day.date"
+                  class="day-column p-0.5 sm:p-1 text-center border-r border-gray-200 dark:border-gray-500"
+                  :class="{ 'bg-gray-100 dark:bg-gray-600': day.isWeekend }"
+                >
+                  <div class="daily-total text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
+                    {{ getDayTotal(day.date) }}h
+                  </div>
+                </div>
+                <div
+                  class="total-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
+                ></div>
+                <div
+                  class="actions-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
+                ></div>
+              </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
-    <QuickInvoiceModal
-      :show="showQuickInvoiceModal"
-      :loading="timesheetStore.loading"
-      :clients="clientStore.clients"
-      @close="showQuickInvoiceModal = false"
-    />
+      <QuickInvoiceModal
+        :show="showQuickInvoiceModal"
+        :loading="timesheetStore.loading"
+        :clients="clientStore.clients"
+        @close="showQuickInvoiceModal = false"
+      />
   </div>
 </template>
 
