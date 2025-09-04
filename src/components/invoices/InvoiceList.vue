@@ -39,7 +39,7 @@
                 Facture Automatique
               </li>
               <li
-                class="px-4 py-2 text-sm text-white bg-yellow-600 hover:bg-yellow-700 cursor-pointer"
+                class="px-4 py-2 text-sm text-white bg-yellow-100 text-yellow-800 hover:bg-yellow-200 cursor-pointer"
                 @click="invoicesStore.showSpontaneousModal = true; isOpen = false"
                 role="menuitem"
               >
