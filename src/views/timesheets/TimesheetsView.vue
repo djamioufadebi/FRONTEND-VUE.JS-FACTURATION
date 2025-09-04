@@ -400,7 +400,43 @@ const deleteTimesheet = async (timesheet: { id: number }) => {
   }
 };
 
-const generateInvoice = async (timesheet: { id: number }) => {
+const generateInvoice = async (timesheet: { id: number; invoiced: boolean }) => {
+  if (!timesheet?.id) {
+    toastStore.showToast('Aucune feuille de temps sélectionnée', 'error');
+    return;
+  }
+
+  // Vérification côté frontend pour éviter une requête inutile
+  if (timesheet.invoiced) {
+    toastStore.showToast('Une facture a déjà été générée pour cette feuille de temps.', 'error');
+    return;
+  }
+
+  if (confirm('Générer une facture pour cette feuille de temps ?')) {
+    try {
+      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false);
+      if (invoice && invoice.id) {
+        toastStore.showToast('Facture générée avec succès !', 'success');
+        await fetchData();
+      } else {
+        toastStore.showToast('Échec de la génération de la facture', 'error');
+      }
+    } catch (error: any) {
+      // Gérer les erreurs de validation (422)
+      if (error.response?.status === 422 && error.response?.data?.errors) {
+        const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation';
+        toastStore.showToast(errorMessage, 'error');
+        timesheetStore.setError(errorMessage); 
+      } else {
+        toastStore.showToast('Une erreur est survenue lors de la génération de la facture', 'error');
+        timesheetStore.setError('Une erreur inattendue est survenue');
+        console.error('Erreur generateInvoice:', error);
+      }
+    }
+  }
+};
+
+/*const generateInvoice = async (timesheet: { id: number }) => {
   if (!timesheet?.id) {
     toastStore.showToast('Aucune feuille de temps sélectionnée', 'error');
     return;
@@ -412,6 +448,7 @@ const generateInvoice = async (timesheet: { id: number }) => {
         toastStore.showToast('Facture générée avec succès !', 'success');
         await fetchData();
       } else {
+        
         toastStore.showToast('Échec de la génération de la facture', 'error');
       }
     } catch (error) {
@@ -419,7 +456,7 @@ const generateInvoice = async (timesheet: { id: number }) => {
       console.error('Erreur generateInvoice:', error);
     }
   }
-};
+};*/
 
 const handleClientSelection = async (clientId: number) => {
   if (!isNaN(clientId)) {
@@ -457,8 +494,6 @@ const initializeSelect2 = async () => {
     } catch (e) {
       toastStore.showToast('Erreur lors de l\'initialisation du sélecteur de clients', 'error');
     }
-  } else {
-    toastStore.showToast('Sélecteur de clients non initialisé', 'warning');
   }
 };
 
