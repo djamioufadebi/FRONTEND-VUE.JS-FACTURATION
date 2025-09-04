@@ -106,6 +106,8 @@
           <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
           <span v-else>Sauvegarder</span>
         </button>
+        <!-- Button to go back to timesheets -->
+        <button @click="navigateToTimesheets" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">Retour aux feuilles de temps</button>
       </div>
     </div>
     <TransitionRoot as="template" :show="showCopyModal">
@@ -192,6 +194,10 @@ const handleClientSelection = (clientId: number) => {
     clientSelect.value.value = clientId.toString() 
     $(clientSelect.value).trigger('change') 
   }
+}
+
+const navigateToTimesheets = () => {
+  router.push({ name: 'Timesheets' })
 }
 
 const addTimesheetRowForClient = (clientId: number) => {
