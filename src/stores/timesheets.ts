@@ -288,8 +288,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
 
       const method = entry.id ? 'put' : 'post';
       const url = entry.id
-        ? `/timesheets/${timesheetId}/entry/${entry.id}`
-        : `/timesheets/${timesheetId}/entry`;
+        ? `/timesheets/${timesheetId}/entries/${entry.id}`
+        : `/timesheets/${timesheetId}/entries`;
       const payload = {
         client_id: entry.client_id,
         date: entry.date,
@@ -322,8 +322,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       } else {
         timesheet.entries.push({ ...updatedEntry, timesheet_id: timesheetId });
       }
-
-      console.log('Updated entry:', updatedEntry);
 
       recalculateTimesheet(timesheet);
       return true;
