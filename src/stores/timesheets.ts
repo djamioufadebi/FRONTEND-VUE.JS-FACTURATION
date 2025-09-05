@@ -281,11 +281,11 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (!entry.client_id || entry.hours < 0 || entry.hours > 24) {
         throw new Error('Données d\'entrée invalides');
       }
-      if (!entry.id && !entry.timesheet_id) {
-        throw new Error('ID de la feuille de temps ou de l\'entrée manquant');
+      if (!entry.timesheet_id) {
+        entry.timesheet_id = timesheetId;
       }
 
-      const method = entry.id ? 'post' : 'post';
+      const method = entry.id ? 'put' : 'post';
       const url = entry.id
         ? `/timesheets/${timesheetId}/entries/${entry.id}`
         : `/timesheets/${timesheetId}/entries`;
@@ -301,6 +301,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         status: entry.status,
         start_time: entry.start_time,
         end_time: entry.end_time,
+        timesheet_id: entry.timesheet_id,
       };
 
       const response = await api[method](url, payload);

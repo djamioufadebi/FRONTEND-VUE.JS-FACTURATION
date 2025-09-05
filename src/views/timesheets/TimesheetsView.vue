@@ -168,6 +168,7 @@
                     :date="day.date"
                     :client-id="selectedTimesheet.client_id"
                     :entry="getEntryForDay(selectedTimesheet, day.date)"
+                    :timesheet-id="selectedTimesheet.id" 
                     :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
                     :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'"
                     @update="updateTimesheetEntry"
@@ -250,6 +251,7 @@
       />
   </div>
 </div>
+
 </template>
 
 <script setup lang="ts">
@@ -359,7 +361,8 @@ const fetchData = async () => {
 }
 
 const updateTimesheetEntry = async (entry: TimesheetEntry) => {
-  if (!selectedTimesheet.value || !entry.id) {
+  if (!selectedTimesheet.value || !selectedTimesheet.value.id || !entry.id) {
+    console.error('ID de la feuille de temps ou de l\'entrée manquant')
     toastStore.showToast('ID de la feuille de temps ou de l\'entrée manquant', 'error')
     return
   }
@@ -379,6 +382,7 @@ const updateTimesheetEntry = async (entry: TimesheetEntry) => {
 
 const deleteTimesheet = async (timesheet: { id: number }) => {
   if (!timesheet?.id) {
+    console.error('Aucune feuille de temps sélectionnée')
     toastStore.showToast('Aucune feuille de temps sélectionnée', 'error')
     return
   }

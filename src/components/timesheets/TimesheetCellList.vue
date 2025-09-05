@@ -38,6 +38,7 @@ interface Props {
   date: string
   clientId: number | null
   entry?: TimesheetEntry | null
+  timesheetId: number // Nouveau prop pour passer l'ID de la feuille de temps
   hourlyRate?: number
   readOnly?: boolean
 }
@@ -62,7 +63,8 @@ const form = reactive<Partial<TimesheetEntry>>({
   status: 'draft',
   start_time: '09:00',
   end_time: '17:00',
-  id: props.entry?.id // Inclure l'ID existant si disponible
+  id: props.entry?.id,  
+  timesheet_id: props.timesheetId   
 })
 
 watch(() => props.entry, (newEntry) => {
@@ -70,7 +72,8 @@ watch(() => props.entry, (newEntry) => {
     Object.assign(form, {
       ...newEntry,
       total: (newEntry.hours || 0) * (newEntry.hourly_rate || props.hourlyRate || 0),
-      id: newEntry.id // Assurer que l'ID est conservé
+      id: newEntry.id, 
+      timesheet_id: props.timesheetId 
     })
   } else {
     Object.assign(form, {
@@ -83,7 +86,8 @@ watch(() => props.entry, (newEntry) => {
       status: 'draft',
       start_time: '09:00',
       end_time: '17:00',
-      id: undefined // Pas d'ID pour une nouvelle entrée
+      id: undefined, 
+      timesheet_id: props.timesheetId 
     })
   }
 }, { immediate: true })
@@ -105,12 +109,11 @@ const handleInput = debounce(async () => {
   calculateTotal()
   isUpdating.value = true
   try {
-    emit('update', { ...form, id: form.id || undefined } as TimesheetEntry) // Émettre avec l'ID si existant
+    emit('update', { ...form, id: form.id || undefined, timesheet_id: form.timesheet_id } as TimesheetEntry) // Émettre avec l'ID et timesheet_id
   } catch (error) {
     console.error('Erreur lors de la mise à jour de l\'entrée:', error)
   } finally {
     isUpdating.value = false
-    // Ne pas fermer isEditing.value pour permettre une édition continue
   }
 }, 500)
 </script>
