@@ -399,28 +399,54 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     }
   };
 
-  const copyWeek = async (sourceWeek: Date) => {
-    saving.value = true;
+  const copyWeek = async (sourceWeek: Date, targetWeek: Date, clientId: number): Promise<boolean> => {
+    loading.value = true;
     setError(null);
     try {
       const payload = {
-        source_week: format(sourceWeek, 'yyyy-MM-dd'),
-        target_week: format(currentWeekStart.value, 'yyyy-MM-dd'),
+        from_date: format(sourceWeek, 'yyyy-MM-dd'),
+        to_date: format(targetWeek, 'yyyy-MM-dd'),
       };
-      const response = await api.post('/timesheets/copy', payload);
-      await fetchTimesheets({
-        date_from: format(currentWeekStart.value, 'yyyy-MM-dd'),
-        date_to: format(currentWeekEnd.value, 'yyyy-MM-dd'),
-      });
-      return response.data;
+      const response = await api.post(`/timesheets/copy/${clientId}`, payload);
+      if (response.data) {
+        await fetchTimesheets({
+          date_from: format(currentWeekStart.value, 'yyyy-MM-dd'),
+          date_to: format(currentWeekEnd.value, 'yyyy-MM-dd'),
+        });
+        return true;
+      }
+      return false;
     } catch (err: any) {
       setError(err.response?.data?.message || 'Erreur lors de la copie de la semaine');
       console.error('copyWeek error:', err);
-      return null;
+      return false;
     } finally {
-      saving.value = false;
+      loading.value = false;
     }
   };
+
+  // const copyWeek = async (sourceWeek: Date) => {
+  //   saving.value = true;
+  //   setError(null);
+  //   try {
+  //     const payload = {
+  //       source_week: format(sourceWeek, 'yyyy-MM-dd'),
+  //       target_week: format(currentWeekStart.value, 'yyyy-MM-dd'),
+  //     };
+  //     const response = await api.post('/timesheets/copy', payload);
+  //     await fetchTimesheets({
+  //       date_from: format(currentWeekStart.value, 'yyyy-MM-dd'),
+  //       date_to: format(currentWeekEnd.value, 'yyyy-MM-dd'),
+  //     });
+  //     return response.data;
+  //   } catch (err: any) {
+  //     setError(err.response?.data?.message || 'Erreur lors de la copie de la semaine');
+  //     console.error('copyWeek error:', err);
+  //     return null;
+  //   } finally {
+  //     saving.value = false;
+  //   }
+  // };
 
   const deleteEntry = async (entryId: number) => {
     try {
