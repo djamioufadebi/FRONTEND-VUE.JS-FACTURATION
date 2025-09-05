@@ -285,7 +285,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         throw new Error('ID de la feuille de temps ou de l\'entrée manquant');
       }
 
-      const method = entry.id ? 'patch' : 'post';
+      const method = entry.id ? 'post' : 'post';
       const url = entry.id
         ? `/timesheets/${timesheetId}/entries/${entry.id}`
         : `/timesheets/${timesheetId}/entries`;

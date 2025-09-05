@@ -39,7 +39,7 @@
             class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-black dark:border-gray-700" 
             @change="(e: Event) => {
               const target = e.target as HTMLSelectElement;
-              if (target) handleClientSelection(parseInt(target.value));
+              if (target && target.value) handleClientSelection(parseInt(target.value));
             }"
           >
             <option value="" disabled>Sélectionner un client</option>
@@ -106,7 +106,6 @@
           <span v-if="timesheetsStore.saving" class="animate-pulse">Sauvegarde...</span>
           <span v-else>Sauvegarder</span>
         </button>
-        <!-- Button to go back to timesheets -->
         <button @click="navigateToTimesheets" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">Retour aux feuilles de temps</button>
       </div>
     </div>
@@ -147,8 +146,8 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { subWeeks, format } from 'date-fns';
-import { fr } from 'date-fns/locale/fr';
+import { subWeeks, format } from 'date-fns'
+import { fr } from 'date-fns/locale'
 import { Dialog } from '@headlessui/vue'
 import { DialogPanel } from '@headlessui/vue'
 import { DialogTitle } from '@headlessui/vue'
@@ -180,9 +179,8 @@ interface TimesheetRow {
 
 const timesheetRows = ref<TimesheetRow[]>([])
 
-//Filtrer les clients et prendre les clients actifs et non spontaneous
 const filteredClients = computed(() => {
-  return clientsStore.clients?.filter(c => c.spontaneous === false) 
+  return clientsStore.clients?.filter(c => c.spontaneous === false) || []
 })
 
 const handleClientSelection = (clientId: number) => {
@@ -190,9 +188,15 @@ const handleClientSelection = (clientId: number) => {
     addTimesheetRowForClient(clientId)
   }
   selectedClientId.value = clientId
-  if (clientSelect.value) {
-    clientSelect.value.value = clientId.toString() 
-    $(clientSelect.value).trigger('change') 
+  if (clientSelect.value && clientSelect.value.value !== clientId.toString()) {
+    const $select = $(clientSelect.value)
+    $select.off('change.select2') // Désactiver temporairement l'événement pour éviter la récursivité
+    clientSelect.value.value = clientId.toString()
+    $select.trigger('change.select2')
+    $select.on('change.select2', function(e) {
+      const newClientId = parseInt(e.target.value)
+      if (newClientId) handleClientSelection(newClientId)
+    }) // Réactiver l'événement
   }
 }
 
@@ -212,8 +216,8 @@ const addTimesheetRowForClient = (clientId: number) => {
           date: day.date,
           description: '',
           hours: dailyHours,
-          hourly_rate: client.hourly_rate || 0,
-          total: dailyHours * (client.hourly_rate || 0),
+          hourly_rate: Number(client.hourly_rate) || 0, // Convertir en nombre
+          total: dailyHours * (Number(client.hourly_rate) || 0),
           is_billable: true,
           status: 'draft',
           start_time: '09:00',
@@ -237,7 +241,7 @@ const getEntryForDay = (rowIndex: number, date: string): TimesheetEntry | null =
 }
 
 const getClientHourlyRate = (clientId: number | null): number => {
-  return clientsStore.clients.find(c => c.id === clientId)?.hourly_rate || 0
+  return Number(clientsStore.clients.find(c => c.id === clientId)?.hourly_rate) || 0
 }
 
 const getRowTotal = (rowIndex: number): number => {
@@ -342,7 +346,6 @@ const formatWeekRange = (startDate: Date, endDate: Date): string => {
 onMounted(async () => {
   await fetchData()
   initializeSelect2()
-  // Sélectionner automatiquement le premier client si disponible
   if (filteredClients.value.length > 0 && !selectedClientId.value) {
     const firstClientId = filteredClients.value[0].id
     handleClientSelection(firstClientId)
@@ -351,7 +354,6 @@ onMounted(async () => {
 
 watch(() => timesheetsStore.currentWeek, async () => {
   await fetchData()
-  // Réinitialiser la sélection si la semaine change
   if (filteredClients.value.length > 0 && !selectedClientId.value) {
     const firstClientId = filteredClients.value[0].id
     handleClientSelection(firstClientId)
@@ -360,7 +362,8 @@ watch(() => timesheetsStore.currentWeek, async () => {
 
 const initializeSelect2 = () => {
   if (clientSelect.value) {
-    $(clientSelect.value).select2({
+    const $select = $(clientSelect.value)
+    $select.select2({
       placeholder: "Rechercher un client",
       allowClear: true,
       width: '100%'
