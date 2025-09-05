@@ -8,16 +8,16 @@ import { fr } from 'date-fns/locale';
 export interface TimesheetEntry {
   id?: number; 
   timesheet_id?: number; 
-  client_id?: number; 
+  client_id: number; 
   user_id?: number | null; 
-  date?: string; 
+  date: string; 
   project_name?: string;
   description?: string;
-  hours?: number; 
+  hours: number; 
   hourly_rate: number; 
   total: number; 
   is_billable: boolean; 
-  status: string; 
+  status?: string; 
   start_time?: string;
   end_time?: string;
 }
