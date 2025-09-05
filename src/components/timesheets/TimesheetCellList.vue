@@ -38,7 +38,7 @@ interface Props {
   date: string
   clientId: number | null
   entry?: TimesheetEntry | null
-  timesheetId: number // Nouveau prop pour passer l'ID de la feuille de temps
+  timesheetId: number
   hourlyRate?: number
   readOnly?: boolean
 }
@@ -63,8 +63,8 @@ const form = reactive<Partial<TimesheetEntry>>({
   status: 'draft',
   start_time: '09:00',
   end_time: '17:00',
-  id: props.entry?.id,  
-  timesheet_id: props.timesheetId   
+  id: props.entry?.id,
+  timesheet_id: props.timesheetId
 })
 
 watch(() => props.entry, (newEntry) => {
@@ -72,8 +72,8 @@ watch(() => props.entry, (newEntry) => {
     Object.assign(form, {
       ...newEntry,
       total: (newEntry.hours || 0) * (newEntry.hourly_rate || props.hourlyRate || 0),
-      id: newEntry.id, 
-      timesheet_id: props.timesheetId 
+      id: newEntry.id,
+      timesheet_id: props.timesheetId
     })
   } else {
     Object.assign(form, {
@@ -86,8 +86,8 @@ watch(() => props.entry, (newEntry) => {
       status: 'draft',
       start_time: '09:00',
       end_time: '17:00',
-      id: undefined, 
-      timesheet_id: props.timesheetId 
+      id: undefined,
+      timesheet_id: props.timesheetId
     })
   }
 }, { immediate: true })
@@ -109,7 +109,20 @@ const handleInput = debounce(async () => {
   calculateTotal()
   isUpdating.value = true
   try {
-    emit('update', { ...form, id: form.id || undefined, timesheet_id: form.timesheet_id } as TimesheetEntry) // Émettre avec l'ID et timesheet_id
+    const updatedEntry: TimesheetEntry = {
+      client_id: form.client_id as number, 
+      date: form.date || props.date,  
+      hours: form.hours as number, 
+      hourly_rate: form.hourly_rate as number, 
+      total: form.total as number, 
+      is_billable: form.is_billable as boolean, 
+      status: form.status as string,
+      start_time: form.start_time || '09:00', 
+      end_time: form.end_time || '17:00', 
+      id: form.id, 
+      timesheet_id: form.timesheet_id as number 
+    }
+    emit('update', updatedEntry)
   } catch (error) {
     console.error('Erreur lors de la mise à jour de l\'entrée:', error)
   } finally {

@@ -277,6 +277,275 @@ const showQuickInvoiceModal = ref(false)
 const selectedClientId = ref<number | null>(null)
 const clientSelect = ref<HTMLSelectElement | null>(null)
 const loading = computed(() => timesheetStore.loading || clientStore.loading)
+const isSelect2Initialized = ref(false) // Nouvel état pour suivre Select2
+
+const efficiencyRate = computed(() => {
+  const total = timesheetStore.totalHoursThisWeek
+  const billable = timesheetStore.totalBillableHoursThisWeek
+  return total > 0 ? Math.round((billable / total) * 100) : 0
+})
+
+const formatCurrency = (amount: number) => {
+  return new Intl.NumberFormat('fr-CA', {
+    style: 'currency',
+    currency: 'CAD',
+  }).format(amount)
+}
+
+const formatWeekRange = (start: Date, end: Date) => {
+  return `${format(start, 'd MMM')} - ${format(end, 'd MMM yyyy')}`
+}
+
+const filteredClients = computed(() => {
+  return clientStore.clients?.filter(c => c.spontaneous === false) || []
+})
+
+const mappedTimesheets = computed(() => {
+  return timesheetStore.timesheets.map((timesheet) => {
+    const client = timesheet.client || {
+      id: timesheet.client_id,
+      name: 'Inconnu',
+      hourly_rate: '0',
+    }
+    return {
+      id: timesheet.id,
+      date: timesheet.date,
+      total_hours: Number(timesheet.total_hours) || 0,
+      total_amount: Number(timesheet.total_amount) || 0,
+      is_billable: timesheet.is_billable,
+      invoiced: timesheet.invoiced || false,
+      status: timesheet.status,
+      client_id: timesheet.client_id,
+      client: {
+        id: client.id,
+        name: client.name || 'Client inconnu',
+        hourly_rate: Number(client.hourly_rate) || 0,
+      },
+      entries: timesheet.entries || [],
+    }
+  })
+})
+
+const selectedTimesheet = computed(() => {
+  if (!selectedClientId.value) return null
+  const timesheet = mappedTimesheets.value.find(
+    (ts) => ts.client_id === selectedClientId.value
+  ) || null
+  return timesheet
+})
+
+const getEntryForDay = (timesheet: any, date: string): TimesheetEntry | null => {
+  return timesheet?.entries?.find((entry: TimesheetEntry) => entry.date === date) || null
+}
+
+const getDayTotal = (date: string): number => {
+  if (!selectedTimesheet.value) return 0
+  const entry = getEntryForDay(selectedTimesheet.value, date)
+  return Number(entry?.hours) || 0
+}
+
+const navigateToCreate = () => {
+  router.push({ name: 'createTimesheet' })
+}
+
+const fetchData = async () => {
+  try {
+    await timesheetStore.fetchTimesheets({ client_id: selectedClientId.value ?? undefined })
+    await nextTick()
+    initializeSelect2()
+  } catch (error) {
+    console.error('Erreur lors du rechargement des données:', error)
+    toastStore.showToast('Erreur lors du chargement des données', 'error')
+  }
+}
+
+const updateTimesheetEntry = async (entry: TimesheetEntry) => {
+  if (!selectedTimesheet.value || !selectedTimesheet.value.id) {
+    console.error('ID de la feuille de temps manquant')
+    toastStore.showToast('ID de la feuille de temps manquant', 'error')
+    return
+  }
+  try {
+    const success = await timesheetStore.updateTimesheetEntry(selectedTimesheet.value.id, {
+      ...entry,
+      timesheet_id: selectedTimesheet.value.id // Forcer timesheet_id pour les nouvelles entrées
+    })
+    if (success) {
+      toastStore.showToast('Entrée mise à jour avec succès !', 'success')
+      await fetchData()
+    } else {
+      toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
+    }
+  } catch (error) {
+    console.error('Erreur updateTimesheetEntry:', error)
+    toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
+  }
+}
+
+const deleteTimesheet = async (timesheet: { id: number }) => {
+  if (!timesheet?.id) {
+    console.error('Aucune feuille de temps sélectionnée')
+    toastStore.showToast('Aucune feuille de temps sélectionnée', 'error')
+    return
+  }
+  if (confirm('Voulez-vous vraiment supprimer cette feuille de temps ?')) {
+    try {
+      const success = await timesheetStore.deleteTimesheet(timesheet.id)
+      if (success) {
+        toastStore.showToast('Feuille de temps supprimée avec succès !', 'success')
+        selectedClientId.value = null
+        await fetchData()
+      } else {
+        toastStore.showToast('Erreur lors de la suppression', 'error')
+      }
+    } catch (error) {
+      toastStore.showToast('Erreur lors de la suppression', 'error')
+      console.error('Erreur deleteTimesheet:', error)
+    }
+  }
+}
+
+const generateInvoice = async (timesheet: { id: number; invoiced: boolean }) => {
+  if (!timesheet?.id) {
+    toastStore.showToast('Aucune feuille de temps sélectionnée', 'error')
+    return
+  }
+  if (timesheet.invoiced) {
+    toastStore.showToast('Une facture a déjà été générée pour cette feuille de temps.', 'error')
+    return
+  }
+  if (confirm('Générer une facture pour cette feuille de temps ?')) {
+    try {
+      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false)
+      if (invoice && invoice.id) {
+        toastStore.showToast('Facture générée avec succès !', 'success')
+        await fetchData()
+      } else {
+        toastStore.showToast('Échec de la génération de la facture', 'error')
+      }
+    } catch (error: any) {
+      if (error.response?.status === 422 && error.response?.data?.errors) {
+        const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation'
+        toastStore.showToast(errorMessage, 'error')
+        timesheetStore.setError(errorMessage)
+      } else {
+        toastStore.showToast('Une erreur est survenue lors de la génération de la facture', 'error')
+        timesheetStore.setError('Une erreur inattendue est survenue')
+        console.error('Erreur generateInvoice:', error)
+      }
+    }
+  }
+}
+
+const handleClientSelection = async (clientId: number) => {
+  if (!isNaN(clientId)) {
+    selectedClientId.value = clientId
+    if (clientSelect.value && typeof $.fn.select2 === 'function' && isSelect2Initialized.value) {
+      $(clientSelect.value).val(clientId.toString()).trigger('change')
+    }
+  } else {
+    selectedClientId.value = null
+  }
+  await fetchData()
+}
+
+const initializeSelect2 = async () => {
+  if (clientSelect.value && typeof $.fn.select2 === 'function') {
+    try {
+      await nextTick()
+      $(clientSelect.value).select2({
+        placeholder: 'Rechercher un client',
+        allowClear: true,
+        width: '50%',
+        dropdownParent: $(clientSelect.value).closest('.client-selection-container'),
+        theme: 'default',
+      })
+        .on('select2:select', async (e: Event) => {
+          const target = e.target as HTMLSelectElement
+          const selectedValue = $(target).val()
+          const clientId = selectedValue ? parseInt(selectedValue as string) : NaN
+          await handleClientSelection(clientId)
+        })
+        .on('select2:unselect', async () => {
+          await handleClientSelection(NaN)
+        })
+      $(clientSelect.value).val(selectedClientId.value?.toString() || '').trigger('change')
+      isSelect2Initialized.value = true
+    } catch (e) {
+      toastStore.showToast('Erreur lors de l\'initialisation du sélecteur de clients', 'error')
+    }
+  }
+}
+
+const destroySelect2 = () => {
+  if (clientSelect.value && typeof $.fn.select2 === 'function' && isSelect2Initialized.value) {
+    try {
+      $(clientSelect.value).select2('destroy').off()
+      isSelect2Initialized.value = false
+    } catch (e) {
+      console.warn('Erreur lors de la destruction de Select2 (ignorée si non initialisé):', e)
+    }
+  }
+}
+
+onMounted(async () => {
+  try {
+    await Promise.all([
+      timesheetStore.fetchTimesheets({ client_id: selectedClientId.value ?? undefined }),
+      clientStore.fetchClients(),
+    ])
+    await nextTick()
+    initializeSelect2()
+    if (filteredClients.value.length > 0 && !selectedClientId.value) {
+      await handleClientSelection(filteredClients.value[0].id)
+    }
+  } catch (error) {
+    console.error('Erreur lors du montage du composant:', error)
+    toastStore.showToast('Erreur lors du chargement des données', 'error')
+  }
+})
+
+watch(() => clientStore.clients, async () => {
+  destroySelect2()
+  await nextTick()
+  initializeSelect2()
+}, { deep: true })
+
+watch(() => selectedClientId.value, async (newValue) => {
+  if (clientSelect.value && typeof $.fn.select2 === 'function' && isSelect2Initialized.value) {
+    $(clientSelect.value).val(newValue?.toString() || '').trigger('change')
+  }
+  await fetchData()
+})
+
+onUnmounted(() => {
+  destroySelect2()
+})
+</script>
+
+<!-- <script setup lang="ts">
+import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
+import { ClockIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import DropdownButton from '../../components/ui/DropdownButton.vue'
+import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
+import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
+import TimesheetCellList from '../../components/timesheets/TimesheetCellList.vue'
+import { useRouter } from 'vue-router'
+import { useTimesheetStore } from '../../stores/timesheets'
+import { useClientStore } from '../../stores/clients'
+import { useToastStore } from '../../stores/toast'
+import type { TimesheetEntry } from '../../stores/timesheets'
+import { format } from 'date-fns'
+
+const router = useRouter()
+const timesheetStore = useTimesheetStore()
+const clientStore = useClientStore()
+const toastStore = useToastStore()
+
+const showQuickInvoiceModal = ref(false)
+const selectedClientId = ref<number | null>(null)
+const clientSelect = ref<HTMLSelectElement | null>(null)
+const loading = computed(() => timesheetStore.loading || clientStore.loading)
 
 const efficiencyRate = computed(() => {
   const total = timesheetStore.totalHoursThisWeek
@@ -521,7 +790,7 @@ watch(() => selectedClientId.value, async (newValue) => {
 onUnmounted(() => {
   destroySelect2()
 })
-</script>
+</script> -->
 
 <style scoped>
 .timesheet-grid {

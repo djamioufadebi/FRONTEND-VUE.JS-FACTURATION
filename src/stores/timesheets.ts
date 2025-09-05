@@ -6,18 +6,18 @@ import { fr } from 'date-fns/locale';
 
 // Interfaces
 export interface TimesheetEntry {
-  id?: number;
-  timesheet_id?: number;
-  client_id: number;
-  user_id?: number | null;
-  date: string;
+  id?: number; 
+  timesheet_id?: number; 
+  client_id?: number; 
+  user_id?: number | null; 
+  date?: string; 
   project_name?: string;
   description?: string;
-  hours: number;
-  hourly_rate: number;
-  total: number;
-  is_billable: boolean;
-  status: string;
+  hours?: number; 
+  hourly_rate: number; 
+  total: number; 
+  is_billable: boolean; 
+  status: string; 
   start_time?: string;
   end_time?: string;
 }
@@ -281,6 +281,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (!entry.client_id || entry.hours < 0 || entry.hours > 24) {
         throw new Error('Données d\'entrée invalides');
       }
+      // Forcer timesheet_id si absent
       if (!entry.timesheet_id) {
         entry.timesheet_id = timesheetId;
       }
@@ -319,7 +320,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (entryIndex !== -1) {
         timesheet.entries[entryIndex] = { ...updatedEntry };
       } else {
-        timesheet.entries.push(updatedEntry);
+        timesheet.entries.push({ ...updatedEntry, timesheet_id: timesheetId });
       }
 
       recalculateTimesheet(timesheet);
