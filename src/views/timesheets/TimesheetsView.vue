@@ -359,6 +359,7 @@ const fetchData = async () => {
   }
 }
 
+//de manière asynchrone
 const updateTimesheetEntry = async (entry: TimesheetEntry) => {
   if (!selectedTimesheet.value || !selectedTimesheet.value.id) {
     console.error('ID de la feuille de temps manquant')

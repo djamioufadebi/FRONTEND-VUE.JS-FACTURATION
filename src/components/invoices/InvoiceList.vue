@@ -31,7 +31,7 @@
               role="menu">
               <li
                 class="px-4 py-2 text-sm text-white bg-blue-600 hover:bg-blue-700 cursor-pointer"
-                @click="invoicesStore.showNormalModal = true; isOpen = false"
+                @click="invoicesStore.showAutomaticModal = true; isOpen = false"
                 role="menuitem"
               >
                 Facture Automatique
@@ -341,9 +341,9 @@
         @close="showEmailModal = false"
       />
       <div>
-        <NormalInvoiceModal
-          v-if="invoicesStore.showNormalModal"
-          @close="invoicesStore.showNormalModal = false"
+        <AutomaticInvoiceModal
+          v-if="invoicesStore.showAutomaticModal"
+          @close="invoicesStore.showAutomaticModal = false"
           @save="handleNormalInvoice"
         />
       </div>
@@ -378,7 +378,7 @@ import type { User } from "../../stores/users";
 import type { Invoice } from "../../stores/invoices";
 import { useClientStore } from "../../stores/clients";
 import { useInvoiceStore } from "../../stores/invoices";
-import NormalInvoiceModal from "./NormalInvoiceModal.vue";
+import AutomaticInvoiceModal from "./AutomaticInvoiceModal.vue";
 import DropdownButton from "../../components/ui/DropdownButton.vue";
 import EmailModal from "../../components/invoices/EmailModal.vue";
 import { useToastStore } from "../../stores/toast";
@@ -442,7 +442,7 @@ const handleKeydown = (event: KeyboardEvent) => {
 const handleNormalInvoice = async (invoiceData: any) => {
   try {
     await invoicesStore.createAutomaticInvoice(invoiceData);
-    invoicesStore.showNormalModal = false;
+    invoicesStore.showAutomaticModal = false;
     await invoicesStore.fetchInvoices(); // Rafraîchir la liste après création
   } catch (error) {
     console.error("Erreur lors de la création de la facture normale:", error);

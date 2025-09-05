@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6 p-2 sm:p-6">
+  <div class="space-y-6 p-2 sm:p-3">
     <InvoiceList
       :invoices="invoices.data"
       :loading="invoiceStore.loading"

@@ -100,7 +100,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   const currentInvoice = ref<Invoice | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
-  const showNormalModal = ref(false)
+  const showAutomaticModal = ref(false)
   const showSpontaneousModal = ref(false)
   const currentPage = ref(1)
   const perPage = ref(10)
@@ -583,7 +583,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
       if (newInvoice && 'id' in newInvoice) {
         invoices.value.data.push(newInvoice as Invoice)
         invoices.value.meta.total += 1
-        showNormalModal.value = false
+        showAutomaticModal.value = false
         return newInvoice as Invoice
       }
       return null
@@ -634,7 +634,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
       if (newInvoice && 'id' in newInvoice) {
         invoices.value.data.push(newInvoice as Invoice)
         invoices.value.meta.total += 1
-        showNormalModal.value = false // Fermer le modal après succès
+        showSpontaneousModal.value = false // Fermer le modal après succès
         return newInvoice as Invoice
       }
       return null
@@ -658,7 +658,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
   return {
     invoices,
     currentInvoice,
-    showNormalModal,
+    showAutomaticModal,
     showSpontaneousModal,
     loading,
     error,

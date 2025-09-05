@@ -45,6 +45,8 @@
                         id="client_id"
                         v-model="form.client_id"
                         required
+                        ref="clientSelect"
+                        v-select2
                         class="form-select"
                         :disabled="saving || clientsLoading"
                         @change="updateClientPreview"
@@ -204,13 +206,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted } from 'vue'
+import { reactive, computed, watch, onMounted, ref } from 'vue'
 import { format, addDays, addWeeks, lastDayOfMonth } from 'date-fns'
 import { Dialog } from '@headlessui/vue'
 import { DialogPanel } from '@headlessui/vue'
-import {   DialogTitle } from '@headlessui/vue'
-import {   TransitionChild } from '@headlessui/vue'
-import {   TransitionRoot } from '@headlessui/vue'
+import { DialogTitle } from '@headlessui/vue'
+import { TransitionChild } from '@headlessui/vue'
+import { TransitionRoot } from '@headlessui/vue'
 import {FileText } from 'lucide-vue-next'
 import { X } from 'lucide-vue-next'
 import { Plus } from 'lucide-vue-next'
@@ -305,10 +307,30 @@ const taxes = computed(() => {
     tps: result.tps,
     tvq: result.tvq,
     totalTax: result.totalTax,
-    total_ttc: result.total // Aligner avec total_ttc
+    total_ttc: result.total // Aligner avec total_ttc+
   }
 })
-const total = computed(() => taxes.value.total_ttc || 0) // Utiliser total_ttc
+
+// Directive personnalisée pour Select2
+// const initSelect2 = {
+//   mounted(el: HTMLSelectElement) {
+//     $(el).select2({
+//       placeholder: "Rechercher un client",
+//       allowClear: true,
+//       width: '100%'
+//     }).on('change', () => {
+//       el.dispatchEvent(new Event('change'))
+//     })
+//   },
+//   updated(el: HTMLSelectElement) {
+//     $(el).trigger('change.select2')
+//   },
+//   unmounted(el: HTMLSelectElement) {
+//     $(el).select2('destroy')
+//   }
+// }
+
+const total = computed(() => taxes.value.total_ttc || 0) 
 
 const formatCurrency = (amount: number): string => {
   const currency = selectedClient.value?.currency || 'CAD'
@@ -472,7 +494,6 @@ onMounted(async () => {
   try {
     clientsLoading.value = true
     await clientsStore.fetchClients()
-    console.log('Clients chargés:', clientsStore.clients) // Journal de débogage
   } catch (err) {
     error.value = 'Erreur lors du chargement des clients'
     console.error('Erreur lors du chargement des clients:', err)
