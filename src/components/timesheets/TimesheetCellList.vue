@@ -18,7 +18,8 @@
           min="0"
           max="24"
           class="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
-          @input="handleInput"
+          @blur="handleUpdate"
+          @keyup.enter="handleUpdate"
           :disabled="isUpdating"
         />
       </div>
@@ -31,7 +32,6 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue'
-import { debounce } from 'lodash'
 import type { TimesheetEntry } from '../../stores/timesheets'
 
 interface Props {
@@ -102,33 +102,35 @@ const startEditing = () => {
   }
 }
 
-const handleInput = debounce(async () => {
+const handleUpdate = async () => {
   if (!form.client_id || form.hours! < 0 || form.hours! > 24) {
+    isEditing.value = false // Quitter le mode édition si invalide
     return
   }
   calculateTotal()
   isUpdating.value = true
   try {
     const updatedEntry: TimesheetEntry = {
-      client_id: form.client_id as number, 
-      date: form.date || props.date,  
-      hours: form.hours as number, 
-      hourly_rate: form.hourly_rate as number, 
-      total: form.total as number, 
-      is_billable: form.is_billable as boolean, 
+      client_id: form.client_id as number,
+      date: form.date || props.date,
+      hours: form.hours as number,
+      hourly_rate: form.hourly_rate as number,
+      total: form.total as number,
+      is_billable: form.is_billable as boolean,
       status: form.status as string,
-      start_time: form.start_time || '09:00', 
-      end_time: form.end_time || '17:00', 
-      id: form.id, 
-      timesheet_id: form.timesheet_id as number 
+      start_time: form.start_time || '09:00',
+      end_time: form.end_time || '17:00',
+      id: form.id,
+      timesheet_id: form.timesheet_id as number
     }
     emit('update', updatedEntry)
+    isEditing.value = false // Quitter le mode édition après succès
   } catch (error) {
     console.error('Erreur lors de la mise à jour de l\'entrée:', error)
   } finally {
     isUpdating.value = false
   }
-}, 500)
+}
 </script>
 
 <style scoped>
