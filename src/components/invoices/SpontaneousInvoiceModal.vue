@@ -14,7 +14,7 @@
         <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-4">
           <h3 class="text-xl leading-6 font-semibold">Facture rapide</h3>
         </div>
-        <div class="bg-white px-6 py-6">
+        <div class="bg-white px-6 py-6 dark:bg-gray-800 dark:text-white">
           <div class="sm:flex sm:items-start">
             <div class="w-full">
               <form @submit.prevent="handleSubmit" class="space-y-6">
@@ -456,7 +456,7 @@ const initializeSelect2 = async () => {
     $(clientSelect.value).select2({
       placeholder: "Rechercher un client",
       allowClear: true,
-      width: "50%",
+      width: "100%",
       dropdownParent: $(clientSelect.value).closest(".relative"), 
       theme: "default", 
     }).on("change", (e) => {
