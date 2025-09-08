@@ -265,8 +265,26 @@ import { useRouter } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
 import { useToastStore } from '../../stores/toast'
-import type { TimesheetEntry } from '../../stores/timesheets'
+import type { TimesheetEntry, Timesheet } from '../../stores/timesheets'
 import { format } from 'date-fns'
+
+// Import des interfaces nécessaires
+interface MappedTimesheet {
+  id: number
+  date: string
+  total_hours: number
+  total_amount: number
+  is_billable: boolean
+  invoiced: boolean
+  status: 'draft' | 'pending' | 'submitted' | 'approved' | 'rejected' | 'invoiced'
+  client_id: number
+  client: {
+    id: number
+    name: string
+    hourly_rate: number
+  }
+  entries: TimesheetEntry[]
+}
 
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
@@ -300,8 +318,8 @@ const filteredClients = computed(() => {
   return clientStore.clients?.filter(c => c.spontaneous === false) || []
 })
 
-const mappedTimesheets = computed(() => {
-  return timesheetStore.timesheets.map((timesheet) => {
+const mappedTimesheets = computed((): MappedTimesheet[] => {
+  return timesheetStore.timesheets.map((timesheet: Timesheet) => {
     const client = timesheet.client || {
       id: timesheet.client_id,
       name: 'Inconnu',
@@ -326,15 +344,15 @@ const mappedTimesheets = computed(() => {
   })
 })
 
-const selectedTimesheet = computed(() => {
+const selectedTimesheet = computed((): MappedTimesheet | null => {
   if (!selectedClientId.value) return null
   const timesheet = mappedTimesheets.value.find(
-    (ts) => ts.client_id === selectedClientId.value
+    (ts: MappedTimesheet) => ts.client_id === selectedClientId.value
   ) || null
   return timesheet
 })
 
-const getEntryForDay = (timesheet: any, date: string): TimesheetEntry | null => {
+const getEntryForDay = (timesheet: MappedTimesheet | null, date: string): TimesheetEntry | null => {
   return timesheet?.entries?.find((entry: TimesheetEntry) => entry.date === date) || null
 }
 
@@ -344,7 +362,7 @@ const getDayTotal = (date: string): number => {
   return Number(entry?.hours) || 0
 }
 
-const recalculateTotalHours = (timesheet: any): number => {
+const recalculateTotalHours = (timesheet: MappedTimesheet | null): number => {
   if (!timesheet?.entries) return 0
   return timesheet.entries.reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
@@ -385,11 +403,11 @@ const updateTimesheetEntry = async (entry: TimesheetEntry) => {
         updatedTimesheet.entries.push(entry)
       }
       updatedTimesheet.total_hours = recalculateTotalHours(updatedTimesheet)
-      // Mettre à jour le store localement
-      timesheetStore.timesheets = timesheetStore.timesheets.map(ts =>
-        ts.id === updatedTimesheet.id ? updatedTimesheet : ts
-      )
+      // Supprimer la mise à jour directe du store pour éviter l'erreur de type
+      // timesheetStore.timesheets = timesheetStore.timesheets.map(ts => ts.id === updatedTimesheet.id ? updatedTimesheet : ts)
       toastStore.showToast('Entrée mise à jour avec succès !', 'success')
+      // Resynchroniser avec le backend
+      await fetchData()
     } else {
       toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
     }
