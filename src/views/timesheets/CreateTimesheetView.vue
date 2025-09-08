@@ -61,6 +61,7 @@
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
               <span class="text-xs sm:text-sm font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
             </div>
+            <!-- Je ne veux pas la mise à jour d'entré de feuille de temps ici, on va juste les renseigner et les prendre en compte lors de l'enregsitrer de la feuille de temps -->
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-50': day.isWeekend }">
               <TimesheetCell :date="day.date" :client-id="row.client_id || 0" :entry="getEntryForDay(rowIndex, day.date)" :hourly-rate="getClientHourlyRate(row.client_id)" @update="updateEntry" />
             </div>
@@ -72,7 +73,7 @@
             </div>
             <div class="row-actions flex justify-end items-center gap-0.5 sm:gap-1 dark:bg-gray-600 dark:text-white">
               <button @click="removeTimesheetRow(rowIndex)" class="remove-row-btn p-0.5 sm:p-1 bg-red-100 text-red-600 rounded-full hover:bg-red-200 transition-all" v-if="timesheetRows.length > 0" title="Supprimer la ligne">
-                <Trash2 class="w-3 sm:w-4 h-3 sm:h-4" />
+                <Trash2 class="w-2 sm:w-4 h-2 sm:h-4" />
               </button>
             </div>
           </div>
@@ -190,7 +191,7 @@ const handleClientSelection = (clientId: number) => {
   selectedClientId.value = clientId
   if (clientSelect.value && clientSelect.value.value !== clientId.toString()) {
     const $select = $(clientSelect.value)
-    $select.off('change.select2') // Désactiver temporairement l'événement pour éviter la récursivité
+    $select.off('change.select2')
     clientSelect.value.value = clientId.toString()
     $select.trigger('change.select2')
     $select.on('change.select2', function(e) {
@@ -216,7 +217,7 @@ const addTimesheetRowForClient = (clientId: number) => {
           date: day.date,
           description: '',
           hours: dailyHours,
-          hourly_rate: Number(client.hourly_rate) || 0, // Convertir en nombre
+          hourly_rate: Number(client.hourly_rate) || 0,
           total: dailyHours * (Number(client.hourly_rate) || 0),
           is_billable: true,
           status: 'draft',
@@ -269,11 +270,11 @@ const getClientName = (clientId: number): string | undefined => {
   return clientsStore.clients.find(c => c.id === clientId)?.name
 }
 
-const updateEntry = async (entryData: TimesheetEntry) => {
+const updateEntry = (entryData: TimesheetEntry) => {
   const rowIndex = timesheetRows.value.findIndex(row => row.client_id === entryData.client_id)
-  if (rowIndex > -1) timesheetRows.value[rowIndex].entries[entryData.date] = entryData
-  await timesheetsStore.saveEntry(entryData)
-  await fetchData()
+  if (rowIndex > -1) {
+    timesheetRows.value[rowIndex].entries[entryData.date] = entryData
+  }
 }
 
 const saveWeek = async () => {
@@ -308,10 +309,25 @@ const saveWeek = async () => {
 }
 
 const copyPreviousWeek = async () => {
-  const previousWeek = subWeeks(timesheetsStore.currentWeekStart, 1)
-  await timesheetsStore.copyWeek(previousWeek)
-  showCopyModal.value = false
-  await fetchData()
+  const sourceWeek = subWeeks(timesheetsStore.currentWeekStart, 1);
+  const targetWeek = timesheetsStore.currentWeekStart;
+  const clientId = selectedClientId.value; // Make sure this is set
+  
+  if (!clientId) {
+    toastStore.showToast('Veuillez sélectionner un client', 'error');
+    return;
+  }
+
+  const success = await timesheetsStore.copyWeek(sourceWeek, targetWeek, clientId);
+  if (success) {
+    showCopyModal.value = false;
+    await fetchData();
+  }
+  //Aucune feuille de temps trouvée pour la semaine source
+  else {
+    toastStore.showToast('Aucune feuille de temps trouvée pour la semaine source', 'error');
+    showCopyModal.value = false;
+  }
 }
 
 const fetchData = async () => {

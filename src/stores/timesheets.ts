@@ -425,29 +425,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     }
   };
 
-  // const copyWeek = async (sourceWeek: Date) => {
-  //   saving.value = true;
-  //   setError(null);
-  //   try {
-  //     const payload = {
-  //       source_week: format(sourceWeek, 'yyyy-MM-dd'),
-  //       target_week: format(currentWeekStart.value, 'yyyy-MM-dd'),
-  //     };
-  //     const response = await api.post('/timesheets/copy', payload);
-  //     await fetchTimesheets({
-  //       date_from: format(currentWeekStart.value, 'yyyy-MM-dd'),
-  //       date_to: format(currentWeekEnd.value, 'yyyy-MM-dd'),
-  //     });
-  //     return response.data;
-  //   } catch (err: any) {
-  //     setError(err.response?.data?.message || 'Erreur lors de la copie de la semaine');
-  //     console.error('copyWeek error:', err);
-  //     return null;
-  //   } finally {
-  //     saving.value = false;
-  //   }
-  // };
-
   const deleteEntry = async (entryId: number) => {
     try {
       const entry = timesheets.value.flatMap(t => t.entries || []).find(e => e.id === entryId);
@@ -537,7 +514,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         recalculateTimesheet(timesheet);
         return invoice;
       }
-      setError('Aucune facture retournée par le serveur');
       return null;
     } catch (err: any) {
       if (err.response?.status === 422 && err.response?.data?.errors) {

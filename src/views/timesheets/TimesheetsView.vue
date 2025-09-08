@@ -441,37 +441,41 @@ const deleteTimesheet = async (timesheet: { id: number }) => {
 }
 
 const generateInvoice = async (timesheet: { id: number; invoiced: boolean }) => {
-  if (!timesheet?.id) {
-    timesheetStore.error = 'Aucune feuille de temps sélectionnée'
-    toastStore.showToast(timesheetStore.error || 'Aucune feuille de temps sélectionnée', 'error')
-    return
-  }
-  if (timesheet.invoiced) {
-    toastStore.showToast(timesheetStore.error || 'Une facture a déjà été générée pour cette feuille de temps.', 'error')
-    return
-  }
-  if (confirm('Générer une facture pour cette feuille de temps ?')) {
-    try {
-      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false)
-      if (invoice && invoice.id) {
-        toastStore.showToast('Facture générée avec succès !', 'success')
-        await fetchData()
-      } else {
-        toastStore.showToast(timesheetStore.error || 'Échec de la génération de la facture', 'error')
-      }
-    } catch (error: any) {
-      if (error.response?.status === 422 && error.response?.data?.errors) {
-        const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation'
-        toastStore.showToast(timesheetStore.error || errorMessage, 'error')
-        timesheetStore.error = errorMessage
-      } else {
-        toastStore.showToast(timesheetStore.error || 'Une erreur est survenue lors de la génération de la facture', 'error')
-        timesheetStore.error = 'Une erreur inattendue est survenue'
-        console.error('Erreur generateInvoice:', error)
-      }
+    if (!timesheet?.id) {
+        timesheetStore.error = 'Aucune feuille de temps sélectionnée';
+        toastStore.showToast(timesheetStore.error || 'Aucune feuille de temps sélectionnée', 'error');
+        return;
     }
-  }
-}
+    if (timesheet.invoiced) {
+        toastStore.showToast(timesheetStore.error || 'Une facture a déjà été générée pour cette feuille de temps.', 'error');
+        return;
+    }
+    if (confirm('Générer une facture pour cette feuille de temps ?')) {
+        try {
+            const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false);
+            if (invoice && invoice.id) {
+                toastStore.showToast('Facture générée avec succès !', 'success');
+                await fetchData(); // Rafraîchir les données
+                // Optionnel : Proposer le téléchargement du PDF
+                if (confirm('Télécharger le PDF de la facture ?')) {
+                    await timesheetStore.generateTimesheetInvoice(timesheet.id, true);
+                }
+            } else {
+                toastStore.showToast(timesheetStore.error || 'Échec de la génération de la facture', 'error');
+            }
+        } catch (error: any) {
+            if (error.response?.status === 422 && error.response?.data?.errors) {
+                const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation';
+                toastStore.showToast(timesheetStore.error || errorMessage, 'error');
+                timesheetStore.error = errorMessage;
+            } else {
+                toastStore.showToast(timesheetStore.error || 'Une erreur est survenue lors de la génération de la facture', 'error');
+                timesheetStore.error = 'Une erreur inattendue est survenue';
+                console.error('Erreur generateInvoice:', error);
+            }
+        }
+    }
+};
 
 const handleClientSelection = async (clientId: number) => {
   if (!isNaN(clientId)) {

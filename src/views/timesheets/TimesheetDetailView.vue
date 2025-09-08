@@ -92,7 +92,7 @@
             <button @click="$router.push('/timesheets')" class="px-5 py-2.5 text-sm font-semibold text-gray-800 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors duration-200">Retour</button>
             <!-- <button @click="editTimesheet" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-700 hover:bg-blue-800 rounded-lg shadow-sm transition-colors duration-200">Modifier</button> -->
             <button v-if="!timesheet.invoiced && timesheet.is_billable" @click="generateInvoice" class="px-5 py-2.5 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 rounded-lg shadow-sm transition-colors duration-200">Facturer</button>
-            <!-- <button v-if="timesheet.invoiced" @click="downloadPDF" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors duration-200">Télécharger facture</button> -->
+            <button v-if="timesheet.invoiced" @click="downloadPDF" class="px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition-colors duration-200">Télécharger facture</button>
           </div>
         </div>
       </div>
@@ -105,6 +105,7 @@ import { ref, onMounted } from 'vue'
 import { useRoute } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useToastStore } from '../../stores/toast'
+import { api } from '../../services/api'
 /* import { api } from '../../services/api' */
 
 /* const router = useRouter() */
@@ -174,21 +175,16 @@ const getStatusLabel = (status: string) => {
   return labels[status as keyof typeof labels] || status
 }
 
-/* const editTimesheet = () => {
-  router.push(`/timesheets/${timesheet.value.id}/edit`)
-} */
-
 const generateInvoice = async () => {
   if (confirm('Générer une facture pour cette feuille de temps ?')) {
     try {
       const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.value.id, false)
       if (invoice && invoice.id) {
-        timesheet.value.invoiced = true // Mettre à jour localement
+        timesheet.value.invoiced = true   
         toastStore.showToast('Facture générée avec succès !', 'success')
-        await timesheetStore.fetchTimesheet(timesheet.value.id) // Rafraîchir les données
+        await timesheetStore.fetchTimesheet(timesheet.value.id)   
       } else {
-        toastStore.showToast('Facture générée avec succès !', 'success')
-        //toastStore.showToast('Échec de la génération de la facture', 'error')
+        toastStore.showToast('Échec de la génération de la facture', 'error')
       }
 
     } catch (err) {
@@ -197,32 +193,67 @@ const generateInvoice = async () => {
   }
 }
 
-/* const downloadPDF = async () => {
+const downloadPDF = async () => {
   try {
-    const response = await api.get(`/timesheets/${timesheet.value.id}/invoice`, {
-      responseType: 'json',
-    })
-    const invoice = response.data.data
-    if (!invoice || !invoice.id) {
-      throw new Error('Aucune facture associée trouvée')
+    // Vérifier si une facture est associée (via timesheet.invoiced)
+    if (!timesheet.value.invoiced) {
+      toastStore.showToast('Aucune facture générée pour ce timesheet', 'error');
+      return;
     }
 
+    // Récupérer l'ID de la facture (via la relation ou une API dédiée si nécessaire)
+    const response = await api.get(`/timesheets/${timesheet.value.id}/invoice`, {
+      responseType: 'json',
+    });
+    const invoice = response.data.data;
+    if (!invoice || !invoice.id) {
+      throw new Error('Aucune facture associée trouvée');
+    }
+
+    // Télécharger le PDF
     const pdfResponse = await api.get(`/timesheets/invoice/${invoice.id}/download`, {
       responseType: 'blob',
-    })
-    const url = window.URL.createObjectURL(new Blob([pdfResponse.data]))
-    const link = document.createElement('a')
-    link.href = url
-    link.setAttribute('download', `invoice_${invoice.invoice_number || invoice.id}.pdf`)
-    document.body.appendChild(link)
-    link.click()
-    link.remove()
-    toastStore.showToast('Téléchargement de la facture réussi !', 'success')
+    });
+    const url = window.URL.createObjectURL(new Blob([pdfResponse.data]));
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `invoice_${invoice.invoice_number || invoice.id}.pdf`);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    toastStore.showToast('Téléchargement de la facture réussi !', 'success');
   } catch (err: any) {
-    console.error('Erreur lors du téléchargement:', err)
-    toastStore.showToast(`Échec du téléchargement de la facture: ${err.message || 'Erreur inconnue'}`, 'error')
+    console.error('Erreur lors du téléchargement:', err);
+    toastStore.showToast(`Échec du téléchargement de la facture: ${err.response?.data?.message || err.message || 'Erreur inconnue'}`, 'error');
   }
-} */
+};
+
+// const downloadPDF = async () => {
+//   try {
+//     const response = await api.get(`/timesheets/${timesheet.value.id}/invoice`, {
+//       responseType: 'json',
+//     })
+//     const invoice = response.data.data
+//     if (!invoice || !invoice.id) {
+//       throw new Error('Aucune facture associée trouvée')
+//     }
+
+//     const pdfResponse = await api.get(`/timesheets/invoice/${invoice.id}/download`, {
+//       responseType: 'blob',
+//     })
+//     const url = window.URL.createObjectURL(new Blob([pdfResponse.data]))
+//     const link = document.createElement('a')
+//     link.href = url
+//     link.setAttribute('download', `invoice_${invoice.invoice_number || invoice.id}.pdf`)
+//     document.body.appendChild(link)
+//     link.click()
+//     link.remove()
+//     toastStore.showToast('Téléchargement de la facture réussi !', 'success')
+//   } catch (err: any) {
+//     console.error('Erreur lors du téléchargement:', err)
+//     toastStore.showToast(`Échec du téléchargement de la facture: ${err.message || 'Erreur inconnue'}`, 'error')
+//   }
+// } 
 </script>
 
 <style scoped>

@@ -40,36 +40,6 @@ export interface User {
   company_detail?: any;
 }
 
-/* export interface User {
-  id: number;
-  first_name: string;
-  last_name: string;
-  email: string;
-  accountant_email?: string;
-  roles: (string | Role)[];
-  permissions: string[];
-  is_active: boolean;
-  dashboard_preferences?: {
-    widgets: string[];
-    theme: 'light' | 'dark';
-    language: 'fr' | 'en';
-    time_format?: '12h' | '24h';
-    date_format?: 'DD/MM/YYYY' | 'MM/DD/YYYY';
-    currency?: string;
-    notifications?: boolean;
-  } & {
-    [key: string]: any;
-  };
-  created_at: string;
-  updated_at: string;
-  phone?: string;
-  hourly_rate?: number;
-  avatar?: string;
-  password?: string;
-  role?: string;
-  company_detail?: any;
-} */
-
 export const useUserStore = defineStore('users', () => {
   const authStore = useAuthStore();
   const users = ref<User[]>([]);
@@ -126,7 +96,7 @@ export const useUserStore = defineStore('users', () => {
       };
       if (authStore.user && authStore.user.id === id) {
         currentUser.value = user;
-        authStore.user = user; // Synchronisation
+        authStore.user = user;
       }
   
       return user;
