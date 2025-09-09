@@ -311,22 +311,51 @@ const saveWeek = async () => {
 const copyPreviousWeek = async () => {
   const sourceWeek = subWeeks(timesheetsStore.currentWeekStart, 1);
   const targetWeek = timesheetsStore.currentWeekStart;
-  const clientId = selectedClientId.value; // Make sure this is set
-  
+  const clientId = selectedClientId.value;
+
   if (!clientId) {
     toastStore.showToast('Veuillez sélectionner un client', 'error');
     return;
   }
 
-  const success = await timesheetsStore.copyWeek(sourceWeek, targetWeek, clientId);
-  if (success) {
+  try {
+    const copiedData = await timesheetsStore.copyWeek(sourceWeek, targetWeek, clientId);
+    if (copiedData && copiedData.entries && copiedData.entries.length > 0) {
+      // Mettre à jour timesheetRows avec les données copiées
+      const row: TimesheetRow = { client_id: clientId, entries: {} };
+      timesheetsStore.weekDays.forEach(day => {
+        const entry = copiedData.entries.find(e => e.date === day.date) || {
+          client_id: clientId,
+          date: day.date,
+          hours: 0,
+          hourly_rate: getClientHourlyRate(clientId),
+          total: 0,
+          is_billable: true,
+          status: 'draft',
+          start_time: '09:00',
+          end_time: '17:00'
+        };
+        row.entries[day.date] = entry;
+      });
+
+      // Remplacer ou ajouter la ligne pour ce client
+      const existingRowIndex = timesheetRows.value.findIndex(row => row.client_id === clientId);
+      if (existingRowIndex > -1) {
+        timesheetRows.value[existingRowIndex] = row;
+      } else {
+        timesheetRows.value.push(row);
+      }
+
+      showCopyModal.value = false;
+      toastStore.showToast('Semaine copiée avec succès !', 'success');
+    } else {
+      toastStore.showToast('Aucune feuille de temps trouvée pour la semaine source', 'error');
+      showCopyModal.value = false;
+    }
+  } catch (error) {
+    toastStore.showToast('Une erreur est survenue lors de la copie de la semaine', 'error');
     showCopyModal.value = false;
-    await fetchData();
-  }
-  //Aucune feuille de temps trouvée pour la semaine source
-  else {
-    toastStore.showToast('Aucune feuille de temps trouvée pour la semaine source', 'error');
-    showCopyModal.value = false;
+    console.error('Copy week error:', error);
   }
 }
 

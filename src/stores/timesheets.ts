@@ -399,7 +399,7 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     }
   };
 
-  const copyWeek = async (sourceWeek: Date, targetWeek: Date, clientId: number): Promise<boolean> => {
+  const copyWeek = async (sourceWeek: Date, targetWeek: Date, clientId: number): Promise<{ entries: TimesheetEntry[] } | null> => {
     loading.value = true;
     setError(null);
     try {
@@ -408,18 +408,27 @@ export const useTimesheetStore = defineStore('timesheets', () => {
         to_date: format(targetWeek, 'yyyy-MM-dd'),
       };
       const response = await api.post(`/timesheets/copy/${clientId}`, payload);
-      if (response.data) {
-        await fetchTimesheets({
-          date_from: format(currentWeekStart.value, 'yyyy-MM-dd'),
-          date_to: format(currentWeekEnd.value, 'yyyy-MM-dd'),
-        });
-        return true;
+      if (response.data && response.data.entries) {
+        // Extract just the entries from the timesheet
+        const entries = response.data.entries.flatMap((timesheet: any) => 
+          timesheet.entries.map((entry: any) => ({
+            ...entry,
+            client_id: timesheet.client_id,
+            hourly_rate: Number(entry.hourly_rate) || 0,
+            hours: Number(entry.hours) || 0,
+            total: (Number(entry.hours) || 0) * (Number(entry.hourly_rate) || 0),
+            is_billable: entry.is_billable ?? true,
+            status: entry.status || 'draft'
+          }))
+        );
+        return { entries };
       }
-      return false;
+      return null;
     } catch (err: any) {
-      setError(err.response?.data?.message || 'Erreur lors de la copie de la semaine');
-      console.error('copyWeek error:', err);
-      return false;
+      const errorMessage = err.response?.data?.message || 'Erreur lors de la copie de la semaine';
+      setError(errorMessage);
+      console.error('copyWeek error:', err.response?.status, errorMessage);
+      return null;
     } finally {
       loading.value = false;
     }
