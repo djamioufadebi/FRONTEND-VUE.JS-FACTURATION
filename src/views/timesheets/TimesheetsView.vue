@@ -453,9 +453,11 @@ const generateInvoice = async (timesheet: { id: number; invoiced: boolean }) => 
     if (confirm('Générer une facture pour cette feuille de temps ?')) {
         try {
             const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false);
+
+            alert(invoice);
             if (invoice && invoice.id) {
                 toastStore.showToast('Facture générée avec succès !', 'success');
-                await fetchData(); // Rafraîchir les données
+                await fetchData();
                 // Optionnel : Proposer le téléchargement du PDF
                 if (confirm('Télécharger le PDF de la facture ?')) {
                     await timesheetStore.generateTimesheetInvoice(timesheet.id, true);

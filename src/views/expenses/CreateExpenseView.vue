@@ -2,12 +2,14 @@
   <div class="min-h-screen bg-gray-50 p-2 sm:p-6 lg:p-8">
     <div class="max-w-10xl mx-auto">
       <CreateExpenseHeader
+        :show-camera-modal="showCameraModal"
         @update:show-camera-modal="handleCameraModalUpdate"
       />
       <div
-        class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl">
+        class="bg-white rounded-xl shadow-lg overflow-hidden border border-gray-100 transition-all duration-300 hover:shadow-xl"
+      >
         <div class="p-2 sm:p-6">
-          <ModeSelector v-model:mode="mode" class="mb-4" />
+          <ModeSelector v-model:mode="mode" @update:show-camera-modal="showCameraModal = $event.showCameraModal" class="mb-4" />
           <form @submit.prevent="handleSubmit" class="space-y-6">
             <UploadSection
               :mode="mode"
@@ -65,6 +67,7 @@ const form = ref({
   status: expenseStore.formData.status,
   notes: expenseStore.formData.notes,
 });
+const showCameraModal = ref(false);
 
 watch(
   form,
@@ -208,8 +211,6 @@ const removePicture = () => {
   expenseStore.formData.invoice_date = new Date().toISOString().split("T")[0];
   expenseStore.formData.description = "";
 };
-
-const showCameraModal = ref(false);
 
 onMounted(() => {
   if (route.query.description)
