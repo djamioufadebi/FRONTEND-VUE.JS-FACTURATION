@@ -221,7 +221,7 @@ const stopVideoStream = () => {
 const openCamera = async () => {
   try {
     // Vérification des permissions avant ouverture
-    const stream = await navigator.mediaDevices.getUserMedia({
+    await navigator.mediaDevices.getUserMedia({
       video: { facingMode: "environment" },
     });
     stopVideoStream(); // Arrêter immédiatement (juste pour vérif)

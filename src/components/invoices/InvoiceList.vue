@@ -439,10 +439,6 @@ const handleKeydown = (event: KeyboardEvent) => {
   }
 };
 
-const filteredClients = computed(() => {
-  return clientsStore.clients?.filter(c => c.spontaneous === false) || []
-})
-
 const handleNormalInvoice = async (invoiceData: any) => {
   try {
     await invoicesStore.createAutomaticInvoice(invoiceData);
