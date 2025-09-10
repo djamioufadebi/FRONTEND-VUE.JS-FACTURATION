@@ -18,7 +18,7 @@
                     Facture Automatique
                   </DialogTitle>
                   <p class="modal-description">
-                    Génération de facture automatique basée sur l'horaire et le taux horaire du client
+                    Génération de facture automatique basée sur l'horaire hebdomadaire de travail et le taux horaire du client
                   </p>
                 </div>
                 <button type="button" @click="$emit('close')" class="modal-close" :disabled="saving">
@@ -52,14 +52,14 @@
                         @change="updateClientPreview"
                       >
                         <option value="">Sélectionner un client</option>
-                        <option v-for="client in clientsStore.clients" :key="client.id" :value="client.id.toString()">
+                        <option v-for="client in filteredClients" :key="client.id" :value="client.id.toString()">
                           {{ client.name }}
                         </option>
                       </select>
                     </div>
                     <button
                       type="button"
-                      class="btn btn-outline btn-sm self-end mb-2 ml-3"
+                      class="btn btn-outline btn-sm self-end mb-2 ml-3 bg-blue-500"
                       @click="showNewClientForm = true"
                       :disabled="saving || clientsLoading"
                     >
@@ -129,16 +129,16 @@
                 </div>
 
                 <div class="form-section" v-if="form.client_id && selectedClient && isInvoiceValid">
-                  <h4 class="section-title">Détails de la facture</h4>
-                  <div class="grid grid-cols-2 gap-4">
+                   <h4 class="section-title">Détails de la facture</h4>
+                 <div class="grid grid-cols-2 gap-4">
                     <div class="form-group">
                       <label class="form-label">Date de facture</label>
                       <input v-model="form.invoice_date" type="date" class="form-input" :disabled="saving" />
                     </div>
-                    <div class="form-group">
+                     <!--<div class="form-group">
                       <label class="form-label">Date d'échéance</label>
                       <input v-model="form.due_date" type="date" class="form-input" :disabled="saving" />
-                    </div>
+                    </div>-->
                     <div class="form-group">
                       <label class="form-label">Fréquence</label>
                       <select v-model="form.frequency" class="form-select" :disabled="saving">
@@ -146,7 +146,7 @@
                         <option value="weekly">Hebdomadaire</option>
                       </select>
                     </div>
-                  </div>
+                  </div> 
 
                   <div class="form-section mt-4">
                     <div class="tax-options">
@@ -223,6 +223,7 @@ import { useToastStore } from '../../stores/toast'
 
 const toastStore = useToastStore()
 
+
 interface Client {
   id: number
   name: string
@@ -265,6 +266,11 @@ const showNewClientForm = ref(false)
 const selectedClient = ref<Client | null>(null)
 const error = ref<string>('')
 
+
+const filteredClients = computed(() => {
+  return clientsStore.clients?.filter(c => c.spontaneous === false) || []
+})
+
 const form = reactive({
   client_id: '',
   invoice_date: format(new Date(), 'yyyy-MM-dd'),
@@ -274,6 +280,7 @@ const form = reactive({
   include_taxes: true,
   lines: [] as InvoiceItem[]
 })
+
 
 const newClient = reactive({
   name: '',
@@ -310,25 +317,6 @@ const taxes = computed(() => {
     total_ttc: result.total // Aligner avec total_ttc+
   }
 })
-
-// Directive personnalisée pour Select2
-// const initSelect2 = {
-//   mounted(el: HTMLSelectElement) {
-//     $(el).select2({
-//       placeholder: "Rechercher un client",
-//       allowClear: true,
-//       width: '100%'
-//     }).on('change', () => {
-//       el.dispatchEvent(new Event('change'))
-//     })
-//   },
-//   updated(el: HTMLSelectElement) {
-//     $(el).trigger('change.select2')
-//   },
-//   unmounted(el: HTMLSelectElement) {
-//     $(el).select2('destroy')
-//   }
-// }
 
 const total = computed(() => taxes.value.total_ttc || 0) 
 

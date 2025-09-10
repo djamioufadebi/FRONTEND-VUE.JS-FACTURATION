@@ -61,7 +61,6 @@
             <div class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500">
               <span class="text-xs sm:text-sm font-medium text-gray-900">{{ getClientName(row.client_id || 0) }}</span>
             </div>
-            <!-- Je ne veux pas la mise à jour d'entré de feuille de temps ici, on va juste les renseigner et les prendre en compte lors de l'enregsitrer de la feuille de temps -->
             <div v-for="day in timesheetsStore.weekDays" :key="day.date" class="day-column p-0.5 sm:p-1 border-r border-gray-200 dark:border-gray-500" :class="{ 'bg-gray-50': day.isWeekend }">
               <TimesheetCell :date="day.date" :client-id="row.client_id || 0" :entry="getEntryForDay(rowIndex, day.date)" :hourly-rate="getClientHourlyRate(row.client_id)" @update="updateEntry" />
             </div>
@@ -97,6 +96,9 @@
         ></textarea>
       </div>
       <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
+                    <!-- Je veux mettre en place la fonctionnalité de copie de la feuille de temps de la semaine précedent d'un client vers une autre semaine (semaine actuelle) pour gagner du temps.
+                     Aide-moi à bien le mettre en place  -->
+
         <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
           <i class="fas fa-copy"></i>
           <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
@@ -411,7 +413,7 @@ const initializeSelect2 = () => {
     $select.select2({
       placeholder: "Rechercher un client",
       allowClear: true,
-      width: '100%'
+      width: '50%'
     }).on('change', function(e) {
       const clientId = parseInt(e.target.value)
       if (clientId) handleClientSelection(clientId)

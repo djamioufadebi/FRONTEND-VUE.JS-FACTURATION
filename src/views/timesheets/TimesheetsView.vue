@@ -1,11 +1,6 @@
 <template>
-  <div class="space-y-6">
-    <div v-if="timesheetStore.loading" class="text-center py-2 text-blue-600">
-      Chargement en cours...
-    </div>
-    <div v-if="timesheetStore.error" class="text-center py-2 text-red-500">
-      {{ timesheetStore.error }}
-    </div>
+  <div class="space-y-3">
+
     <TimesheetStats
       :total-hours="timesheetStore.totalHoursThisWeek"
       :total-billable-hours="timesheetStore.totalBillableHoursThisWeek"
