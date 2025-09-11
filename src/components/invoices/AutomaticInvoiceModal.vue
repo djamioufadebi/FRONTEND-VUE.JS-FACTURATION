@@ -46,7 +46,6 @@
                         v-model="form.client_id"
                         required
                         ref="clientSelect"
-                        v-select2
                         class="form-select"
                         :disabled="saving || clientsLoading"
                         @change="updateClientPreview"
@@ -477,6 +476,16 @@ const calculateDateTo = () => {
     ? format(addWeeks(date, 1), 'yyyy-MM-dd')
     : format(lastDayOfMonth(date), 'yyyy-MM-dd')
 }
+
+
+$("#client_id").select2({
+  placeholder: "Rechercher un client",
+      allowClear: true,
+      width: "100%",
+      dropdownParent: $("#client_id").closest(".relative"), 
+      theme: "default", 
+  });
+
 
 onMounted(async () => {
   try {

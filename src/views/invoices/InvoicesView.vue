@@ -23,11 +23,13 @@ import { useInvoiceStore } from '../../stores/invoices'
 import { useClientStore } from '../../stores/clients'
 import { useUserStore } from '../../stores/users'
 import type { Invoice } from '../../stores/invoices'
+import { useToastStore } from '../../stores/toast';
 import InvoiceList from '../../components/invoices/InvoiceList.vue'
 
 const invoiceStore = useInvoiceStore()
 const clientStore = useClientStore()
 const userStore = useUserStore()
+const toastStore = useToastStore();
 
 const filters = ref({
   search_query: '' as string | undefined,
@@ -57,6 +59,7 @@ const deleteInvoice = async (invoice: Invoice) => {
   if (confirm(`Êtes-vous sûr de vouloir supprimer la facture "${invoice.invoice_number}" ?`)) {
     await invoiceStore.deleteInvoice(invoice.id)
     await fetchInvoices()
+    toastStore.showToast('Facture supprimée avec succès', 'success')
   }
 }
 

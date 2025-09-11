@@ -61,6 +61,7 @@ const showEmailModal = ref(false);
 
 const invoice = computed(() => invoiceStore.currentInvoice);
 
+console.log(invoice.value);
 
 
 const isSpontaneous = computed(() => {
