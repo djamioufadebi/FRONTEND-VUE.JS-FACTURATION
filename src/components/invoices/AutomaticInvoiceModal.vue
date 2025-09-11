@@ -481,8 +481,7 @@ const calculateDateTo = () => {
 $("#client_id").select2({
   placeholder: "Rechercher un client",
       allowClear: true,
-      width: "100%",
-      dropdownParent: $("#client_id").closest(".relative"), 
+      width: "100%", 
       theme: "default", 
   });
 

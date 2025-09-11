@@ -86,7 +86,7 @@
       <div v-else class="mb-2 pt-2">
         <div class="min-w-full divide-y divide-gray-100">
           <div class="hidden sm:block">
-            <table class="min-w-full divide-y divide-gray-100">
+            <table class="min-w-full divide-y divide-gray-100 responsive">
               <thead
                 class="bg-gray-50 dark:text-white dark:hover:text-gray-300"
               >

@@ -86,7 +86,7 @@
                   {{ formatDate(week.end) }}
                 </td>
                 <td></td>
-                <td class="border border-gray-300 px-4 py-2 text-center font-semibold text-blue-600">
+                <td class="border border-gray-300 px-4 py-2 text-center font-semibold text-black-600">
                   {{ week.totalHours.toFixed(2) }}h
                 </td>
                 <td class="border border-gray-300 px-4 py-2 text-right text-gray-700">
@@ -106,25 +106,25 @@
         <div class="max-w-md ml-auto space-y-3">
           <div class="flex justify-between items-center py-2">
             <span class="text-gray-700 font-medium">Total heures :</span>
-            <span class="font-semibold text-blue-600">{{ totalHours.toFixed(2) }}h</span>
+            <span class="font-semibold text-black-600">{{ totalHours.toFixed(2) }}h</span>
           </div>
           <hr class="border-gray-300">
           <div class="flex justify-between items-center py-2">
             <span class="text-gray-700 font-medium">Sous-total (HT) :</span>
-            <span class="font-semibold">{{ formatCurrency(invoice.total_ht) }}</span>
+            <span class="font-semibold text-black-600">{{ formatCurrency(invoice.total_ht) }}</span>
           </div>
           <div class="flex justify-between items-center py-1 text-sm">
             <span class="text-gray-600">TPS (5.00%) :</span>
-            <span class="text-gray-700">{{ formatCurrency(Number(invoice.total_ht) * 0.05) }}</span>
+            <span class="text-gray-700 text-black-600">{{ formatCurrency(Number(invoice.total_ht) * 0.05) }}</span>
           </div>
           <div class="flex justify-between items-center py-1 text-sm">
             <span class="text-gray-600">TVQ (9.975%) :</span>
-            <span class="text-gray-700">{{ formatCurrency(Number(invoice.total_ht) * 0.09975) }}</span>
+            <span class="text-gray-700 text-black-600">{{ formatCurrency(Number(invoice.total_ht) * 0.09975) }}</span>
           </div>
           <hr class="border-gray-400">
-          <div class="flex justify-between items-center py-3 bg-blue-100 px-4 rounded-lg">
+          <div class="flex justify-between items-center py-3 bg-black-100 px-4 rounded-lg">
             <span class="text-lg font-bold text-gray-800">Total TTC :</span>
-            <span class="text-xl font-bold text-blue-700">{{ formatCurrency(invoice.total_ttc) }}</span>
+            <span class="text-xl font-bold text-black-700">{{ formatCurrency(invoice.total_ttc) }}</span>
           </div>
         </div>
       </div>
