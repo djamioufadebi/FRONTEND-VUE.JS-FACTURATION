@@ -165,9 +165,10 @@
                     :entry="getEntryForDay(selectedTimesheet, day.date)"
                     :timesheet-id="selectedTimesheet.id" 
                     :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
-                    :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'"
                     @update="updateTimesheetEntry"
                   />
+                  <!-- enlever d'abord readOnly -->
+                  <!--  :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'" -->
                 </div>
                 <div
                   class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white"

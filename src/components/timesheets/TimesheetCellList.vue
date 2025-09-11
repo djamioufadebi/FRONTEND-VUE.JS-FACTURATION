@@ -1,12 +1,13 @@
 <template>
   <div class="timesheet-cell relative min-h-[40px] p-1 border border-gray-200 bg-white rounded hover:bg-gray-50 transition-all duration-200 dark:bg-gray-800 dark:border-gray-600">
-    <div v-if="readOnly" class="entry-display flex items-center justify-center h-full">
+    <!-- <div v-if="readOnly" class="entry-display flex items-center justify-center h-full">-->
+    <!-- <div v-if="readOnly" class="entry-display flex items-center justify-center h-full">
       <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
         {{ entry?.hours || 0 }}h
         <span v-if="entry?.hours" class="ml-1 text-xs text-gray-400 dark:text-gray-500">(Facturé)</span>
       </span>
-    </div>
-    <div v-else-if="!isEditing" class="entry-display flex items-center justify-center h-full cursor-pointer" @click="startEditing">
+    </div>  -->
+    <div v-if="!isEditing" class="entry-display flex items-center justify-center h-full cursor-pointer" @click="startEditing">
       <span class="text-xs font-medium text-blue-600 dark:text-blue-400">{{ entry?.hours || 0 }}h</span>
     </div>
     <div v-else class="entry-form p-1 bg-gray-50 rounded space-y-1 dark:bg-gray-700">
@@ -40,7 +41,7 @@ interface Props {
   entry?: TimesheetEntry | null
   timesheetId: number
   hourlyRate?: number
-  readOnly?: boolean
+  // readOnly?: boolean
 }
 
 interface Emits {
@@ -97,9 +98,10 @@ const calculateTotal = () => {
 }
 
 const startEditing = () => {
-  if (!props.readOnly) {
-    isEditing.value = true
-  }
+  isEditing.value = true
+  // if (!props.readOnly) {
+  //   isEditing.value = true
+  // }
 }
 
 const handleUpdate = async () => {
