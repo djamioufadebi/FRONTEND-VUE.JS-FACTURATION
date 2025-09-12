@@ -431,7 +431,7 @@ const updateTimesheetEntry = async (timesheetId: number, entry: TimesheetEntry) 
     return
   }
   try {
-    const timesheet = selectedTimesheets.value.find(ts => ts.id === timesheetId)
+    //const timesheet = selectedTimesheets.value.find(ts => ts.id === timesheetId)
     // if (timesheet?.invoiced || timesheet?.status === 'invoiced') {
     //   toastStore.showToast('Modification après facturation enregistrée – Vérifiez l\'impact sur la facture.', 'warning')
     // }
