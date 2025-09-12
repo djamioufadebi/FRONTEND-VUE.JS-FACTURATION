@@ -1,14 +1,8 @@
 <template>
   <div class="timesheet-cell relative min-h-[40px] p-1 border border-gray-200 bg-white rounded hover:bg-gray-50 transition-all duration-200 dark:bg-gray-800 dark:border-gray-600">
-    <!-- <div v-if="readOnly" class="entry-display flex items-center justify-center h-full">-->
-    <!-- <div v-if="readOnly" class="entry-display flex items-center justify-center h-full">
-      <span class="text-xs font-medium text-gray-500 dark:text-gray-400">
-        {{ entry?.hours || 0 }}h
-        <span v-if="entry?.hours" class="ml-1 text-xs text-gray-400 dark:text-gray-500">(Facturé)</span>
-      </span>
-    </div>  -->
     <div v-if="!isEditing" class="entry-display flex items-center justify-center h-full cursor-pointer" @click="startEditing">
-      <span class="text-xs font-medium text-blue-600 dark:text-blue-400">{{ entry?.hours || 0 }}h</span>
+      <span class="text-xs font-medium text-blue-600 dark:text-blue-400">{{ (entry?.hours ?? 0) }}h</span>
+      <span v-if="isInvoiced && (entry?.hours ?? 0) > 0" class="ml-1 text-xs text-gray-400 dark:text-gray-500">(Facturé)</span>
     </div>
     <div v-else class="entry-form p-1 bg-gray-50 rounded space-y-1 dark:bg-gray-700">
       <div class="form-group">
@@ -41,7 +35,7 @@ interface Props {
   entry?: TimesheetEntry | null
   timesheetId: number
   hourlyRate?: number
-  // readOnly?: boolean
+  isInvoiced?: boolean
 }
 
 interface Emits {
@@ -98,15 +92,13 @@ const calculateTotal = () => {
 }
 
 const startEditing = () => {
-  isEditing.value = true
-  // if (!props.readOnly) {
-  //   isEditing.value = true
-  // }
+  isEditing.value = true 
 }
 
 const handleUpdate = async () => {
-  if (!form.client_id || form.hours! < 0 || form.hours! > 24) {
-    isEditing.value = false // Quitter le mode édition si invalide
+  const hours = form.hours ?? 0;
+  if (!form.client_id || hours < 0 || hours > 24) {
+    isEditing.value = false 
     return
   }
   calculateTotal()
@@ -115,7 +107,7 @@ const handleUpdate = async () => {
     const updatedEntry: TimesheetEntry = {
       client_id: form.client_id as number,
       date: form.date || props.date,
-      hours: form.hours as number,
+      hours: hours,
       hourly_rate: form.hourly_rate as number,
       total: form.total as number,
       is_billable: form.is_billable as boolean,
@@ -126,7 +118,7 @@ const handleUpdate = async () => {
       timesheet_id: form.timesheet_id as number
     }
     emit('update', updatedEntry)
-    isEditing.value = false // Quitter le mode édition après succès
+    isEditing.value = false 
   } catch (error) {
     console.error('Erreur lors de la mise à jour de l\'entrée:', error)
   } finally {

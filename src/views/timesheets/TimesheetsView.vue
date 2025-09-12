@@ -1,6 +1,5 @@
 <template>
   <div class="space-y-3">
-
     <TimesheetStats
       :total-hours="timesheetStore.totalHoursThisWeek"
       :total-billable-hours="timesheetStore.totalBillableHoursThisWeek"
@@ -63,7 +62,7 @@
           <select
             id="clientSelect"
             ref="clientSelect"
-            class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:text-white dark:border-gray-700"
+            class="w-full sm:w-[300px] px-2 sm:px-3 py-2 text-xs border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-blue-500 transition-all dark:bg-gray-600 dark:border-gray-700 dark:text-white"
           >
             <option value="" disabled>Sélectionner un client</option>
             <option
@@ -83,10 +82,10 @@
             <span class="ml-2 text-gray-600 dark:text-gray-300">Chargement...</span>
           </div>
         </div>
-        <div v-else-if="!selectedClientId || !selectedTimesheet" class="card-body p-0 text-center">
+        <div v-else-if="!selectedClientId || !selectedTimesheets.length" class="card-body p-0 text-center">
           <ClockIcon class="mx-auto h-12 w-12 text-gray-400" />
           <p class="mt-2 text-lg text-gray-900 dark:text-white">
-            {{ selectedClientId ? "Aucune feuille de temps pour ce client" : "Sélectionnez un client" }}
+            {{ selectedClientId ? "Aucune feuille de temps pour ce client dans cette semaine" : "Sélectionnez un client" }}
           </p>
           <p v-if="!selectedClientId" class="text-gray-500 dark:text-gray-400">
             Choisissez un client pour afficher sa feuille de temps
@@ -101,7 +100,7 @@
           </button>
         </div>
         <div v-else class="overflow-x-auto">
-          <div v-if="selectedTimesheet" class="timesheet-grid">
+          <div class="timesheet-grid">
             <div
               class="grid-header-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pb-1 sm:pb-2 border-b-2 border-gray-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
             >
@@ -134,7 +133,7 @@
                 Actions
               </div>
             </div>
-            <transition
+            <transition-group
               enter-active-class="transition ease-out duration-200"
               enter-from-class="transform opacity-0 scale-95"
               enter-to-class="transform opacity-100 scale-100"
@@ -143,14 +142,15 @@
               leave-to-class="transform opacity-0 scale-95"
             >
               <div
-                v-if="selectedTimesheet"
+                v-for="timesheet in selectedTimesheets"
+                :key="timesheet.id"
                 class="timesheet-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 py-1 sm:py-2 border-b border-gray-100 hover:bg-gray-50 transition-colors duration-200 dark:bg-gray-600 dark:text-white dark:border-gray-700"
               >
                 <div
                   class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
                 >
                   <span class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                    {{ selectedTimesheet.client.name || 'Inconnu' }}
+                    {{ timesheet.client.name || 'Inconnu' }} (N°: {{ timesheet.id }})
                   </span>
                 </div>
                 <div
@@ -161,27 +161,25 @@
                 >
                   <TimesheetCellList
                     :date="day.date"
-                    :client-id="selectedTimesheet.client_id"
-                    :entry="getEntryForDay(selectedTimesheet, day.date)"
-                    :timesheet-id="selectedTimesheet.id" 
-                    :hourly-rate="Number(selectedTimesheet.client.hourly_rate) || 0"
-                    @update="updateTimesheetEntry"
+                    :client-id="timesheet.client_id"
+                    :entry="getEntryForDay(timesheet, day.date)"
+                    :timesheet-id="timesheet.id"
+                    :hourly-rate="Number(timesheet.client.hourly_rate) || 0"
+                    :is-invoiced="timesheet.invoiced || timesheet.status === 'invoiced'"
+                    @update="entry => updateTimesheetEntry(timesheet.id, entry)"
                   />
-                  <!-- enlever d'abord readOnly -->
-                  <!--  :read-only="selectedTimesheet.invoiced || selectedTimesheet.status === 'invoiced'" -->
                 </div>
                 <div
                   class="total-column p-1 sm:p-2 text-center border-r border-gray-200 dark:border-gray-500 dark:bg-gray-600 dark:text-white"
                 >
                   <div class="row-total space-y-0.5 sm:space-y-1">
-                    <!-- Total heures est la somme des heures des entrées de la fiche de temps -->
                     <div class="total-hours text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
-                      {{ recalculateTotalHours(selectedTimesheet) }}h
+                      {{ recalculateTotalHours(timesheet) }}h
                     </div>
                     <div
                       class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
                     >
-                      {{ formatCurrency(selectedTimesheet.is_billable ? Number(selectedTimesheet.total_amount) || 0 : 0) }}
+                      {{ formatCurrency(timesheet.is_billable ? Number(timesheet.total_amount) || 0 : 0) }}
                     </div>
                   </div>
                 </div>
@@ -191,17 +189,17 @@
                     { 
                       label: 'Voir', 
                       type: 'router-link', 
-                      to: `/timesheets/${selectedTimesheet.id}/show` 
+                      to: `/timesheets/${timesheet.id}/show` 
                     },
                     { 
                       label: 'Supprimer', 
-                      action: () => deleteTimesheet(selectedTimesheet!), 
+                      action: () => deleteTimesheet(timesheet), 
                       colorClass: 'text-red-600' 
                     },
-                    ...(selectedTimesheet.status !== 'invoiced' && selectedTimesheet.is_billable && !selectedTimesheet.invoiced
+                    ...(timesheet.status !== 'invoiced' && timesheet.is_billable && !timesheet.invoiced
                       ? [{ 
                           label: 'Facturer', 
-                          action: () => generateInvoice(selectedTimesheet!), 
+                          action: () => generateInvoice(timesheet), 
                           colorClass: 'text-green-600' 
                         }]
                       : [])
@@ -209,7 +207,7 @@
                   class="w-28"
                 />
               </div>
-            </transition>
+            </transition-group>
             <div
               class="weekly-totals-row grid grid-cols-[1fr,repeat(7,minmax(50px,1fr)),minmax(80px,1fr),minmax(80px,1fr)] sm:grid-cols-[1fr,repeat(7,minmax(80px,1fr)),minmax(100px,1fr),minmax(100px,1fr)] md:grid-cols-[1fr,repeat(7,minmax(100px,1fr)),minmax(120px,1fr),minmax(120px,1fr)] gap-0 pt-1 sm:pt-2 border-t-2 border-gray-300 bg-gray-50 rounded-b-lg dark:bg-gray-700 dark:border-gray-600 dark:text-white"
             >
@@ -232,7 +230,11 @@
               </div>
               <div
                 class="total-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
-              ></div>
+              >
+                <div class="weekly-total text-xs sm:text-sm font-bold text-gray-900 dark:text-white">
+                  {{ weeklyTotalHours }}h
+                </div>
+              </div>
               <div
                 class="actions-column p-1 sm:p-2 text-center dark:bg-gray-700 dark:text-white"
               ></div>
@@ -246,8 +248,8 @@
         :clients="clientStore.clients"
         @close="showQuickInvoiceModal = false"
       />
+    </div>
   </div>
-</div>
 </template>
 
 <script setup lang="ts">
@@ -262,9 +264,8 @@ import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
 import { useToastStore } from '../../stores/toast'
 import type { TimesheetEntry, Timesheet } from '../../stores/timesheets'
-import { format } from 'date-fns'
+import { format, isWithinInterval } from 'date-fns'
 
-// Import des interfaces nécessaires
 interface MappedTimesheet {
   id: number
   date: string
@@ -340,28 +341,69 @@ const mappedTimesheets = computed((): MappedTimesheet[] => {
   })
 })
 
-const selectedTimesheet = computed((): MappedTimesheet | null => {
-  if (!selectedClientId.value) return null
-  const timesheet = mappedTimesheets.value.find(
-    (ts: MappedTimesheet) => ts.client_id === selectedClientId.value
-  ) || null
-  return timesheet
+const selectedTimesheets = computed((): MappedTimesheet[] => {
+  if (!selectedClientId.value) return []
+  return mappedTimesheets.value.filter(
+    (ts: MappedTimesheet) =>
+      ts.client_id === selectedClientId.value &&
+      (isWithinInterval(new Date(ts.date), {
+        start: timesheetStore.currentWeekStart,
+        end: timesheetStore.currentWeekEnd,
+      }) ||
+        ts.entries.some(entry =>
+          isWithinInterval(new Date(entry.date), {
+            start: timesheetStore.currentWeekStart,
+            end: timesheetStore.currentWeekEnd,
+          })
+        ))
+  )
 })
 
-const getEntryForDay = (timesheet: MappedTimesheet | null, date: string): TimesheetEntry | null => {
-  return timesheet?.entries?.find((entry: TimesheetEntry) => entry.date === date) || null
+//on ne doit pas avoir plusieurs entrées pour la même date
+const getEntryForDay = (timesheet: MappedTimesheet, date: string): TimesheetEntry | null => {
+  const entries = timesheet.entries?.filter(entry => entry.date === date) || []
+  if (entries.length === 0) return null
+  if (entries.length > 1) {
+    //toastStore.showToast(`Plusieurs entrées trouvées pour ${date}. Affichage de la somme des heures.`, 'warning')
+    return {
+      id: entries[0].id, 
+      timesheet_id: timesheet.id,
+      client_id: timesheet.client_id,
+      date,
+      hours: entries.reduce((sum, entry) => sum + (Number(entry.hours) || 0), 0),
+      hourly_rate: Number(timesheet.client.hourly_rate) || 0,
+      total: entries.reduce((sum, entry) => sum + (Number(entry.total) || 0), 0),
+      is_billable: entries.every(e => e.is_billable),
+      status: entries[0].status || 'draft',
+      start_time: entries[0].start_time || '09:00',
+      end_time: entries[0].end_time || '17:00',
+    }
+  }
+  return entries[0]
 }
 
 const getDayTotal = (date: string): number => {
-  if (!selectedTimesheet.value) return 0
-  const entry = getEntryForDay(selectedTimesheet.value, date)
-  return Number(entry?.hours) || 0
+  return selectedTimesheets.value.reduce((sum, timesheet) => {
+    const entry = getEntryForDay(timesheet, date)
+    return sum + (Number(entry?.hours) || 0)
+  }, 0)
 }
 
-const recalculateTotalHours = (timesheet: MappedTimesheet | null): number => {
+const recalculateTotalHours = (timesheet: MappedTimesheet): number => {
   if (!timesheet?.entries) return 0
-  return timesheet.entries.reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
+  return timesheet.entries
+    .filter(entry =>
+      isWithinInterval(new Date(entry.date), {
+        start: timesheetStore.currentWeekStart,
+        end: timesheetStore.currentWeekEnd,
+      })
+    )
+    .reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
+
+const weeklyTotalHours = computed(() => {
+  return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalHours(timesheet), 0)
+})
 
 const navigateToCreate = () => {
   router.push({ name: 'createTimesheet' })
@@ -369,7 +411,11 @@ const navigateToCreate = () => {
 
 const fetchData = async () => {
   try {
-    await timesheetStore.fetchTimesheets({ client_id: selectedClientId.value ?? undefined })
+    await timesheetStore.fetchTimesheets({
+      client_id: selectedClientId.value ?? undefined,
+      date_from: format(timesheetStore.currentWeekStart, 'yyyy-MM-dd'),
+      date_to: format(timesheetStore.currentWeekEnd, 'yyyy-MM-dd'),
+    })
     await nextTick()
     initializeSelect2()
   } catch (error) {
@@ -378,31 +424,23 @@ const fetchData = async () => {
   }
 }
 
-const updateTimesheetEntry = async (entry: TimesheetEntry) => {
-  if (!selectedTimesheet.value || !selectedTimesheet.value.id) {
+const updateTimesheetEntry = async (timesheetId: number, entry: TimesheetEntry) => {
+  if (!timesheetId) {
     timesheetStore.error = 'ID de la feuille de temps manquant'
-    toastStore.showToast(timesheetStore.error || 'ID de la feuille de temps manquant', 'error')
+    toastStore.showToast(timesheetStore.error, 'error')
     return
   }
   try {
-    const success = await timesheetStore.updateTimesheetEntry(selectedTimesheet.value.id, {
+    const timesheet = selectedTimesheets.value.find(ts => ts.id === timesheetId)
+    // if (timesheet?.invoiced || timesheet?.status === 'invoiced') {
+    //   toastStore.showToast('Modification après facturation enregistrée – Vérifiez l\'impact sur la facture.', 'warning')
+    // }
+    const success = await timesheetStore.updateTimesheetEntry(timesheetId, {
       ...entry,
-      timesheet_id: selectedTimesheet.value.id
+      timesheet_id: timesheetId,
     })
     if (success) {
-      // Mise à jour locale du selectedTimesheet
-      const updatedTimesheet = { ...selectedTimesheet.value }
-      const entryIndex = updatedTimesheet.entries.findIndex((e: TimesheetEntry) => e.id === entry.id)
-      if (entryIndex !== -1) {
-        updatedTimesheet.entries[entryIndex] = entry
-      } else {
-        updatedTimesheet.entries.push(entry)
-      }
-      updatedTimesheet.total_hours = recalculateTotalHours(updatedTimesheet)
-      // Supprimer la mise à jour directe du store pour éviter l'erreur de type
-      // timesheetStore.timesheets = timesheetStore.timesheets.map(ts => ts.id === updatedTimesheet.id ? updatedTimesheet : ts)
       toastStore.showToast('Entrée mise à jour avec succès !', 'success')
-      // Resynchroniser avec le backend
       await fetchData()
     } else {
       toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
@@ -416,7 +454,7 @@ const updateTimesheetEntry = async (entry: TimesheetEntry) => {
 const deleteTimesheet = async (timesheet: { id: number }) => {
   if (!timesheet?.id) {
     timesheetStore.error = 'Aucune feuille de temps sélectionnée'
-    toastStore.showToast(timesheetStore.error || 'Aucune feuille de temps sélectionnée', 'error')
+    toastStore.showToast(timesheetStore.error, 'error')
     return
   }
   if (confirm('Voulez-vous vraiment supprimer cette feuille de temps ?')) {
@@ -438,42 +476,39 @@ const deleteTimesheet = async (timesheet: { id: number }) => {
 
 const generateInvoice = async (timesheet: { id: number; invoiced: boolean }) => {
   if (!timesheet?.id) {
-    timesheetStore.error = 'Aucune feuille de temps sélectionnée';
-    toastStore.showToast(timesheetStore.error || 'Aucune feuille de temps sélectionnée', 'error');
-    return;
+    timesheetStore.error = 'Aucune feuille de temps sélectionnée'
+    toastStore.showToast(timesheetStore.error, 'error')
+    return
   }
   if (timesheet.invoiced) {
-    toastStore.showToast('Une facture a déjà été générée pour cette feuille de temps.', 'error');
-    return;
+    toastStore.showToast('Une facture a déjà été générée pour cette feuille de temps.', 'error')
+    return
   }
   if (confirm('Générer une facture pour cette feuille de temps ?')) {
     try {
-      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false);
-
+      const invoice = await timesheetStore.generateTimesheetInvoice(timesheet.id, false)
       if (invoice && (invoice.id || invoice.invoice?.id)) {
-        toastStore.showToast('Facture générée avec succès !', 'success');
-        await fetchData();
+        toastStore.showToast('Facture générée avec succès !', 'success')
+        await fetchData()
         if (confirm('Télécharger le PDF de la facture ?')) {
-          await timesheetStore.generateTimesheetInvoice(timesheet.id, true);
+          await timesheetStore.generateTimesheetInvoice(timesheet.id, true)
         }
-      }
-      else {
-        toastStore.showToast('Facture générée avec succès !', 'success');
+      } else {
+        toastStore.showToast('Facture générée avec succès !', 'success')
       }
     } catch (error: any) {
       if (error.response?.status === 422 && error.response?.data?.errors) {
-        const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation';
-        toastStore.showToast(timesheetStore.error || errorMessage, 'error');
-        timesheetStore.error = errorMessage;
+        const errorMessage = error.response.data.errors.timesheet?.[0] || 'Erreur de validation'
+        toastStore.showToast(timesheetStore.error || errorMessage, 'error')
+        timesheetStore.error = errorMessage
       } else {
-        toastStore.showToast(timesheetStore.error || 'Une erreur est survenue lors de la génération de la facture', 'error');
-        timesheetStore.error = 'Une erreur inattendue est survenue';
-        console.error('Erreur generateInvoice:', error);
+        toastStore.showToast(timesheetStore.error || 'Une erreur est survenue lors de la génération de la facture', 'error')
+        timesheetStore.error = 'Une erreur inattendue est survenue'
+        console.error('Erreur generateInvoice:', error)
       }
     }
   }
-};
-
+}
 
 const handleClientSelection = async (clientId: number) => {
   if (!isNaN(clientId)) {
@@ -529,7 +564,11 @@ const destroySelect2 = () => {
 onMounted(async () => {
   try {
     await Promise.all([
-      timesheetStore.fetchTimesheets({ client_id: selectedClientId.value ?? undefined }),
+      timesheetStore.fetchTimesheets({
+        client_id: selectedClientId.value ?? undefined,
+        date_from: format(timesheetStore.currentWeekStart, 'yyyy-MM-dd'),
+        date_to: format(timesheetStore.currentWeekEnd, 'yyyy-MM-dd'),
+      }),
       clientStore.fetchClients(),
     ])
     await nextTick()
