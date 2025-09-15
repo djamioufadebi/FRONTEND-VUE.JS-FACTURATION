@@ -85,7 +85,7 @@
       </div>
       <div v-else class="mb-2 pt-2">
         <div class="min-w-full divide-y divide-gray-100">
-          <div class="hidden sm:block">
+          <div class="hidden sm:block min-h-[150px]">
             <table class="min-w-full divide-y divide-gray-100 responsive">
               <thead
                 class="bg-gray-50 dark:text-white dark:hover:text-gray-300"
@@ -136,7 +136,7 @@
                 </tr>
               </thead>
               <tbody
-                class="bg-white divide-y divide-gray-100 dark:text-white dark:hover:text-gray-400"
+                class="bg-white divide-y divide-gray-100 dark:text-white dark:hover:text-gray-400 "
               >
                 <tr
                   v-for="invoice in invoices"

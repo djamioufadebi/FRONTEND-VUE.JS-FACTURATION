@@ -18,7 +18,7 @@
                     Facture Automatique
                   </DialogTitle>
                   <p class="modal-description">
-                    Génération de facture automatique basée sur l'horaire hebdomadaire de travail et le taux horaire du client
+                    Génération de facture automatique basée sur les feuilles de temps du client pour le mois sélectionné
                   </p>
                 </div>
                 <button type="button" @click="$emit('close')" class="modal-close" :disabled="saving">
@@ -30,8 +30,8 @@
                 {{ error }}
               </div>
 
-              <div v-if="clientsLoading" class="mx-6 mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
-                Chargement des clients...
+              <div v-if="clientsLoading || timesheetsLoading" class="mx-6 mt-4 p-4 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-800">
+                Chargement en cours...
               </div>
 
               <div class="modal-content">
@@ -71,7 +71,6 @@
                     <div class="grid grid-cols-2 gap-4 mt-2 text-sm text-gray-600">
                       <div><strong>Nom :</strong> {{ selectedClient.name }}</div>
                       <div><strong>Taux horaire :</strong> {{ selectedClient.hourly_rate ? formatCurrency(Number(selectedClient.hourly_rate)) : 'Non défini' }}</div>
-                      <div><strong>Horaire :</strong> {{ selectedClient.weekly_working_hours ? `${Number(selectedClient.weekly_working_hours)} heures/semaine` : 'Non défini' }}</div>
                       <div><strong>Email :</strong> {{ selectedClient.email || 'N/A' }}</div>
                       <div><strong>Devise :</strong> {{ selectedClient.currency || 'CAD' }}</div>
                     </div>
@@ -97,10 +96,6 @@
                           <input v-model.number="newClient.hourly_rate" type="number" step="0.01" min="0" class="form-input" required :disabled="saving" />
                         </div>
                         <div class="form-group">
-                          <label class="form-label">Horaire hebdomadaire (heures) *</label>
-                          <input v-model.number="newClient.weekly_working_hours" type="number" step="1" min="0" class="form-input" required :disabled="saving" />
-                        </div>
-                        <div class="form-group">
                           <label class="form-label">Devise *</label>
                           <select v-model="newClient.currency" class="form-select" required :disabled="saving">
                             <option value="CAD">CAD</option>
@@ -109,10 +104,10 @@
                             <option value="EUR">EUR</option>
                           </select>
                         </div>
-                      </div>
-                      <div class="form-group">
-                        <label class="form-label">Adresse</label>
-                        <textarea v-model="newClient.address" rows="2" class="form-input" :disabled="saving"></textarea>
+                        <div class="form-group">
+                          <label class="form-label">Adresse</label>
+                          <textarea v-model="newClient.address" rows="2" class="form-input" :disabled="saving"></textarea>
+                        </div>
                       </div>
                       <div class="new-client-actions">
                         <button type="submit" class="btn btn-primary btn-sm" :disabled="saving || !isNewClientFormValid">
@@ -127,33 +122,61 @@
                   </div>
                 </div>
 
-                <div class="form-section" v-if="form.client_id && selectedClient && isInvoiceValid">
-                   <h4 class="section-title">Détails de la facture</h4>
-                 <div class="grid grid-cols-2 gap-4">
+                <div class="form-section" v-if="form.client_id && selectedClient">
+                  <h4 class="section-title">Période de la facture</h4>
+                  <div class="grid grid-cols-2 gap-4">
                     <div class="form-group">
-                      <label class="form-label">Date de facture</label>
-                      <input v-model="form.invoice_date" type="date" class="form-input" :disabled="saving" />
-                    </div>
-                     <!--<div class="form-group">
-                      <label class="form-label">Date d'échéance</label>
-                      <input v-model="form.due_date" type="date" class="form-input" :disabled="saving" />
-                    </div>-->
-                    <div class="form-group">
-                      <label class="form-label">Fréquence</label>
-                      <select v-model="form.frequency" class="form-select" :disabled="saving">
-                        <option value="monthly" selected>Mensuel</option>
-                        <option value="weekly">Hebdomadaire</option>
+                      <label class="form-label">Année *</label>
+                      <select v-model="form.year" class="form-select" :disabled="saving" @change="fetchTimesheetsForPeriod">
+                        <option v-for="y in years" :key="y" :value="y">{{ y }}</option>
                       </select>
                     </div>
-                  </div> 
-
-                  <div class="form-section mt-4">
-                    <div class="tax-options">
-                      <label class="checkbox-label">
-                        <input v-model="form.include_taxes" type="checkbox" class="form-checkbox" :disabled="saving" />
-                        <span>Appliquer les taxes (TPS 5% + TVQ 9.975%)</span>
-                      </label>
+                    <div class="form-group">
+                      <label class="form-label">Mois *</label>
+                      <select v-model="form.month" class="form-select" :disabled="saving" @change="fetchTimesheetsForPeriod">
+                        <option v-for="(m, index) in months" :key="index" :value="index + 1">{{ m }}</option>
+                      </select>
                     </div>
+                  </div>
+                </div>
+
+                <div class="form-section mt-4" v-if="weeklyTimesheets.length > 0">
+                  <h4 class="section-title">Résumé des feuilles de temps</h4>
+                  <div class="bg-gray-50 p-4 rounded-lg">
+                    <table class="w-full text-sm text-gray-600">
+                      <thead>
+                        <tr class="border-b">
+                          <th class="py-2 text-left">Date From</th>
+                          <th class="py-2 text-left">Date To</th>
+                          <th class="py-2 text-right">Hours/Days</th>
+                          <th class="py-2 text-right">Amount</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr v-for="timesheet in weeklyTimesheets" :key="timesheet.timesheet_id" class="border-b">
+                          <td class="py-2">{{ timesheet.start_date ? formatDate(timesheet.start_date) : 'Date inconnue' }}</td>
+                          <td class="py-2">{{ timesheet.end_date ? formatDate(timesheet.end_date) : 'Date inconnue' }}</td>
+                          <td class="py-2 text-right">{{ Number(timesheet.total_hours).toFixed(2) }}</td>
+                          <td class="py-2 text-right">{{ formatCurrency(Number(timesheet.total_amount)) }}</td>
+                        </tr>
+                      </tbody>
+                      <tfoot>
+                        <tr class="font-semibold">
+                          <td class="py-2" colspan="2">Total</td>
+                          <td class="py-2 text-right">{{ totalHours.toFixed(2) }}</td>
+                          <td class="py-2 text-right">{{ formatCurrency(subtotal) }}</td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="form-section mt-4" v-if="form.client_id && selectedClient">
+                  <div class="tax-options mt-4">
+                    <label class="checkbox-label">
+                      <input v-model="form.include_taxes" type="checkbox" class="form-checkbox" :disabled="saving" />
+                      <span>Appliquer les taxes (TPS 5% + TVQ 9.975%)</span>
+                    </label>
                   </div>
 
                   <div class="invoice-summary mt-4">
@@ -206,48 +229,19 @@
 
 <script setup lang="ts">
 import { reactive, computed, watch, onMounted, ref } from 'vue'
-import { format, addDays, addWeeks, lastDayOfMonth } from 'date-fns'
-import { Dialog } from '@headlessui/vue'
-import { DialogPanel } from '@headlessui/vue'
-import { DialogTitle } from '@headlessui/vue'
-import { TransitionChild } from '@headlessui/vue'
-import { TransitionRoot } from '@headlessui/vue'
-import {FileText } from 'lucide-vue-next'
-import { X } from 'lucide-vue-next'
-import { Plus } from 'lucide-vue-next'
+import { format, startOfMonth, endOfMonth, addDays, min, max, isWithinInterval } from 'date-fns'
+import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
+import { FileText, X, Plus } from 'lucide-vue-next'
 import { useClientStore } from '../../stores/clients'
 import { useInvoiceStore } from '../../stores/invoices'
-import type { InvoiceItem } from '../../stores/invoices'
+import { useTimesheetStore, type TimesheetEntry } from '../../stores/timesheets'
 import { useToastStore } from '../../stores/toast'
+import type { Client, InvoiceItem } from '../../types'
 
 const toastStore = useToastStore()
-
-
-interface Client {
-  id: number
-  name: string
-  email?: string
-  phone?: string
-  address?: string
-  hourly_rate?: number | string
-  weekly_working_hours?: number | string
-  currency?: string
-  status?: string
-  user_id?: number
-  user?: {
-    id: number
-    first_name: string
-    last_name: string
-    email: string
-    accountant_email: string
-    is_active: boolean
-    created_at: string
-    updated_at: string
-    roles: string[]
-    permissions: string[]
-  }
-  invoices?: any[]
-}
+const clientsStore = useClientStore()
+const invoicesStore = useInvoiceStore()
+const timesheetsStore = useTimesheetStore()
 
 interface Emits {
   (e: 'close'): void
@@ -256,30 +250,79 @@ interface Emits {
 
 const emit = defineEmits<Emits>()
 
-const clientsStore = useClientStore()
-const invoicesStore = useInvoiceStore()
-
 const saving = ref(false)
 const clientsLoading = ref(true)
+const timesheetsLoading = ref(false)
 const showNewClientForm = ref(false)
 const selectedClient = ref<Client | null>(null)
 const error = ref<string>('')
+const timesheets = ref<TimesheetEntry[]>([])
 
+interface WeeklyTimesheet {
+  timesheet_id: number
+  start_date: string
+  end_date: string
+  total_hours: number
+  total_amount: number
+}
 
-const filteredClients = computed(() => {
-  return clientsStore.clients?.filter(c => c.spontaneous === false) || []
+const selectedPeriod = computed(() => {
+  if (!form.year || !form.month) return null
+  const year = parseInt(form.year)
+  const month = form.month - 1 // month is 1-based in form, 0-based in Date
+  return {
+    start: startOfMonth(new Date(year, month, 1)),
+    end: endOfMonth(new Date(year, month, 1))
+  }
+})
+
+const timesheetEntries = computed(() => {
+  const period = selectedPeriod.value
+  if (!period) return []
+  
+  return timesheets.value.filter(entry => {
+    if (!entry.is_billable || !entry.date || isNaN(Number(entry.hours)) || isNaN(Number(entry.total))) {
+      return false
+    }
+    const entryDate = new Date(entry.date)
+    return isWithinInterval(entryDate, {
+      start: period.start,
+      end: period.end
+    })
+  })
+})
+
+const weeklyTimesheets = computed(() => {
+  const groupedByTimesheet = timesheetEntries.value.reduce((acc, entry) => {
+    if (!entry.timesheet_id) return acc
+    if (!acc[entry.timesheet_id]) {
+      acc[entry.timesheet_id] = []
+    }
+    acc[entry.timesheet_id].push(entry)
+    return acc
+  }, {} as Record<number, TimesheetEntry[]>)
+
+  return Object.entries(groupedByTimesheet).map(([timesheet_id, entries]) => {
+    const dates = entries
+      .map(entry => new Date(entry.date))
+      .filter(date => !isNaN(date.getTime()))
+    const start_date = dates.length > 0 ? format(min(dates), 'yyyy-MM-dd') : ''
+    const end_date = dates.length > 0 ? format(max(dates), 'yyyy-MM-dd') : ''
+    const total_hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0)
+    const total_amount = entries.reduce((sum, entry) => sum + Number(entry.total), 0)
+    return { timesheet_id, start_date, end_date, total_hours, total_amount }
+  }).filter(ts => ts.start_date && ts.end_date && ts.total_hours > 0)
 })
 
 const form = reactive({
   client_id: '',
   invoice_date: format(new Date(), 'yyyy-MM-dd'),
   due_date: format(addDays(new Date(), 30), 'yyyy-MM-dd'),
-  date_to: '',
-  frequency: 'monthly' as 'monthly' | 'weekly',
+  year: format(new Date(), 'yyyy'),
+  month: parseInt(format(new Date(), 'M')),
   include_taxes: true,
   lines: [] as InvoiceItem[]
 })
-
 
 const newClient = reactive({
   name: '',
@@ -287,45 +330,137 @@ const newClient = reactive({
   phone: '',
   address: '',
   hourly_rate: 0,
-  weekly_working_hours: 0,
   currency: 'CAD' as const,
   status: 'active' as const
 })
 
+const years = computed(() => {
+  const currentYear = new Date().getFullYear()
+  return Array.from({ length: 5 }, (_, i) => (currentYear - 2 + i).toString())
+})
+
+const months = computed(() => [
+  'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+  'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+])
+
+const filteredClients = computed(() => {
+  return clientsStore.clients?.filter(c => c.spontaneous === false) || []
+})
+
 const isNewClientFormValid = computed(() =>
-  !!newClient.name &&
-  newClient.hourly_rate > 0 &&
-  newClient.weekly_working_hours >= 0 &&
-  !!newClient.currency
+  !!newClient.name && newClient.hourly_rate > 0 && !!newClient.currency
 )
 
 const isInvoiceValid = computed(() => {
-  if (!selectedClient.value) return false
+  if (!selectedClient.value || !form.client_id) return false
   const hourlyRate = parseFloat(String(selectedClient.value.hourly_rate))
-  const weeklyHours = parseInt(String(selectedClient.value.weekly_working_hours), 10)
-  return !isNaN(hourlyRate) && hourlyRate > 0 && !isNaN(weeklyHours) && weeklyHours >= 0
+  return !isNaN(hourlyRate) && hourlyRate > 0 && timesheetEntries.value.length > 0
 })
 
-const subtotal = computed(() => form.lines[0]?.total || 0)
+const totalHours = computed(() => {
+  return weeklyTimesheets.value.reduce((sum, ts) => sum + Number(ts.total_hours), 0)
+})
+
+const subtotal = computed(() => {
+  return weeklyTimesheets.value.reduce((sum, ts) => sum + Number(ts.total_amount), 0)
+})
+
 const taxes = computed(() => {
-  const result = invoicesStore.calculateTaxes(subtotal.value)
-  return {
-    tps: result.tps,
-    tvq: result.tvq,
-    totalTax: result.totalTax,
-    total_ttc: result.total // Aligner avec total_ttc+
-  }
+  const tps = subtotal.value * (invoicesStore.TPS_RATE / 100)
+  const tvq = subtotal.value * (invoicesStore.TVQ_RATE / 100)
+  const totalTax = tps + tvq
+  const total_ttc = subtotal.value + totalTax
+  return { tps, tvq, totalTax, total_ttc }
 })
 
-const total = computed(() => taxes.value.total_ttc || 0) 
+const total = computed(() => taxes.value.total_ttc)
 
 const formatCurrency = (amount: number): string => {
   const currency = selectedClient.value?.currency || 'CAD'
   return new Intl.NumberFormat('fr-CA', {
     style: 'currency',
-    currency: currency,
+    currency,
     minimumFractionDigits: 2
   }).format(amount)
+}
+
+const formatDate = (date: string): string => {
+  try {
+    return format(new Date(date), 'd-MMM-yy')
+  } catch {
+    return 'Date invalide'
+  }
+}
+
+const fetchTimesheetsForPeriod = async () => {
+  if (!form.client_id || !form.year || !form.month) return
+  try {
+    timesheetsLoading.value = true
+    error.value = ''
+    const year = parseInt(form.year)
+    const month = form.month - 1 // month is 1-based in form, 0-based in Date
+    const startDate = startOfMonth(new Date(year, month, 1))
+    const endDate = endOfMonth(startDate)
+
+    await timesheetsStore.fetchTimesheets({
+      client_id: parseInt(form.client_id),
+      date_from: format(startDate, 'yyyy-MM-dd'),
+      date_to: format(endDate, 'yyyy-MM-dd'),
+      is_billable: true
+    })
+
+    timesheets.value = timesheetsStore.timesheets.flatMap(t => 
+      (t.entries || []).map(entry => ({
+        ...entry,
+        hours: Number(entry.hours),
+        total: Number(entry.total),
+        timesheet_id: Number(t.id), // Convert to number to match TimesheetEntry type
+        date: entry.date // Ensure date is included
+      }))
+    ).filter(entry => 
+      entry.timesheet_id && 
+      entry.date && 
+      !isNaN(entry.hours) && 
+      !isNaN(entry.total) && 
+      isWithinInterval(new Date(entry.date), {
+        start: startDate,
+        end: endDate
+      })
+    )
+
+    if (timesheets.value.length === 0) {
+      error.value = 'Aucune feuille de temps facturable trouvée pour cette période'
+    }
+
+    generateInvoiceLines()
+  } catch (err) {
+    error.value = 'Erreur lors du chargement des feuilles de temps'
+    console.error('Erreur lors du chargement des timesheets:', err)
+    timesheets.value = []
+    form.lines = []
+  } finally {
+    timesheetsLoading.value = false
+  }
+}
+
+const generateInvoiceLines = () => {
+  if (!selectedClient.value || !isInvoiceValid.value) {
+    form.lines = []
+    return
+  }
+
+  form.lines = weeklyTimesheets.value.map(ts => {
+    const unitPrice = parseFloat(String(selectedClient.value!.hourly_rate))
+    return {
+      description: `Services pour la période du ${formatDate(ts.start_date)} au ${formatDate(ts.end_date)}`,
+      quantity: Number(ts.total_hours),
+      unit_price: unitPrice,
+      total: Number(ts.total_amount),
+      date_from: ts.start_date,
+      date_to: ts.end_date
+    }
+  })
 }
 
 const updateClientPreview = async () => {
@@ -337,49 +472,29 @@ const updateClientPreview = async () => {
 
     if (selectedClient.value) {
       const hourlyRate = parseFloat(String(selectedClient.value.hourly_rate))
-      const weeklyHours = parseInt(String(selectedClient.value.weekly_working_hours), 10)
-      if (isNaN(hourlyRate) || isNaN(weeklyHours)) {
-        error.value = 'Les informations de taux horaire ou d\'horaire hebdomadaire du client sont manquantes ou invalides'
+      if (isNaN(hourlyRate) || hourlyRate <= 0) {
+        error.value = 'Le taux horaire du client est manquant ou invalide'
         form.lines = []
+        timesheets.value = []
         return
       }
-      generateInvoice()
+      await fetchTimesheetsForPeriod()
     } else if (form.client_id) {
       error.value = 'Client non trouvé'
       form.lines = []
+      timesheets.value = []
     }
   } catch (err) {
     error.value = 'Erreur lors de la récupération des informations du client'
     console.error('Erreur lors de la mise à jour de l\'aperçu du client:', err)
     form.lines = []
+    timesheets.value = []
   }
-}
-
-const generateInvoice = () => {
-  if (!selectedClient.value || !isInvoiceValid.value) {
-    form.lines = []
-    return
-  }
-
-  const quantity = form.frequency === 'weekly'
-    ? parseInt(String(selectedClient.value.weekly_working_hours), 10)
-    : parseInt(String(selectedClient.value.weekly_working_hours), 10) * 4
-  const unitPrice = parseFloat(String(selectedClient.value.hourly_rate))
-  const totalAmount = quantity * unitPrice
-
-  form.lines = [{
-    description: `Services pour ${selectedClient.value.name} (${form.frequency === 'weekly' ? 'semaine' : 'mois'})`,
-    quantity,
-    unit_price: unitPrice,
-    total: totalAmount
-  }]
-
-  calculateDateTo()
 }
 
 const saveInvoice = async () => {
   if (!selectedClient.value || !form.client_id || !isInvoiceValid.value || saving.value) {
-    error.value = 'Veuillez sélectionner un client avec un taux horaire et un horaire hebdomadaire valides ou attendre la fin de l\'enregistrement'
+    error.value = 'Veuillez sélectionner un client avec un taux horaire valide et des feuilles de temps valides'
     return
   }
 
@@ -387,21 +502,38 @@ const saveInvoice = async () => {
     saving.value = true
     error.value = ''
 
+    const startDate = startOfMonth(new Date(parseInt(form.year), form.month - 1, 1))
+    const endDate = endOfMonth(startDate)
+
     const invoiceData = {
       client_id: parseInt(form.client_id),
       invoice_date: form.invoice_date,
       due_date: form.due_date,
-      date_from: form.invoice_date,
-      date_to: form.date_to,
+      date_from: format(startDate, 'yyyy-MM-dd'),
+      date_to: format(endDate, 'yyyy-MM-dd'),
       status: 'draft' as const,
       lines: form.lines,
       include_taxes: form.include_taxes,
-      subtotal: subtotal.value,
-      total_ttc: total.value,
+      subtotal: subtotal.value || 0,
+      total_ttc: total.value || 0,
     }
 
     const newInvoice = await invoicesStore.createAutomaticInvoice(invoiceData)
     if (newInvoice) {
+      if (timesheets.value.length > 0) {
+        await Promise.all(timesheets.value
+          .filter((entry): entry is TimesheetEntry & { timesheet_id: number, is_billable: boolean } => 
+            !!entry.timesheet_id && entry.is_billable
+          )
+          .map(async (entry) => {
+            await timesheetsStore.updateTimesheetEntry(entry.timesheet_id, {
+              ...entry,
+              status: 'invoiced',
+              is_billable: false
+            })
+          })
+        )
+      }
       emit('save', newInvoice)
       toastStore.showToast('Facture automatique créée avec succès !', 'success')
       emit('close')
@@ -409,7 +541,6 @@ const saveInvoice = async () => {
   } catch (err) {
     error.value = 'Erreur lors de la création de la facture: ' + (err instanceof Error ? err.message : String(err))
     console.error('Erreur lors de l\'enregistrement de la facture:', err)
-    form.lines = []
   } finally {
     saving.value = false
   }
@@ -427,7 +558,7 @@ const saveNewClient = async () => {
 
     const success = await clientsStore.createClient(newClient)
     if (success) {
-        toastStore.showToast('Client créé avec succès !', 'success');
+      toastStore.showToast('Client créé avec succès !', 'success')
       showNewClientForm.value = false
       const newClientData = clientsStore.clients[clientsStore.clients.length - 1]
       form.client_id = newClientData.id.toString()
@@ -439,7 +570,6 @@ const saveNewClient = async () => {
         phone: '',
         address: '',
         hourly_rate: 0,
-        weekly_working_hours: 0,
         currency: 'CAD' as const,
         status: 'active' as const
       })
@@ -462,29 +592,11 @@ const cancelNewClient = () => {
     phone: '',
     address: '',
     hourly_rate: 0,
-    weekly_working_hours: 0,
     currency: 'CAD' as const,
     status: 'active' as const
   })
   error.value = ''
 }
-
-const calculateDateTo = () => {
-  if (!form.invoice_date) return
-  const date = new Date(form.invoice_date)
-  form.date_to = form.frequency === 'weekly'
-    ? format(addWeeks(date, 1), 'yyyy-MM-dd')
-    : format(lastDayOfMonth(date), 'yyyy-MM-dd')
-}
-
-
-$("#client_id").select2({
-  placeholder: "Rechercher un client",
-      allowClear: true,
-      width: "100%", 
-      theme: "default", 
-  });
-
 
 onMounted(async () => {
   try {
@@ -499,8 +611,6 @@ onMounted(async () => {
 })
 
 watch(() => form.client_id, () => updateClientPreview(), { immediate: true })
-watch(() => form.frequency, () => generateInvoice())
-watch(() => form.invoice_date, () => generateInvoice())
 </script>
 
 <style scoped>

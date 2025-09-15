@@ -37,7 +37,7 @@
                       >
                         <option value="" disabled>Sélectionner un client</option>
                         <option
-                          v-for="client in spontaneousClients"
+                          v-for="client in clients"
                           :key="client.id"
                           :value="client.id"
                         >
@@ -407,9 +407,10 @@ const emit = defineEmits<{
   (e: "addClient", client: any): void;
 }>();
 
-// Filtrer les clients spontanés
-const spontaneousClients = computed(() =>
-  props.clients.filter((client) => client.spontaneous === true)
+// Ne plus filtrer les clients 
+
+const clients = computed(() =>
+  props.clients
 );
 
 // État réactif pour le formulaire
