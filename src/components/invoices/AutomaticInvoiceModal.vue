@@ -284,11 +284,15 @@ const weeklyTimesheets = computed(() => {
   }, {} as Record<string, TimesheetEntry[]>)
 
   return Object.entries(groupedByTimesheet).map(([timesheet_id, entries]) => {
-    const dates = entries
+    const dateObjects = entries
       .map(entry => new Date(entry.date))
       .filter(date => !isNaN(date.getTime()));
-    const start_date = dates.length > 0 ? format(min(...dates), 'yyyy-MM-dd') : ''
-    const end_date = dates.length > 0 ? format(max(...dates), 'yyyy-MM-dd') : ''
+    const start_date = dateObjects.length > 0 
+      ? format(new Date(Math.min(...dateObjects.map(d => d.getTime()))), 'yyyy-MM-dd') 
+      : '';
+    const end_date = dateObjects.length > 0 
+      ? format(new Date(Math.max(...dateObjects.map(d => d.getTime()))), 'yyyy-MM-dd')
+      : '';
     const total_hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0)
     const total_amount = entries.reduce((sum, entry) => sum + Number(entry.total), 0)
     return { timesheet_id, start_date, end_date, total_hours, total_amount }
