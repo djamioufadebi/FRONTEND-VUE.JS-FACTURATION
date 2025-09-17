@@ -122,7 +122,7 @@ export const useUserStore = defineStore('users', () => {
           notifications: true,
         }
       };
-      console.log('Synced currentUser:', currentUser.value);
+      //console.log('Synced currentUser:', currentUser.value);
     }
   };
 

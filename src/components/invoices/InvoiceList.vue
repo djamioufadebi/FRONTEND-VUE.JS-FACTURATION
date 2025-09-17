@@ -85,7 +85,7 @@
       </div>
       <div v-else class="mb-2 pt-2">
         <div class="min-w-full divide-y divide-gray-100">
-          <div class="hidden sm:block min-h-[150px]">
+          <div class="hidden sm:block min-h-[200px]">
             <table class="min-w-full divide-y divide-gray-100 responsive">
               <thead
                 class="bg-gray-50 dark:text-white dark:hover:text-gray-300"
@@ -310,7 +310,7 @@
       </div>
       <div
         v-if="invoices.length"
-        class="mt-3 py-6 px-2 flex justify-between items-center bg-gray-50 rounded-md"
+        class="mt-3 py-6 px-2 flex justify-between items-center bg-gray-50 rounded-md mt-8"
       >
         <div class="text-xs sm:text-sm text-gray-700 font-medium">
           Page {{ currentPage }} sur {{ lastPage }}

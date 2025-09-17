@@ -34,6 +34,10 @@
                 Chargement en cours...
               </div>
 
+              <div v-if="form.client_id && selectedClient && weeklyTimesheets.length === 0 && !timesheetsLoading" class="mx-6 mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-sm text-yellow-800">
+                Aucune feuille de temps facturable trouvée pour cette période. Vous pouvez tout de même générer une facture vide.
+              </div>
+
               <div class="modal-content">
                 <div class="form-section">
                   <h4 class="section-title">Informations client</h4>
@@ -204,7 +208,7 @@
                 <button
                   type="button"
                   class="btn btn-primary"
-                  :disabled="saving || !form.client_id || !isInvoiceValid"
+                  :disabled="saving || !form.client_id"
                   @click="saveInvoice"
                 >
                   <span v-if="saving" class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></span>
@@ -229,7 +233,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, watch, onMounted, ref } from 'vue'
-import { format, startOfMonth, endOfMonth, addDays, min, max, isWithinInterval } from 'date-fns'
+import { format, startOfMonth, endOfMonth, addDays, min, max } from 'date-fns'
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import { FileText, X, Plus } from 'lucide-vue-next'
 import { useClientStore } from '../../stores/clients'
@@ -259,48 +263,25 @@ const error = ref<string>('')
 const timesheets = ref<TimesheetEntry[]>([])
 
 interface WeeklyTimesheet {
-  timesheet_id: number
+  timesheet_id: string
   start_date: string
   end_date: string
   total_hours: number
   total_amount: number
 }
 
-const selectedPeriod = computed(() => {
-  if (!form.year || !form.month) return null
-  const year = parseInt(form.year)
-  const month = form.month - 1 // month is 1-based in form, 0-based in Date
-  return {
-    start: startOfMonth(new Date(year, month, 1)),
-    end: endOfMonth(new Date(year, month, 1))
-  }
-})
-
-const timesheetEntries = computed(() => {
-  const period = selectedPeriod.value
-  if (!period) return []
-  
-  return timesheets.value.filter(entry => {
-    if (!entry.is_billable || !entry.date || isNaN(Number(entry.hours)) || isNaN(Number(entry.total))) {
-      return false
-    }
-    const entryDate = new Date(entry.date)
-    return isWithinInterval(entryDate, {
-      start: period.start,
-      end: period.end
-    })
-  })
-})
-
 const weeklyTimesheets = computed(() => {
   const groupedByTimesheet = timesheetEntries.value.reduce((acc, entry) => {
-    if (!entry.timesheet_id) return acc
+    console.log('Entrée timesheet:', entry) // Log pour débogage
+    if (!entry.timesheet_id || !entry.date || isNaN(Number(entry.hours)) || isNaN(Number(entry.total))) {
+      return acc
+    }
     if (!acc[entry.timesheet_id]) {
       acc[entry.timesheet_id] = []
     }
     acc[entry.timesheet_id].push(entry)
     return acc
-  }, {} as Record<number, TimesheetEntry[]>)
+  }, {} as Record<string, TimesheetEntry[]>)
 
   return Object.entries(groupedByTimesheet).map(([timesheet_id, entries]) => {
     const dates = entries
@@ -353,9 +334,12 @@ const isNewClientFormValid = computed(() =>
 )
 
 const isInvoiceValid = computed(() => {
-  if (!selectedClient.value || !form.client_id) return false
-  const hourlyRate = parseFloat(String(selectedClient.value.hourly_rate))
-  return !isNaN(hourlyRate) && hourlyRate > 0 && timesheetEntries.value.length > 0
+  if (!form.client_id || !selectedClient.value) return false
+  return true // Permettre l'enregistrement même sans taux horaire ou lignes
+})
+
+const timesheetEntries = computed(() => {
+  return timesheets.value.filter(entry => !isNaN(Number(entry.hours)) && !isNaN(Number(entry.total)))
 })
 
 const totalHours = computed(() => {
@@ -399,38 +383,34 @@ const fetchTimesheetsForPeriod = async () => {
     timesheetsLoading.value = true
     error.value = ''
     const year = parseInt(form.year)
-    const month = form.month - 1 // month is 1-based in form, 0-based in Date
-    const startDate = startOfMonth(new Date(year, month, 1))
+    const month = form.month
+    const startDate = startOfMonth(new Date(year, month - 1, 1))
     const endDate = endOfMonth(startDate)
 
-    await timesheetsStore.fetchTimesheets({
+    const response = await timesheetsStore.fetchTimesheets({
       client_id: parseInt(form.client_id),
       date_from: format(startDate, 'yyyy-MM-dd'),
       date_to: format(endDate, 'yyyy-MM-dd'),
       is_billable: true
     })
 
+    console.log('Réponse brute de l\'API timesheets:', response) // Log pour débogage
+
     timesheets.value = timesheetsStore.timesheets.flatMap(t => 
       (t.entries || []).map(entry => ({
         ...entry,
         hours: Number(entry.hours),
         total: Number(entry.total),
-        timesheet_id: Number(t.id), // Convert to number to match TimesheetEntry type
-        date: entry.date // Ensure date is included
+        timesheet_id: t.id.toString()
       }))
-    ).filter(entry => 
-      entry.timesheet_id && 
-      entry.date && 
-      !isNaN(entry.hours) && 
-      !isNaN(entry.total) && 
-      isWithinInterval(new Date(entry.date), {
-        start: startDate,
-        end: endDate
-      })
-    )
+    ).filter(entry => !isNaN(entry.hours) && !isNaN(entry.total) && entry.timesheet_id && entry.date)
+
+    console.log('Timesheets après filtrage:', timesheets.value) // Log pour débogage
 
     if (timesheets.value.length === 0) {
       error.value = 'Aucune feuille de temps facturable trouvée pour cette période'
+    } else if (timesheets.value.every(entry => !entry.is_billable)) {
+      error.value = 'Toutes les feuilles de temps pour cette période sont déjà facturées ou non facturables'
     }
 
     generateInvoiceLines()
@@ -445,22 +425,24 @@ const fetchTimesheetsForPeriod = async () => {
 }
 
 const generateInvoiceLines = () => {
-  if (!selectedClient.value || !isInvoiceValid.value) {
+  if (!selectedClient.value) {
     form.lines = []
     return
   }
 
-  form.lines = weeklyTimesheets.value.map(ts => {
-    const unitPrice = parseFloat(String(selectedClient.value!.hourly_rate))
-    return {
+  if (weeklyTimesheets.value.length > 0) {
+    const unitPrice = parseFloat(String(selectedClient.value.hourly_rate)) || 0
+    form.lines = weeklyTimesheets.value.map(ts => ({
       description: `Services pour la période du ${formatDate(ts.start_date)} au ${formatDate(ts.end_date)}`,
       quantity: Number(ts.total_hours),
       unit_price: unitPrice,
       total: Number(ts.total_amount),
       date_from: ts.start_date,
       date_to: ts.end_date
-    }
-  })
+    }))
+  } else {
+    form.lines = []
+  }
 }
 
 const updateClientPreview = async () => {
@@ -473,10 +455,7 @@ const updateClientPreview = async () => {
     if (selectedClient.value) {
       const hourlyRate = parseFloat(String(selectedClient.value.hourly_rate))
       if (isNaN(hourlyRate) || hourlyRate <= 0) {
-        error.value = 'Le taux horaire du client est manquant ou invalide'
-        form.lines = []
-        timesheets.value = []
-        return
+        console.warn('Taux horaire du client non défini ou invalide:', selectedClient.value)
       }
       await fetchTimesheetsForPeriod()
     } else if (form.client_id) {
@@ -493,8 +472,8 @@ const updateClientPreview = async () => {
 }
 
 const saveInvoice = async () => {
-  if (!selectedClient.value || !form.client_id || !isInvoiceValid.value || saving.value) {
-    error.value = 'Veuillez sélectionner un client avec un taux horaire valide et des feuilles de temps valides'
+  if (!selectedClient.value || !form.client_id || saving.value) {
+    error.value = 'Veuillez sélectionner un client'
     return
   }
 
@@ -514,15 +493,15 @@ const saveInvoice = async () => {
       status: 'draft' as const,
       lines: form.lines,
       include_taxes: form.include_taxes,
-      subtotal: subtotal.value || 0,
-      total_ttc: total.value || 0,
+      subtotal: subtotal.value,
+      total_ttc: total.value,
     }
 
     const newInvoice = await invoicesStore.createAutomaticInvoice(invoiceData)
     if (newInvoice) {
       if (timesheets.value.length > 0) {
         await Promise.all(timesheets.value
-          .filter((entry): entry is TimesheetEntry & { timesheet_id: number, is_billable: boolean } => 
+          .filter((entry): entry is TimesheetEntry & { timesheet_id: string, is_billable: boolean } => 
             !!entry.timesheet_id && entry.is_billable
           )
           .map(async (entry) => {

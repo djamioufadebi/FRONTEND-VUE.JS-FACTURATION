@@ -96,9 +96,6 @@
         ></textarea>
       </div>
       <div class="footer-actions flex flex-col sm:flex-row gap-1 sm:gap-2 mt-2 sm:mt-3">
-                    <!-- Je veux mettre en place la fonctionnalité de copie de la feuille de temps de la semaine précedent d'un client vers une autre semaine (semaine actuelle) pour gagner du temps.
-                     Aide-moi à bien le mettre en place  -->
-
         <button @click="showCopyModal = true" :disabled="timesheetsStore.loading || clientsStore.loading" class="btn btn-secondary flex items-center gap-1 px-2 sm:px-3 py-1 text-xs sm:text-sm font-medium w-full sm:w-auto">
           <i class="fas fa-copy"></i>
           <span v-if="timesheetsStore.loading || clientsStore.loading" class="animate-pulse">Chargement...</span>
@@ -279,7 +276,7 @@ const updateEntry = (entryData: TimesheetEntry) => {
   }
 }
 
-const saveWeek = async () => {
+ const saveWeek = async () => {
   const timesheetsData: TimesheetInput[] = timesheetRows.value
     .filter(row => row.client_id !== null)
     .map((row): TimesheetInput => {
@@ -293,14 +290,17 @@ const saveWeek = async () => {
       const totalHours = entries.reduce((sum, entry) => sum + entry.hours, 0)
       return {
         client_id: row.client_id!,
-        date: timesheetsStore.currentWeekStart.toISOString().split('T')[0],
+        //Date du jour de la semaine ici 
+        // date: timesheetsStore.currentWeekStart.toISOString().split('T')[0],
+        date: timesheetsStore.weekDays[0].date,
         hours: totalHours,
         description: row.entries[timesheetsStore.weekDays[0].date]?.description || '',
         global_comment: globalComment.value,
         status: 'draft',
         start_time: '09:00',
         end_time: '17:00',
-        is_billable: entries.every(entry => entry.is_billable),
+        // TODO: is_billable doit être toujours true 
+        is_billable: true,
         entries: entries
       }
     })
