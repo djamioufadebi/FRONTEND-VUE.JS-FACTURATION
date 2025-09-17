@@ -9,7 +9,7 @@ import  i18n  from './i18n';
 import 'vue-toastification/dist/index.css';
 import 'sweetalert2/dist/sweetalert2.min.css';
 import Toast, { POSITION } from 'vue-toastification';
-import Camera from "simple-vue-camera";
+// import Camera from "simple-vue-camera";
 
 const toastOptions = {
   position: POSITION.TOP_RIGHT,
@@ -35,7 +35,7 @@ authStore.initialize()
     app.use(pinia);
     app.use(router);
     app.use(Toast, toastOptions);
-    app.use(Camera);
+    // app.use(Camera);
     app.component('ClockIcon', ClockIcon);
     app.mount('#app');
   })
@@ -44,7 +44,7 @@ authStore.initialize()
     app.use(pinia);
     app.use(router);
     app.use(Toast, toastOptions);
-    app.use(Camera);
+    // app.use(Camera);
     app.component('ClockIcon', ClockIcon);
     app.mount('#app');
   });

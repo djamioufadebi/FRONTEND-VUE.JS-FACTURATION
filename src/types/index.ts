@@ -1,4 +1,5 @@
 export * from './timesheet'
+export * from './invoice'
 
 export interface Client {
   id: number

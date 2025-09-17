@@ -262,13 +262,13 @@ const selectedClient = ref<Client | null>(null)
 const error = ref<string>('')
 const timesheets = ref<TimesheetEntry[]>([])
 
-interface WeeklyTimesheet {
-  timesheet_id: string
-  start_date: string
-  end_date: string
-  total_hours: number
-  total_amount: number
-}
+// interface WeeklyTimesheet {
+//   timesheet_id: string
+//   start_date: string
+//   end_date: string
+//   total_hours: number
+//   total_amount: number
+// }
 
 const weeklyTimesheets = computed(() => {
   const groupedByTimesheet = timesheetEntries.value.reduce((acc, entry) => {
@@ -286,9 +286,9 @@ const weeklyTimesheets = computed(() => {
   return Object.entries(groupedByTimesheet).map(([timesheet_id, entries]) => {
     const dates = entries
       .map(entry => new Date(entry.date))
-      .filter(date => !isNaN(date.getTime()))
-    const start_date = dates.length > 0 ? format(min(dates), 'yyyy-MM-dd') : ''
-    const end_date = dates.length > 0 ? format(max(dates), 'yyyy-MM-dd') : ''
+      .filter(date => !isNaN(date.getTime()));
+    const start_date = dates.length > 0 ? format(min(...dates), 'yyyy-MM-dd') : ''
+    const end_date = dates.length > 0 ? format(max(...dates), 'yyyy-MM-dd') : ''
     const total_hours = entries.reduce((sum, entry) => sum + Number(entry.hours), 0)
     const total_amount = entries.reduce((sum, entry) => sum + Number(entry.total), 0)
     return { timesheet_id, start_date, end_date, total_hours, total_amount }
@@ -333,10 +333,10 @@ const isNewClientFormValid = computed(() =>
   !!newClient.name && newClient.hourly_rate > 0 && !!newClient.currency
 )
 
-const isInvoiceValid = computed(() => {
-  if (!form.client_id || !selectedClient.value) return false
-  return true // Permettre l'enregistrement même sans taux horaire ou lignes
-})
+// const isInvoiceValid = computed(() => {
+//   if (!form.client_id || !selectedClient.value) return false
+//   return true // Permettre l'enregistrement même sans taux horaire ou lignes
+// })
 
 const timesheetEntries = computed(() => {
   return timesheets.value.filter(entry => !isNaN(Number(entry.hours)) && !isNaN(Number(entry.total)))
@@ -401,7 +401,7 @@ const fetchTimesheetsForPeriod = async () => {
         ...entry,
         hours: Number(entry.hours),
         total: Number(entry.total),
-        timesheet_id: t.id.toString()
+        timesheet_id: t.id // Keep as number to match TimesheetEntry type
       }))
     ).filter(entry => !isNaN(entry.hours) && !isNaN(entry.total) && entry.timesheet_id && entry.date)
 
