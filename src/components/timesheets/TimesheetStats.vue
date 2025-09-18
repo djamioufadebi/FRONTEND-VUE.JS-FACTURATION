@@ -18,6 +18,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Heures facturables</p>
+            <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une entrée -->
             <p class="text-2xl font-bold text-green-600">{{ totalBillableHours }}h</p>
           </div>
           <div class="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
@@ -42,6 +43,7 @@
         <div class="flex items-center justify-between">
           <div>
             <p class="text-sm font-medium text-gray-600">Montant non facturé</p>
+            <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une entrée -->
             <p class="text-2xl font-bold text-gray-900">{{ formatCurrency(totalNonInvoicedAmount) }}</p>
           </div>
           <div class="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
@@ -55,11 +57,9 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useTimesheetStore } from '../../stores/timesheets'
-import { useClientStore } from '../../stores/clients'
 import { isWithinInterval } from 'date-fns'
 
 const timesheetStore = useTimesheetStore()
-const clientStore = useClientStore()
 
 const props = defineProps<{
   totalHours: number

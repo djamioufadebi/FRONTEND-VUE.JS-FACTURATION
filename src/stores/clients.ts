@@ -139,13 +139,15 @@ export const useClientStore = defineStore('clients', () => {
       const response = await api.get<ApiResponse<Client>>(`/clients/${id}`);
       const clientData = response.data.data;
       if (clientData && typeof clientData === 'object' && 'id' in clientData) {
-        currentClient.value = {
+        // Create a properly typed client object
+        const client: Client = {
           id: clientData.id,
           name: clientData.name || 'Inconnu',
           email: clientData.email || '',
           phone: clientData.phone,
           address: clientData.address,
           user_id: clientData.user_id,
+          spontaneous: clientData.spontaneous ?? false,
           user: clientData.user,
           hourly_rate: clientData.hourly_rate,
           weekly_working_hours: clientData.weekly_working_hours ?? 0,
@@ -166,6 +168,7 @@ export const useClientStore = defineStore('clients', () => {
           hourly_rate_formatted: clientData.hourly_rate_formatted,
           invoices: clientData.invoices || [],
         };
+        currentClient.value = client;
         return currentClient.value;
       }
       throw new Error('Données du client invalides');

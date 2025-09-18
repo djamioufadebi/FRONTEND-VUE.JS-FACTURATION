@@ -169,7 +169,7 @@
                     <div
                       class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
                     >
-                    <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une FDT ou une entrée -->
+                    <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une entrée -->
                       {{ formatCurrency(timesheet.is_billable ? Number(timesheet.total_amount) || 0 : 0) }}
                     </div>
                   </div>
