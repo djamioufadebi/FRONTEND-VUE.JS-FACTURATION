@@ -41,6 +41,7 @@ interface Props {
 }
 
 const props = defineProps<Props>()
+const emit = defineEmits(['entry-updated'])
 const timesheetStore = useTimesheetStore()
 const toastStore = useToastStore()
 
@@ -142,6 +143,7 @@ const handleUpdate = async () => {
         }
         timesheetStore.recalculateTimesheet(timesheet)
       }
+      emit('entry-updated', response)
       toastStore.showToast(
         props.isInvoiced
           ? 'Entrée mise à jour avec succès ! Pensez à actualiser la facture.'

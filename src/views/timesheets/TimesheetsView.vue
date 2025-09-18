@@ -1,7 +1,9 @@
-
 <template>
   <div class="space-y-3">
     <TimesheetStats
+      :total-hours="totalHoursClient"
+      :total-billable-hours="totalBillableHoursClient"
+      :total-non-invoiced-amount="totalNonInvoicedAmountClient"
       :efficiency-rate="efficiencyRate"
       :format-currency="formatCurrency"
       :selected-client-id="selectedClientId"
@@ -77,7 +79,7 @@
         <div v-else-if="!selectedClientId || !selectedTimesheets.length" class="card-body p-0 text-center">
           <ClockIcon class="mx-auto h-12 w-12 text-gray-400" />
           <p class="mt-2 text-lg text-gray-900 dark:text-white">
-            {{ !selectedClientId ? 'Choisissez un client ou créer feuille de temps' : 'Aucune feuille de temps ' }}
+            {{ !selectedClientId ? 'Choisissez un client ou créer feuille de temps' : 'Aucune feuille de temps' }}
           </p>
           <button
             @click="navigateToCreate"
@@ -154,6 +156,7 @@
                     :timesheet-id="timesheet.id"
                     :hourly-rate="Number(timesheet.client.hourly_rate) || 0"
                     :is-invoiced="timesheet.invoiced || timesheet.status === 'invoiced'"
+                    @entry-updated="handleEntryUpdate"
                   />
                 </div>
                 <div
@@ -166,6 +169,7 @@
                     <div
                       class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
                     >
+                    <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une FDT ou une entrée -->
                       {{ formatCurrency(timesheet.is_billable ? Number(timesheet.total_amount) || 0 : 0) }}
                     </div>
                   </div>
@@ -346,6 +350,55 @@ const selectedTimesheets = computed((): MappedTimesheet[] => {
   )
 })
 
+const totalHoursClient = computed(() => {
+  if (!selectedClientId.value) return 0
+  return timesheetStore.timesheets
+    .filter(ts => ts.client_id === selectedClientId.value)
+    .reduce((sum, ts) => {
+      const entries = (ts.entries || []).filter(entry =>
+        isWithinInterval(new Date(entry.date), {
+          start: timesheetStore.currentWeekStart,
+          end: timesheetStore.currentWeekEnd,
+        })
+      )
+      return sum + entries.reduce((entrySum, entry) => entrySum + (Number(entry.hours) || 0), 0)
+    }, 0)
+})
+
+const totalBillableHoursClient = computed(() => {
+  if (!selectedClientId.value) return 0
+  return timesheetStore.timesheets
+    .filter(ts => ts.client_id === selectedClientId.value && ts.is_billable)
+    .reduce((sum, ts) => {
+      const entries = (ts.entries || []).filter(entry =>
+        isWithinInterval(new Date(entry.date), {
+          start: timesheetStore.currentWeekStart,
+          end: timesheetStore.currentWeekEnd,
+        }) && entry.is_billable
+      )
+      return sum + entries.reduce((entrySum, entry) => entrySum + (Number(entry.hours) || 0), 0)
+    }, 0)
+})
+
+const totalNonInvoicedAmountClient = computed(() => {
+  if (!selectedClientId.value) return 0
+  return timesheetStore.timesheets
+    .filter(ts => ts.client_id === selectedClientId.value && ts.is_billable)
+    .reduce((sum, ts) => {
+      const entries = (ts.entries || []).filter(entry =>
+        isWithinInterval(new Date(entry.date), {
+          start: timesheetStore.currentWeekStart,
+          end: timesheetStore.currentWeekEnd,
+        }) && entry.is_billable && entry.status !== 'invoiced'
+      )
+      return sum + entries.reduce((entrySum, entry) => {
+        const hours = Number(entry.hours) || 0
+        const rate = Number(entry.hourly_rate) || Number(ts.client.hourly_rate) || 0
+        return entrySum + (hours * rate)
+      }, 0)
+    }, 0)
+})
+
 const getEntryForDay = (timesheet: MappedTimesheet, date: string): TimesheetEntry | null => {
   const entries = timesheet.entries?.filter(entry => entry.date === date) || []
   if (entries.length === 0) return null
@@ -386,8 +439,28 @@ const recalculateTotalHours = (timesheet: MappedTimesheet): number => {
     .reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
 
+const recalculateTotalAmount = (timesheet: MappedTimesheet): number => {
+  if (!timesheet?.entries) return 0
+  return timesheet.entries
+    .filter(entry =>
+      isWithinInterval(new Date(entry.date), {
+        start: timesheetStore.currentWeekStart,
+        end: timesheetStore.currentWeekEnd,
+      }) && entry.is_billable && entry.status !== 'invoiced'
+    )
+    .reduce((sum: number, entry: TimesheetEntry) => {
+      const hours = Number(entry.hours) || 0
+      const rate = Number(entry.hourly_rate) || Number(timesheet.client.hourly_rate) || 0
+      return sum + (hours * rate)
+    }, 0)
+}
+
 const weeklyTotalHours = computed(() => {
   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalHours(timesheet), 0)
+})
+
+const weeklyTotalAmount = computed(() => {
+  return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalAmount(timesheet), 0)
 })
 
 const navigateToCreate = () => {
@@ -407,6 +480,13 @@ const fetchData = async () => {
   } catch (error) {
     console.error('Erreur lors du rechargement des données:', error)
     toastStore.showToast('Erreur lors du chargement des données', 'error')
+  }
+}
+
+const handleEntryUpdate = (entry: TimesheetEntry) => {
+  const timesheet = timesheetStore.timesheets.find(t => t.id === entry.timesheet_id)
+  if (timesheet) {
+    timesheetStore.recalculateTimesheet(timesheet)
   }
 }
 
