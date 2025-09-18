@@ -167,10 +167,8 @@
                       {{ recalculateTotalHours(timesheet) }}h
                     </div>
                     <div
-                      class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400"
-                    >
-                    <!-- Ici : ça doit se mettre à jours automatiquement et réactif quand on met à jour une entrée -->
-                      {{ formatCurrency(timesheet.is_billable ? Number(timesheet.total_amount) || 0 : 0) }}
+                      class="total-amount text-xs sm:text-sm text-green-600 font-medium dark:text-green-400">
+                      {{formatCurrency(timesheet.is_billable ? Number(timesheet.total_amount) || 0 : 0) }}
                     </div>
                   </div>
                 </div>
@@ -459,9 +457,9 @@ const weeklyTotalHours = computed(() => {
   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalHours(timesheet), 0)
 })
 
-const weeklyTotalAmount = computed(() => {
-  return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalAmount(timesheet), 0)
-})
+// const weeklyTotalAmount = computed(() => {
+//   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalAmount(timesheet), 0)
+// })
 
 const navigateToCreate = () => {
   const query = selectedClientId.value ? { clientId: selectedClientId.value.toString() } : {}

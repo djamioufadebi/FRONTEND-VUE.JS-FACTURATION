@@ -596,6 +596,51 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
+  const updateAutomaticInvoice = async (id: number, invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
+    try {
+      loading.value = true;
+      error.value = null;
+
+      const authStore = useAuthStore();
+      if (!authStore.token) {
+        error.value = 'Aucun token d\'authentification disponible.';
+        return null;
+      }
+
+      const dataToSend = {
+        client_id: invoiceData.client_id,
+        invoice_date: invoiceData.invoice_date,
+        due_date: invoiceData.due_date,
+        period_start: invoiceData.period_start,
+        period_end: invoiceData.period_end,
+        include_taxes: invoiceData.include_taxes ?? true,
+      };
+
+      const response = await api.put(`/invoices/${id}/automatic/update`, dataToSend, {
+        headers: { Authorization: `Bearer ${authStore.token}` },
+      });
+
+      const updatedInvoice = response.data.data || response.data;
+      if (updatedInvoice && 'id' in updatedInvoice) {
+        const index = invoices.value.data.findIndex((inv) => inv.id === id);
+        if (index !== -1) {
+          invoices.value.data[index] = updatedInvoice as Invoice;
+        }
+        if (currentInvoice.value?.id === id) {
+          currentInvoice.value = updatedInvoice as Invoice;
+        }
+        return updatedInvoice as Invoice;
+      }
+      return null;
+    } catch (err: any) {
+      error.value = err.response?.data?.message || 'Erreur lors de la mise à jour de la facture automatique';
+      console.error('Détails de l\'erreur:', err.response || err);
+      return null;
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const createSpontaneousInvoice = async (invoiceData: Partial<Invoice>): Promise<Invoice | null> => {
     try {
       saving.value = true
@@ -676,6 +721,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
     saving,
     createSpontaneousInvoice,
     createAutomaticInvoice,
+    updateAutomaticInvoice,
     fetchInvoices,
     fetchInvoice,
     createInvoice,

@@ -198,7 +198,7 @@
                           to: `/invoices/${invoice.id}/show`,
                         },
                         {
-                          label: 'Modifier',
+                          label: 'Actualiser',
                           type: 'router-link',
                           to: `/invoices/${invoice.id}/edit`,
                           colorClass: 'text-yellow-600',
@@ -256,10 +256,10 @@
                         to: `/invoices/${invoice.id}/show`,
                       },
                       {
-                        label: 'Modifier',
-                        type: 'router-link',
-                        to: `/invoices/${invoice.id}/edit`,
+                        label: 'Actualiser',
+                        action: () => updateAutomaticInvoice(invoice),
                         colorClass: 'text-yellow-600',
+                        disabled: invoice.spontaneous || invoice.status !== 'draft',
                       },
                       {
                         label: 'Envoyer',
@@ -453,6 +453,31 @@ const handleInvoiceCreate = async (formData: any) => {
   toastStore.showToast("Facture rapide créée avec succès", "success");
   invoicesStore.showSpontaneousModal = false;
 };
+
+const updateAutomaticInvoice = async (invoice: Invoice) => {
+  if (invoice.spontaneous) {
+    toastStore.showToast('Impossible de mettre à jour une facture spontanée', 'error');
+    return;
+  }
+
+  try {
+    const response = await invoicesStore.updateAutomaticInvoice(invoice.id, {
+      client_id: invoice.client_id,
+      invoice_date: invoice.invoice_date,
+      due_date: invoice.due_date,
+      period_start: invoice.period_start,
+      period_end: invoice.period_end,
+      include_taxes: invoice.total_ttc !== invoice.total_ht,
+      frequency: invoice.frequency || 'monthly',
+    });
+    toastStore.showToast('Facture mise à jour avec succès', 'success');
+    await invoicesStore.fetchInvoices(props.filters); 
+  } catch (error) {
+    toastStore.showToast('Erreur lors de la mise à jour de la facture', 'error');
+    console.error('Erreur lors de la mise à jour de la facture:', error);
+  }
+};
+
 const handleAddClient = async (clientData: any) => {
   await clientsStore.createClient(clientData);
   toastStore.showToast("Client ajouté avec succès", "success");
