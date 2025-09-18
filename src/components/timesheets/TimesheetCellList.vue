@@ -27,6 +27,8 @@
 
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue'
+import { useTimesheetStore } from '../../stores/timesheets'
+import { useToastStore } from '../../stores/toast'
 import type { TimesheetEntry } from '../../stores/timesheets'
 
 interface Props {
@@ -38,16 +40,13 @@ interface Props {
   isInvoiced?: boolean
 }
 
-interface Emits {
-  (e: 'update', entry: TimesheetEntry): void
-}
-
 const props = defineProps<Props>()
-const emit = defineEmits<Emits>()
+const timesheetStore = useTimesheetStore()
+const toastStore = useToastStore()
 
 const isEditing = ref(false)
 const isUpdating = ref(false)
-const isSubmitting = ref(false) // Nouveau : Flag pour éviter doubles submits (enter + blur)
+const isSubmitting = ref(false)
 
 const form = reactive<Partial<TimesheetEntry>>({
   client_id: props.clientId || 0,
@@ -94,25 +93,25 @@ const calculateTotal = () => {
 
 const startEditing = () => {
   isEditing.value = true
-  isSubmitting.value = false // Reset flag au début de l'édition
+  isSubmitting.value = false
 }
 
 const handleUpdate = async () => {
-  // Garde simple : Bloque si déjà en soumission (évite double enter/blur)
   if (isSubmitting.value) {
-    console.warn(`Submit bloqué pour ${props.date} – Évite doublon`) // Log dev (retire en prod)
+    console.warn(`Submit bloqué pour ${props.date} – Évite doublon`)
     return
   }
 
   const hours = form.hours ?? 0
   if (!form.client_id || hours < 0 || hours > 24) {
+    toastStore.showToast('Données invalides : veuillez vérifier les heures (0-24) et le client', 'error')
     isEditing.value = false
     return
   }
 
   calculateTotal()
-  isSubmitting.value = true // Active le flag
-  isUpdating.value = true // Feedback UI
+  isSubmitting.value = true
+  isUpdating.value = true
 
   try {
     const updatedEntry: TimesheetEntry = {
@@ -128,12 +127,36 @@ const handleUpdate = async () => {
       id: form.id,
       timesheet_id: form.timesheet_id as number
     }
-    emit('update', updatedEntry)
-    isEditing.value = false
-  } catch (error) {
+
+    const response = await timesheetStore.saveEntry(updatedEntry)
+    if (response) {
+      const timesheetIndex = timesheetStore.timesheets.findIndex(t => t.id === props.timesheetId)
+      if (timesheetIndex !== -1) {
+        const timesheet = timesheetStore.timesheets[timesheetIndex]
+        if (!timesheet.entries) timesheet.entries = []
+        const entryIndex = timesheet.entries.findIndex(e => e.id === response.id)
+        if (entryIndex !== -1) {
+          timesheet.entries[entryIndex] = { ...response, timesheet_id: props.timesheetId }
+        } else {
+          timesheet.entries.push({ ...response, timesheet_id: props.timesheetId })
+        }
+        timesheetStore.recalculateTimesheet(timesheet)
+      }
+      toastStore.showToast(
+        props.isInvoiced
+          ? 'Entrée mise à jour avec succès ! Pensez à actualiser la facture.'
+          : 'Entrée mise à jour avec succès !',
+        'success'
+      )
+      isEditing.value = false
+    } else {
+      toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
+    }
+  } catch (error: any) {
+    const errorMessage = error.response?.data?.message || 'Erreur lors de la mise à jour de l\'entrée'
+    toastStore.showToast(errorMessage, 'error')
     console.error('Erreur lors de la mise à jour de l\'entrée:', error)
   } finally {
-    // Reset asynchrone : Délai pour couvrir latence API (500ms suffisant)
     setTimeout(() => {
       isSubmitting.value = false
       isUpdating.value = false

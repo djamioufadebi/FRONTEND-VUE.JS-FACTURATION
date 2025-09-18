@@ -262,14 +262,6 @@ const selectedClient = ref<Client | null>(null)
 const error = ref<string>('')
 const timesheets = ref<TimesheetEntry[]>([])
 
-// interface WeeklyTimesheet {
-//   timesheet_id: string
-//   start_date: string
-//   end_date: string
-//   total_hours: number
-//   total_amount: number
-// }
-
 const weeklyTimesheets = computed(() => {
   const groupedByTimesheet = timesheetEntries.value.reduce((acc, entry) => {
     console.log('Entrée timesheet:', entry) // Log pour débogage
@@ -337,11 +329,6 @@ const isNewClientFormValid = computed(() =>
   !!newClient.name && newClient.hourly_rate > 0 && !!newClient.currency
 )
 
-// const isInvoiceValid = computed(() => {
-//   if (!form.client_id || !selectedClient.value) return false
-//   return true // Permettre l'enregistrement même sans taux horaire ou lignes
-// })
-
 const timesheetEntries = computed(() => {
   return timesheets.value.filter(entry => !isNaN(Number(entry.hours)) && !isNaN(Number(entry.total)))
 })
@@ -398,18 +385,14 @@ const fetchTimesheetsForPeriod = async () => {
       is_billable: true
     })
 
-    console.log('Réponse brute de l\'API timesheets:', response) // Log pour débogage
-
     timesheets.value = timesheetsStore.timesheets.flatMap(t => 
       (t.entries || []).map(entry => ({
         ...entry,
         hours: Number(entry.hours),
         total: Number(entry.total),
-        timesheet_id: t.id // Keep as number to match TimesheetEntry type
+        timesheet_id: t.id
       }))
     ).filter(entry => !isNaN(entry.hours) && !isNaN(entry.total) && entry.timesheet_id && entry.date)
-
-    console.log('Timesheets après filtrage:', timesheets.value) // Log pour débogage
 
     if (timesheets.value.length === 0) {
       error.value = 'Aucune feuille de temps facturable trouvée pour cette période'

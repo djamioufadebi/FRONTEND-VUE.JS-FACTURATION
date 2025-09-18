@@ -1,26 +1,16 @@
+
 <template>
   <div class="space-y-3">
     <TimesheetStats
-      :total-hours="timesheetStore.totalHoursThisWeek"
-      :total-billable-hours="timesheetStore.totalBillableHoursThisWeek"
-      :total-amount="timesheetStore.totalAmountThisWeek"
       :efficiency-rate="efficiencyRate"
       :format-currency="formatCurrency"
+      :selected-client-id="selectedClientId"
     />
     <div class="card w-full">
       <div class="card-header flex justify-between items-center p-2 sm:p-6">
         <h3 class="text-lg font-medium text-gray-900 dark:text-white">
           Feuilles de temps
         </h3>
-        <button
-          @click="navigateToCreate"
-          class="flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out disabled:opacity-50"
-          :disabled="loading"
-          aria-label="Créer une nouvelle feuille de temps"
-        >
-          <PlusIcon class="h-5 w-5 mr-2" />
-          Nouvelle Feuille
-        </button>
       </div>
       <div class="p-1 sm:p-6">
         <!-- Navigation Bar -->
@@ -38,23 +28,25 @@
           <div class="week-info text-center font-bold mb-2 sm:mb-0 w-full sm:w-auto px-2 dark:text-white dark:bg-gray-800 dark:border-gray-700 dark:hover:bg-gray-700">
             {{ formatWeekRange(timesheetStore.currentWeekStart, timesheetStore.currentWeekEnd) }}
           </div>
-          <button
-            @click="timesheetStore.goToCurrentWeek(); fetchData()"
-            :disabled="loading"
-            class="current-week-btn px-2 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
-          >
-            Semaine actuelle
-          </button>
-          <button
-            @click="timesheetStore.nextWeek(); fetchData()"
-            :disabled="loading"
-            class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
-          >
-            Suivante
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
+          <div class="flex justify-end">
+            <button
+              @click="timesheetStore.goToCurrentWeek(); fetchData()"
+              :disabled="loading"
+              class="current-week-btn px-2 me-3 sm:px-3 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded disabled:opacity-50 w-full sm:w-auto mb-2 sm:mb-0 dark:bg-blue-700 dark:hover:bg-blue-800"
+            >
+              Semaine actuelle
+            </button>
+            <button
+              @click="timesheetStore.nextWeek(); fetchData()"
+              :disabled="loading"
+              class="nav-btn flex items-center gap-3 px-4 py-2 border border-gray-300 rounded text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 w-full sm:w-auto dark:border-gray-700 dark:bg-blue-700 dark:hover:bg-blue-800"
+            >
+              Suivante
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+              </svg>
+            </button>
+          </div>
         </div>
         <!-- Client Selection -->
         <div class="client-selection-container mb-4">
@@ -85,13 +77,9 @@
         <div v-else-if="!selectedClientId || !selectedTimesheets.length" class="card-body p-0 text-center">
           <ClockIcon class="mx-auto h-12 w-12 text-gray-400" />
           <p class="mt-2 text-lg text-gray-900 dark:text-white">
-            {{ selectedClientId ? "Aucune feuille de temps pour ce client dans cette semaine" : "Sélectionnez un client" }}
-          </p>
-          <p v-if="!selectedClientId" class="text-gray-500 dark:text-gray-400">
-            Choisissez un client pour afficher sa feuille de temps
+            {{ !selectedClientId ? 'Choisissez un client ou créer feuille de temps' : 'Aucune feuille de temps ' }}
           </p>
           <button
-            v-if="!selectedClientId"
             @click="navigateToCreate"
             class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
             aria-label="Créer une feuille de temps"
@@ -166,7 +154,6 @@
                     :timesheet-id="timesheet.id"
                     :hourly-rate="Number(timesheet.client.hourly_rate) || 0"
                     :is-invoiced="timesheet.invoiced || timesheet.status === 'invoiced'"
-                    @update="entry => updateTimesheetEntry(timesheet.id, entry)"
                   />
                 </div>
                 <div
@@ -254,7 +241,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
-import { ClockIcon, PlusIcon } from '@heroicons/vue/24/outline'
+import { ClockIcon } from '@heroicons/vue/24/outline'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
 import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
@@ -359,14 +346,12 @@ const selectedTimesheets = computed((): MappedTimesheet[] => {
   )
 })
 
-//on ne doit pas avoir plusieurs entrées pour la même date
 const getEntryForDay = (timesheet: MappedTimesheet, date: string): TimesheetEntry | null => {
   const entries = timesheet.entries?.filter(entry => entry.date === date) || []
   if (entries.length === 0) return null
   if (entries.length > 1) {
-    //toastStore.showToast(`Plusieurs entrées trouvées pour ${date}. Affichage de la somme des heures.`, 'warning')
     return {
-      id: entries[0].id, 
+      id: entries[0].id,
       timesheet_id: timesheet.id,
       client_id: timesheet.client_id,
       date,
@@ -406,7 +391,8 @@ const weeklyTotalHours = computed(() => {
 })
 
 const navigateToCreate = () => {
-  router.push({ name: 'createTimesheet' })
+  const query = selectedClientId.value ? { clientId: selectedClientId.value.toString() } : {}
+  router.push({ name: 'createTimesheet', query })
 }
 
 const fetchData = async () => {
@@ -421,33 +407,6 @@ const fetchData = async () => {
   } catch (error) {
     console.error('Erreur lors du rechargement des données:', error)
     toastStore.showToast('Erreur lors du chargement des données', 'error')
-  }
-}
-
-const updateTimesheetEntry = async (timesheetId: number, entry: TimesheetEntry) => {
-  if (!timesheetId) {
-    timesheetStore.error = 'ID de la feuille de temps manquant'
-    toastStore.showToast(timesheetStore.error, 'error')
-    return
-  }
-  try {
-    //const timesheet = selectedTimesheets.value.find(ts => ts.id === timesheetId)
-    // if (timesheet?.invoiced || timesheet?.status === 'invoiced') {
-    //   toastStore.showToast('Modification après facturation enregistrée – Vérifiez l\'impact sur la facture.', 'warning')
-    // }
-    const success = await timesheetStore.updateTimesheetEntry(timesheetId, {
-      ...entry,
-      timesheet_id: timesheetId,
-    })
-    if (success) {
-      toastStore.showToast('Entrée mise à jour avec succès !', 'success')
-      await fetchData()
-    } else {
-      toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
-    }
-  } catch (error) {
-    console.error('Erreur updateTimesheetEntry:', error)
-    toastStore.showToast('Erreur lors de la mise à jour de l\'entrée', 'error')
   }
 }
 
