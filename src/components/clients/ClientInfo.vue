@@ -503,9 +503,9 @@ watch(
       };
     } else {
       // Restaurer les valeurs originales
-      props.editForm.hourly_rate = originalContractDetails.value.hourly_rate ?? undefined;
-      props.editForm.weekly_working_hours = originalContractDetails.value.weekly_working_hours ?? undefined;
-      props.editForm.contract_start_date = originalContractDetails.value.contract_start_date ?? undefined;
+      props.editForm.hourly_rate = originalContractDetails.value.hourly_rate ?? null;
+      props.editForm.weekly_working_hours = originalContractDetails.value.weekly_working_hours ?? null;
+      props.editForm.contract_start_date = originalContractDetails.value.contract_start_date ?? null;
     }
   },
   { immediate: true }
@@ -519,9 +519,9 @@ const handleUpdate = () => {
   try {
     const clientData = { ...props.editForm };
     if (clientData.spontaneous) {
-      clientData.hourly_rate = undefined;
-      clientData.weekly_working_hours = undefined;
-      clientData.contract_start_date = undefined;
+      clientData.hourly_rate = null;
+      clientData.weekly_working_hours = null;
+      clientData.contract_start_date = null;
     }
     emit('update', clientData);
     toastStore.showToast('Client mis à jour avec succès', 'success');
