@@ -468,7 +468,6 @@ const updateAutomaticInvoice = async (invoice: Invoice) => {
       period_start: invoice.period_start,
       period_end: invoice.period_end,
       include_taxes: invoice.total_ttc !== invoice.total_ht,
-      frequency: invoice.frequency || 'monthly',
     });
     toastStore.showToast('Facture mise à jour avec succès', 'success');
     await invoicesStore.fetchInvoices(props.filters); 

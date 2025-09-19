@@ -437,21 +437,21 @@ const recalculateTotalHours = (timesheet: MappedTimesheet): number => {
     .reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
 
-const recalculateTotalAmount = (timesheet: MappedTimesheet): number => {
-  if (!timesheet?.entries) return 0
-  return timesheet.entries
-    .filter(entry =>
-      isWithinInterval(new Date(entry.date), {
-        start: timesheetStore.currentWeekStart,
-        end: timesheetStore.currentWeekEnd,
-      }) && entry.is_billable && entry.status !== 'invoiced'
-    )
-    .reduce((sum: number, entry: TimesheetEntry) => {
-      const hours = Number(entry.hours) || 0
-      const rate = Number(entry.hourly_rate) || Number(timesheet.client.hourly_rate) || 0
-      return sum + (hours * rate)
-    }, 0)
-}
+// const recalculateTotalAmount = (timesheet: MappedTimesheet): number => {
+//   if (!timesheet?.entries) return 0
+//   return timesheet.entries
+//     .filter(entry =>
+//       isWithinInterval(new Date(entry.date), {
+//         start: timesheetStore.currentWeekStart,
+//         end: timesheetStore.currentWeekEnd,
+//       }) && entry.is_billable && entry.status !== 'invoiced'
+//     )
+//     .reduce((sum: number, entry: TimesheetEntry) => {
+//       const hours = Number(entry.hours) || 0
+//       const rate = Number(entry.hourly_rate) || Number(timesheet.client.hourly_rate) || 0
+//       return sum + (hours * rate)
+//     }, 0)
+// }
 
 const weeklyTotalHours = computed(() => {
   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalHours(timesheet), 0)

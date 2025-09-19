@@ -233,7 +233,7 @@
 
 <script setup lang="ts">
 import { reactive, computed, watch, onMounted, ref } from 'vue'
-import { format, startOfMonth, endOfMonth, addDays, min, max } from 'date-fns'
+import { format, startOfMonth, endOfMonth, addDays } from 'date-fns'
 import { Dialog, DialogPanel, DialogTitle, TransitionChild, TransitionRoot } from '@headlessui/vue'
 import { FileText, X, Plus } from 'lucide-vue-next'
 import { useClientStore } from '../../stores/clients'
@@ -378,7 +378,7 @@ const fetchTimesheetsForPeriod = async () => {
     const startDate = startOfMonth(new Date(year, month - 1, 1))
     const endDate = endOfMonth(startDate)
 
-    const response = await timesheetsStore.fetchTimesheets({
+    await timesheetsStore.fetchTimesheets({
       client_id: parseInt(form.client_id),
       date_from: format(startDate, 'yyyy-MM-dd'),
       date_to: format(endDate, 'yyyy-MM-dd'),
