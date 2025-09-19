@@ -278,9 +278,9 @@ const validateForm = () => {
     errors.value.house_number = 'Le numéro de maison ne doit pas dépasser 20 caractères';
   }
 
-  if (form.value.hourly_rate !== undefined && (form.value.hourly_rate < 0 || isNaN(form.value.hourly_rate))) {
-    errors.value.hourly_rate = 'Le taux horaire doit être un nombre positif';
-  }
+  // if (form.value.hourly_rate !== undefined && (form.value.hourly_rate < 0 || isNaN(form.value.hourly_rate))) {
+  //   errors.value.hourly_rate = 'Le taux horaire doit être un nombre positif';
+  // }
 
   if (form.value.city && form.value.city.length > 255) {
     errors.value.city = 'La ville ne doit pas dépasser 255 caractères';
@@ -298,9 +298,9 @@ const validateForm = () => {
     errors.value.status = "Le statut doit être 'active' ou 'inactive'";
   }
 
-  if (form.value.weekly_working_hours !== undefined && (form.value.weekly_working_hours < 0 || form.value.weekly_working_hours > 168)) {
-    errors.value.weekly_working_hours = 'Les heures hebdomadaires doivent être entre 0 et 168';
-  }
+  // if (form.value.weekly_working_hours !== undefined && (form.value.weekly_working_hours < 0 || form.value.weekly_working_hours > 168)) {
+  //   errors.value.weekly_working_hours = 'Les heures hebdomadaires doivent être entre 0 et 168';
+  // }
 
   if (form.value.contract_start_date && !isValidDate(form.value.contract_start_date)) {
     errors.value.contract_start_date = 'La date de début du contrat doit être valide';

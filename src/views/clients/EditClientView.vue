@@ -449,12 +449,7 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0;
 };
 
-// Vérification de la validité d'une date
-const isValidDate = (dateString: string | null): boolean => {
-  if (!dateString) return false;
-  const date = new Date(dateString);
-  return !isNaN(date.getTime());
-};
+
 
 // Gestion de la soumission du formulaire
 const handleSubmit = async () => {

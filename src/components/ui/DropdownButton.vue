@@ -36,21 +36,34 @@
           <MenuItem v-for="(item, index) in items" :key="index" v-slot="{ active }">
             <component
               :is="item.type"
-              v-if="item.type === 'router-link'"
+              v-if="item.type === 'router-link' && !item.disabled"
               :to="item.to"
               :class="[
                 active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
-                'block px-2 py-1 text-xs sm:text-sm'
+                'block px-2 py-1 text-xs sm:text-sm',
+                item.colorClass || ''
               ]"
             >
               {{ item.label }}
             </component>
+            <div
+              v-else-if="item.type === 'router-link' && item.disabled"
+              :aria-disabled="true"
+              :class="[
+                'block px-2 py-1 text-xs sm:text-sm text-gray-400 opacity-50 cursor-not-allowed',
+                item.colorClass || ''
+              ]"
+            >
+              {{ item.label }}
+            </div>
             <button
               v-else
-              @click="item.action"
+              :disabled="item.disabled"
+              @click="() => { if (!item.disabled && item.action) item.action() }"
               :class="[
-                active ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
+                active && !item.disabled ? 'bg-gray-100 text-gray-900' : 'text-gray-700',
                 'block w-full text-left px-2 py-1 text-xs sm:text-sm',
+                item.disabled ? 'opacity-50 cursor-not-allowed' : '',
                 item.colorClass || ''
               ]"
             >
@@ -68,7 +81,7 @@ import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/vue'
 
 defineProps<{
   buttonText: string
-  items: { label: string; type?: string; to?: string; action?: () => void; colorClass?: string }[]
+  items: { label: string; type?: string; to?: string; action?: () => void; colorClass?: string; disabled?: boolean }[]
   buttonClass?: string
   menuClass?: string
 }>()

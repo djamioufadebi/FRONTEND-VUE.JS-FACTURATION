@@ -198,11 +198,11 @@
                           to: `/invoices/${invoice.id}/show`,
                         },
                         {
-                          label: 'Actualiser',
-                          type: 'router-link',
-                          to: `/invoices/${invoice.id}/edit`,
-                          colorClass: 'text-yellow-600',
-                        },
+                        label: 'Actualiser',
+                        action: () => updateAutomaticInvoice(invoice),
+                        colorClass: 'text-yellow-600',
+                        disabled: invoice.spontaneous || invoice.status !== 'draft',
+                      },
                         {
                           label: 'Envoyer',
                           action: () =>
@@ -461,7 +461,7 @@ const updateAutomaticInvoice = async (invoice: Invoice) => {
   }
 
   try {
-    const response = await invoicesStore.updateAutomaticInvoice(invoice.id, {
+    await invoicesStore.updateAutomaticInvoice(invoice.id, {
       client_id: invoice.client_id,
       invoice_date: invoice.invoice_date,
       due_date: invoice.due_date,
