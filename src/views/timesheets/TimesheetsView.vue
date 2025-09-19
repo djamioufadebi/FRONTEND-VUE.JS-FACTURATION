@@ -99,6 +99,7 @@
               >
                 Client
               </div>
+              <!-- Weekdays : Je veux que la semaine soit affichée en anglais et la semaine doit commencé par Dimanche et finir par Samedi comme ca : Dim, Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi -->
               <div
                 v-for="day in timesheetStore.weekDays"
                 :key="day.date"

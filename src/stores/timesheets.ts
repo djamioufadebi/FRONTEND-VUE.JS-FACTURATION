@@ -2,7 +2,7 @@ import { defineStore } from 'pinia';
 import { ref, computed } from 'vue';
 import { api } from '../services/api';
 import { startOfWeek, endOfWeek, addDays, format, subWeeks, addWeeks } from 'date-fns';
-import { fr } from 'date-fns/locale';
+import { enUS } from 'date-fns/locale';
 
 // Interfaces
 export interface TimesheetEntry {
@@ -114,8 +114,8 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   const perPage = ref(10);
 
   // Computed properties
-  const currentWeekStart = computed(() => startOfWeek(currentWeek.value, { weekStartsOn: 1 }));
-  const currentWeekEnd = computed(() => endOfWeek(currentWeek.value, { weekStartsOn: 1 }));
+  const currentWeekStart = computed(() => startOfWeek(currentWeek.value, { weekStartsOn: 0 })); // 0 = Dimanche
+  const currentWeekEnd = computed(() => endOfWeek(currentWeek.value, { weekStartsOn: 0 })); // 0 = Dimanche
 
   const weekDays = computed(() => {
     const days = [];
@@ -124,9 +124,9 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       const dayDate = addDays(current, i);
       days.push({
         date: format(dayDate, 'yyyy-MM-dd'),
-        label: format(dayDate, 'EEEE dd', { locale: fr }),
-        dayName: format(dayDate, 'EEEE', { locale: fr }),
-        shortName: format(dayDate, 'EEE', { locale: fr }),
+        label: format(dayDate, 'EEEE dd', { locale: enUS }),
+        dayName: format(dayDate, 'EEEE', { locale: enUS }),
+        shortName: format(dayDate, 'EEE', { locale: enUS }),
         dayNumber: format(dayDate, 'dd'),
         isWeekend: dayDate.getDay() === 0 || dayDate.getDay() === 6,
       });
@@ -281,7 +281,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
       if (!entry.client_id || entry.hours < 0 || entry.hours > 24) {
         throw new Error('Données d\'entrée invalides');
       }
-      // Forcer timesheet_id si absent
       if (!entry.timesheet_id) {
         entry.timesheet_id = timesheetId;
       }
@@ -514,7 +513,6 @@ export const useTimesheetStore = defineStore('timesheets', () => {
   
       const { data, timesheet: updatedTimesheet } = response.data;
       if (data && (data.id || data.invoice?.id)) {
-        // Mise à jour locale du timesheet avec les données renvoyées
         const index = timesheets.value.findIndex(t => t.id === timesheetId);
         if (index !== -1) {
           timesheets.value[index] = {
@@ -661,5 +659,4 @@ export const useTimesheetStore = defineStore('timesheets', () => {
     setPage,
     setSelectedEntry,
   };
-
 });
