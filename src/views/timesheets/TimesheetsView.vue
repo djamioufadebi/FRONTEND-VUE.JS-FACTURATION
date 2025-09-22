@@ -13,6 +13,16 @@
         <h3 class="text-lg font-medium text-gray-900 dark:text-white">
           Feuilles de temps
         </h3>
+
+        <div v-if="showMonthlyInvoiceButton && selectedClientId">
+          <button
+            @click="openInvoiceModal"
+            class="btn-primary bg-blue-600 hover:bg-blue-700"
+          >
+            Facturer le mois
+          </button>
+        </div>
+        
       </div>
       <div class="p-1 sm:p-6">
         <!-- Navigation Bar -->
@@ -99,7 +109,6 @@
               >
                 Client
               </div>
-              <!-- Weekdays : Je veux que la semaine soit affichée en anglais et la semaine doit commencé par Dimanche et finir par Samedi comme ca : Dim, Lundi, Mardi, Mercredi, Jeudi, Vendredi, Samedi -->
               <div
                 v-for="day in timesheetStore.weekDays"
                 :key="day.date"
@@ -186,9 +195,9 @@
                       action: () => deleteTimesheet(timesheet), 
                       colorClass: 'text-red-600' 
                     },
-                    ...(timesheet.status !== 'invoiced' && timesheet.is_billable && !timesheet.invoiced
+                    ...(timesheet.status !== 'invoiced' && timesheet.is_billable && !timesheet.invoiced && showMonthlyInvoiceButton && selectedClientId
                       ? [{ 
-                          label: 'Facturer', 
+                          label: 'Facturer le mois', 
                           action: () => generateInvoice(timesheet), 
                           colorClass: 'text-green-600' 
                         }]
@@ -232,11 +241,10 @@
           </div>
         </div>
       </div>
-      <QuickInvoiceModal
-        :show="showQuickInvoiceModal"
-        :loading="timesheetStore.loading"
-        :clients="clientStore.clients"
-        @close="showQuickInvoiceModal = false"
+      <AutomaticInvoiceModal 
+        v-if="invoiceStore.showAutomaticModal" 
+        @close="invoiceStore.showAutomaticModal = false"
+        @save="handleNormalInvoice" 
       />
     </div>
   </div>
@@ -247,14 +255,15 @@ import { ref, computed, onMounted, watch, nextTick, onUnmounted } from 'vue'
 import { ClockIcon } from '@heroicons/vue/24/outline'
 import DropdownButton from '../../components/ui/DropdownButton.vue'
 import TimesheetStats from '../../components/timesheets/TimesheetStats.vue'
-import QuickInvoiceModal from '../../components/timesheets/QuickInvoiceModal.vue'
+import AutomaticInvoiceModal from '../../components/invoices/AutomaticInvoiceModal.vue';
 import TimesheetCellList from '../../components/timesheets/TimesheetCellList.vue'
 import { useRouter } from 'vue-router'
 import { useTimesheetStore } from '../../stores/timesheets'
 import { useClientStore } from '../../stores/clients'
+import { useInvoiceStore } from '../../stores/invoices'
 import { useToastStore } from '../../stores/toast'
 import type { TimesheetEntry, Timesheet } from '../../stores/timesheets'
-import { format, isWithinInterval } from 'date-fns'
+import { format, isWithinInterval, isLastDayOfMonth } from 'date-fns'
 
 interface MappedTimesheet {
   id: number
@@ -276,9 +285,9 @@ interface MappedTimesheet {
 const router = useRouter()
 const timesheetStore = useTimesheetStore()
 const clientStore = useClientStore()
+const invoiceStore = useInvoiceStore()
 const toastStore = useToastStore()
 
-const showQuickInvoiceModal = ref(false)
 const selectedClientId = ref<number | null>(null)
 const clientSelect = ref<HTMLSelectElement | null>(null)
 const loading = computed(() => timesheetStore.loading || clientStore.loading)
@@ -438,29 +447,11 @@ const recalculateTotalHours = (timesheet: MappedTimesheet): number => {
     .reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
 
-// const recalculateTotalAmount = (timesheet: MappedTimesheet): number => {
-//   if (!timesheet?.entries) return 0
-//   return timesheet.entries
-//     .filter(entry =>
-//       isWithinInterval(new Date(entry.date), {
-//         start: timesheetStore.currentWeekStart,
-//         end: timesheetStore.currentWeekEnd,
-//       }) && entry.is_billable && entry.status !== 'invoiced'
-//     )
-//     .reduce((sum: number, entry: TimesheetEntry) => {
-//       const hours = Number(entry.hours) || 0
-//       const rate = Number(entry.hourly_rate) || Number(timesheet.client.hourly_rate) || 0
-//       return sum + (hours * rate)
-//     }, 0)
-// }
 
 const weeklyTotalHours = computed(() => {
   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalHours(timesheet), 0)
 })
 
-// const weeklyTotalAmount = computed(() => {
-//   return selectedTimesheets.value.reduce((sum, timesheet) => sum + recalculateTotalAmount(timesheet), 0)
-// })
 
 const navigateToCreate = () => {
   const query = selectedClientId.value ? { clientId: selectedClientId.value.toString() } : {}
@@ -559,6 +550,28 @@ const handleClientSelection = async (clientId: number) => {
   }
   await fetchData()
 }
+
+// --- LOGIQUE DE FACTURATION ---
+
+const showMonthlyInvoiceButton = computed(() => {
+  // Le bouton s'affiche si la date de fin de semaine est la dernière du mois ou si le mois suivant commence dans cette semaine
+  const weekEnd = timesheetStore.currentWeekEnd;
+  return isLastDayOfMonth(weekEnd) || weekEnd.getDate() < 7;
+});
+
+const openInvoiceModal = () => {
+  invoiceStore.showAutomaticModal = true;
+};
+
+const handleNormalInvoice = async (invoiceData: any) => {
+    try {
+        await invoiceStore.createAutomaticInvoice(invoiceData);
+        invoiceStore.showAutomaticModal = false;
+        await invoiceStore.fetchInvoices(); // Rafraîchir la liste après création
+    } catch (error) {
+        console.error("Erreur lors de la création de la facture normale:", error);
+    }
+};
 
 const initializeSelect2 = async () => {
   if (clientSelect.value && typeof $.fn.select2 === 'function') {
@@ -716,3 +729,4 @@ onUnmounted(() => {
   @apply text-sm text-gray-900 dark:text-white;
 }
 </style>
+
