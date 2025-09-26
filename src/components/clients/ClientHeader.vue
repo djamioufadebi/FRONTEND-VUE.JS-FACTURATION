@@ -20,7 +20,7 @@ hover:bg-gray-100 ">Détails du client</p>
             {{ editMode ? 'Annuler' : 'Modifier' }}
           </button>
           <router-link
-            :to="`/invoices/create?client=${client.id}`"
+            :to="`/invoices`"
             class="btn-primary inline-flex items-center justify-center px-3 py-2 sm:px-4 sm:py-2 text-sm sm:text-base w-full sm:w-auto"
             aria-label="Créer une nouvelle facture pour ce client"
           >

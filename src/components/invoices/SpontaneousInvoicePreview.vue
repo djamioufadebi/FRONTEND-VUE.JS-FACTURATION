@@ -1,168 +1,156 @@
 <template>
-  <div class="card">
-    <div class="card-body">
-      <div class="bg-white p-6 border rounded-lg shadow-lg">
-        <!-- Invoice Header -->
-        <div class="flex justify-between items-center mb-8 border-b-2 border-gray-200 pb-4">
-          <div class="text-center">
-            <h2 class="text-4xl font-bold text-primary-600">PL</h2>
-            <p class="text-gray-500 text-sm">Plateforme de facturation</p>
-          </div>
-          <div class="text-right">
-            <h3 class="text-3xl font-semibold text-gray-800">FACTURE</h3>
-            <p class="text-gray-600 text-lg">{{ invoice.invoice_number || 'N/A' }}</p>
-          </div>
-        </div>
-        <!-- Client & Dates -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-8 border-b border-gray-100 pb-6">
-          <div class="text-start space-y-4">
-            <h4 class="text-lg font-semibold text-gray-800">Facturé à :</h4>
-            <div class="text-gray-700 space-y-2">
-              <div class="flex items-center">
-                <span class="text-gray-500 w-30 font-medium text-right mr-4">Client :</span>
-                <p class="font-medium">{{ invoice.client?.name || 'Non spécifié' }}</p>
-              </div>
-              <div class="flex items-center">
-                <span class="text-gray-500 w-30 font-medium text-right mr-4">Email :</span>
-                <p class="font-medium">{{ invoice.client?.email || 'N/A' }}</p>
-              </div>
-              <div class="flex items-center">
-                <span class="text-gray-500 w-30 font-medium text-right mr-4">Téléphone :</span>
-                <p class="font-medium">{{ invoice.client?.phone || 'N/A' }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="text-right space-y-4">
-            <h4 class="text-lg font-semibold text-gray-800"></h4>
-            <div class="flex justify-end">
-              <span class="text-gray-500 w-40 font-medium text-right mr-4">Date d'émission :</span>
-              <span class="text-gray-800">{{ (invoice.issue_date) || 'N/A' }}</span>
-            </div>
-            <div class="flex justify-end">
-              <span class="text-gray-500 w-40 font-medium text-right mr-4">Date d'échéance :</span>
-              <span class="text-gray-800">{{ (invoice.due_date) || 'N/A' }}</span>
-            </div>
-            <div class="flex justify-end">
-              <span class="text-gray-500 w-40 font-medium text-right mr-4">Province :</span>
-              <span class="text-gray-800">{{ invoice.client?.city || 'N/A' }}</span>
-            </div>
-          </div>
-        </div>
-        <div class="mb-8 overflow-x-auto">
-          <table class="w-full border-collapse" v-if="invoice.lines?.length">
-            <thead class="bg-gray-50">
-              <tr>
-                <th class="py-3 px-4 text-left font-semibold text-gray-700 border-b border-gray-200">Description</th>
-                <th class="py-3 px-4 text-center font-semibold text-gray-700 border-b border-gray-200">Quantité</th>
-                <th class="py-3 px-2 text-end font-semibold text-gray-700 border-b border-gray-200">Prix unitaire</th>
-                <th class="py-3 px-4 text-right font-semibold text-gray-700 border-b border-gray-200">Total</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="(line, index) in invoice.lines" :key="line.id" :class="[index % 2 === 0 ? 'bg-gray-50' : '', 'border-b border-gray-200 hover:bg-gray-100']">
-                <td class="py-3 px-4 text-gray-800">{{ line.description }}</td>
-                <td class="py-3 px-4 text-right text-gray-800">{{ line.quantity }}</td>
-                <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.unit_price) }}</td>
-                <td class="py-3 px-4 text-right text-gray-800">{{ formatCurrency(line.total_amount) }}</td>
-              </tr>
-            </tbody>
-          </table>
-          <p v-else class="text-red-500 text-sm">Aucune ligne de facture à afficher.</p>
-        </div>
-        <div class="flex justify-end">
-          <div class="w-80 space-y-4">
-            <div class="flex justify-between text-gray-700">
-              <span>Subtotal :</span>
-              <span class="font-medium">{{ formatCurrency(invoice.total_ht) || '0.00' }} CAD</span>
-            </div>
-            <div class="flex justify-between text-gray-700">
-              <span>TPS (5%) :</span>
-              <span class="font-medium">{{ formatCurrency(calculatedTPS) }} CAD</span>
-            </div>
-            <div class="flex justify-between text-gray-700">
-              <span>TVQ (9.975%) :</span>
-              <span class="font-medium">{{ formatCurrency(calculatedTVQ) }} CAD</span>
-            </div>
-            <div class="flex justify-between text-gray-700 font-semibold">
-              <span>Total Amount :</span>
-              <span class="font-bold text-lg text-gray-900">{{ formatCurrency(invoice.total_ttc || calculatedTotalTTC) }} CAD</span>
-            </div>
-          </div>
-        </div>
-        <!-- Notes -->
-        <div v-if="invoice.notes" class="mt-8 pt-4 border-t border-gray-100">
-          <h4 class="text-lg font-semibold text-gray-800 mb-2">Notes :</h4>
-          <p class="text-gray-700 pl-4">{{ invoice.notes || 'Aucune note' }}</p>
-        </div>
+  <div class="max-w-5xl mx-auto bg-white p-4 sm:p-6" style="border: 1px solid #e5e7eb;">
+      <div class="header-company">
+          <p><strong>{{ company.name }}</strong></p> 
+          <p>{{ userFullName }}</p> 
+          <p>{{ company.address }}</p> 
+          <p v-if="company.qst_number">{{ company.qst_number }}</p>
+          <p v-if="company.gst_number"> {{ company.gst_number }}</p>
       </div>
-    </div>
+
+      <table class="main-table">
+          <tr>
+              <td colspan="3" style="width: 50%; vertical-align: top;">
+                  <p><strong>INVOICE TO:</strong> {{ invoice.client?.name || 'N/A' }}</p> <p v-if="invoice.client?.address"><strong>Address:</strong> {{ invoice.client.address }}</p> <p v-if="invoice.client?.phone"><strong>Phone:</strong> {{ invoice.client.phone }}</p> </td>
+              <td colspan="2" class="text-right" style="vertical-align: top;">
+                  <p><strong>INVOICE#:</strong> {{ invoice.invoice_number || 'N/A' }}</p> <p><strong>Date:</strong> {{ formatDate(invoice.issue_date) || 'N/A' }}</p> </td>
+          </tr>
+
+          <tr>
+              <td colspan="5">
+                  <table class="sub-table">
+                      <tr>
+                          <td style="width: 200px;"><strong>Attention:</strong></td>
+                          <td>Accounts Payable</td> </tr>
+                      <tr>
+                          <td><strong>Submit by e-mail to:</strong></td>
+                          <td>{{ invoice.client?.email || 'N/A' }}</td> </tr>
+                  </table>
+              </td>
+          </tr>
+
+          <tr class="font-bold text-center">
+              <td style="width: 50%;">Description</td> 
+              <td>Quantité</td> 
+              <td class="text-right">Prix Unitaire</td> 
+              <td class="text-right">Total</td> </tr>
+          <tr v-if="!invoice.lines || !invoice.lines.length">
+              <td colspan="4" class="text-center py-4">Aucun article sur cette facture.</td>
+          </tr>
+          <tr v-for="line in invoice.lines" :key="line.id">
+              <td>{{ line.description }}</td> <td class="text-center">{{ line.quantity }}</td> 
+              <td class="text-right">{{ formatCurrency(line.unit_price) }}</td> 
+              <td class="text-right">{{ formatCurrency(line.total_amount) }}</td> 
+            </tr>
+
+          <tr>
+              <td colspan="2" rowspan="4" class="no-border">
+                  </td>
+              <td class="font-bold">Subtotal</td> 
+              <td class="text-right">{{ formatCurrency(invoice.total_ht) }}</td> 
+            </tr>
+          <tr>
+              <td>GST (5.00%)</td> 
+              <td class="text-right">{{ formatCurrency(calculatedTPS) }}</td>
+             </tr>
+          <tr>
+              <td>QST (9.975%)</td> 
+              <td class="text-right">{{ formatCurrency(calculatedTVQ) }}</td> 
+            </tr>
+          <tr>
+              <td class="font-bold">Total amount</td> 
+              <td class="font-bold text-right">{{ formatCurrency(invoice.total_ttc) }}</td>
+             </tr>
+      </table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed } from 'vue'
+import { defineProps, computed } from 'vue';
+import { format, parseISO } from "date-fns";
+import { fr } from "date-fns/locale";
+import { useAuthStore } from "../../stores/auth";
 
+// Accepte la même structure de prop que votre composant initial
 const props = defineProps<{
   invoice: {
-    invoice_number?: string
-    client?: { name?: string; email?: string; phone?: string; city?: string; hourly_rate?: number }
-    issue_date?: string
-    due_date?: string
-    lines?: { id?: number; description?: string; quantity?: number; unit_price?: number; total_amount?: number }[]
-    total_ht?: number
-    taxes?: { name: string; rate: number; amount: number }[]
-    total_ttc?: number
-    notes?: string
+    invoice_number?: string;
+    client?: { name?: string; address?: string; email?: string; phone?: string; city?: string };
+    issue_date?: string;
+    lines?: { id?: number; description?: string; quantity?: number; unit_price?: number; total_amount?: number }[];
+    total_ht?: number;
+    total_ttc?: number;
   }
-}>()
+}>();
 
-const { invoice } = props
+const authStore = useAuthStore();
+const currentUser = computed(() => authStore.user);
 
-const formatCurrency = (amount?: number) => {
-  return amount ? new Intl.NumberFormat('fr-CA', { style: 'currency', currency: 'CAD' }).format(amount) : '0.00 CAD'
-}
 
-const calculatedSubtotal = computed(() => {
-  return (invoice.lines || []).reduce((sum, line) => sum + (line.total_amount || 0), 0)
-})
+const company = computed(() => ({
+  name: currentUser.value?.company_detail?.company_name || 'Votre Entreprise',
+  address: currentUser.value?.company_detail?.address || '',
+  gst_number: currentUser.value?.company_detail?.gst_number,
+}));
+
+const formatDate = (dateString?: string) => {
+  if (!dateString) return "N/A";
+  try {
+    
+    return format(parseISO(dateString), "d MMM yyyy", { locale: fr });
+  } catch (error) {
+    return dateString; 
+  }
+};
+
+const formatCurrency = (amount?: number | null) => {
+  const num = Number(amount || 0);
+    
+  return new Intl.NumberFormat("en-US", {
+    style: "currency",
+    currency: "USD", 
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+    currencyDisplay: "symbol",
+  }).format(num);
+};
+
 
 const calculatedTPS = computed(() => {
-  return calculatedSubtotal.value * 0.05
-})
+  const subtotal = props.invoice.total_ht || 0;
+  return subtotal * 0.05;   // 5%
+});
 
 const calculatedTVQ = computed(() => {
-  return calculatedSubtotal.value * 0.09975
-})
-
-const calculatedTotalTTC = computed(() => {
-  return calculatedSubtotal.value + calculatedTPS.value + calculatedTVQ.value
-})
+  const subtotal = props.invoice.total_ht || 0;
+  return subtotal * 0.09975; // 9.975%
+});
 </script>
 
 <style scoped>
-.card {
-  @apply bg-white rounded-lg overflow-hidden;
+
+.main-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #dee2e6;
 }
-.card-body {
-  @apply p-4;
+.main-table th, .main-table td {
+  padding: 8px;
+  vertical-align: middle; 
+  border: 1px solid #dee2e6;
 }
-table {
-  @apply min-w-full;
+.header-company {
+  text-align: center;
+  line-height: 1.4;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #dee2e6;
 }
-th, td {
-  @apply border border-gray-200;
-}
-th {
-  @apply uppercase text-sm;
-}
-td {
-  @apply align-middle;
-}
-/* Styles additionnels */
-thead th {
-  @apply bg-gray-100;
-}
-tr:hover {
-  @apply bg-gray-50;
-}
+.header-company p { margin: 2px 0; }
+.no-border { border: none !important; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.font-bold { font-weight: bold; }
+.sub-table { width: 100%; }
+.sub-table td { border: none; padding: 2px 0; }
 </style>

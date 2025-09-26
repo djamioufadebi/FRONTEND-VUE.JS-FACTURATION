@@ -12,17 +12,14 @@
         class="inline-block align-bottom bg-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full"
       >
         <div class="bg-gradient-to-r from-blue-600 to-blue-800 text-white px-6 py-4">
-          <h3 class="text-xl leading-6 font-semibold">Facture rapide</h3>
+          <h3 class="text-xl leading-6 font-semibold">{{ modalTitle }}</h3>
         </div>
         <div class="bg-white px-6 py-6 dark:bg-gray-800 dark:text-white">
           <div class="sm:flex sm:items-start">
             <div class="w-full">
               <form @submit.prevent="handleSubmit" class="space-y-6">
-                <!-- Sélection du client -->
                 <div>
-                  <label
-                    for="clientSelect"
-                    class="block text-sm font-medium text-gray-700 mb-2"
+                  <label for="clientSelect" class="block text-sm font-medium text-gray-700 mb-2"
                     >Client *</label
                   >
                   <div class="flex items-center space-x-4">
@@ -36,11 +33,7 @@
                         aria-placeholder="Sélectionner un client"
                       >
                         <option value="" disabled>Sélectionner un client</option>
-                        <option
-                          v-for="client in clients"
-                          :key="client.id"
-                          :value="client.id"
-                        >
+                        <option v-for="client in clients" :key="client.id" :value="client.id">
                           {{ client.name }}
                         </option>
                       </select>
@@ -53,7 +46,6 @@
                       Ajouter
                     </button>
                   </div>
-                  <!-- Informations du client sélectionné -->
                   <transition
                     enter-active-class="transition ease-out duration-200"
                     enter-from-class="transform opacity-0 scale-95"
@@ -87,7 +79,6 @@
                   </transition>
                 </div>
 
-                <!-- Formulaire d'ajout de client -->
                 <transition
                   enter-active-class="transition ease-out duration-200"
                   enter-from-class="transform opacity-0 scale-95"
@@ -100,117 +91,94 @@
                     v-if="showAddClientForm"
                     class="mt-6 p-4 bg-gray-50 rounded-md border border-gray-200"
                   >
-                    <h4 class="text-md font-medium text-gray-900 mb-3">Nouveau client</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      <div>
-                        <label
-                          for="clientName"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Nom *</label
-                        >
-                        <input
-                          id="clientName"
-                          v-model="newClient.name"
-                          type="text"
-                          required
-                          placeholder="Nom du client"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          :class="{ 'border-red-500': errors.newClient.name }"
-                        />
-                        <p
-                          v-if="errors.newClient.name"
-                          class="mt-1 text-sm text-red-600"
-                        >
-                          {{ errors.newClient.name }}
-                        </p>
+                     <h4 class="text-md font-medium text-gray-900 mb-3">Nouveau client</h4>
+                      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                          <label for="clientName" class="block text-sm font-medium text-gray-700 mb-1"
+                            >Nom *</label
+                          >
+                          <input
+                            id="clientName"
+                            v-model="newClient.name"
+                            type="text"
+                            required
+                            placeholder="Nom du client"
+                            class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            :class="{ 'border-red-500': errors.newClient.name }"
+                          />
+                          <p v-if="errors.newClient.name" class="mt-1 text-sm text-red-600">
+                            {{ errors.newClient.name }}
+                          </p>
+                        </div>
+                        <div>
+                          <label for="clientEmail" class="block text-sm font-medium text-gray-700 mb-1"
+                            >Email</label
+                          >
+                          <input
+                            id="clientEmail"
+                            v-model="newClient.email"
+                            type="email"
+                            placeholder="Email"
+                            class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            :class="{ 'border-red-500': errors.newClient.email }"
+                          />
+                          <p v-if="errors.newClient.email" class="mt-1 text-sm text-red-600">
+                            {{ errors.newClient.email }}
+                          </p>
+                        </div>
+                        <div>
+                          <label for="clientPhone" class="block text-sm font-medium text-gray-700 mb-1"
+                            >Téléphone</label
+                          >
+                          <input
+                            id="clientPhone"
+                            v-model="newClient.phone"
+                            type="text"
+                            placeholder="Téléphone"
+                            class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
+                        <div>
+                          <label
+                            for="clientAddress"
+                            class="block text-sm font-medium text-gray-700 mb-1"
+                            >Adresse</label
+                          >
+                          <input
+                            id="clientAddress"
+                            v-model="newClient.address"
+                            type="text"
+                            placeholder="Adresse"
+                            class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                          />
+                        </div>
                       </div>
-                      <div>
-                        <label
-                          for="clientEmail"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Email</label
+                      <div class="flex justify-end space-x-3 mt-4">
+                        <button
+                          type="button"
+                          @click="showAddClientForm = false"
+                          class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
                         >
-                        <input
-                          id="clientEmail"
-                          v-model="newClient.email"
-                          type="email"
-                          placeholder="Email"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                          :class="{ 'border-red-500': errors.newClient.email }"
-                        />
-                        <p
-                          v-if="errors.newClient.email"
-                          class="mt-1 text-sm text-red-600"
+                          Annuler
+                        </button>
+                        <button
+                          type="button"
+                          @click="addClient"
+                          class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
+                          :disabled="!newClient.name"
                         >
-                          {{ errors.newClient.email }}
-                        </p>
+                          Enregistrer
+                        </button>
                       </div>
-                      <div>
-                        <label
-                          for="clientPhone"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Téléphone</label
-                        >
-                        <input
-                          id="clientPhone"
-                          v-model="newClient.phone"
-                          type="text"
-                          placeholder="Téléphone"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                      <div>
-                        <label
-                          for="clientAddress"
-                          class="block text-sm font-medium text-gray-700 mb-1"
-                          >Adresse</label
-                        >
-                        <input
-                          id="clientAddress"
-                          v-model="newClient.address"
-                          type="text"
-                          placeholder="Adresse"
-                          class="w-full p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                        />
-                      </div>
-                    </div>
-                    <div class="flex justify-end space-x-3 mt-4">
-                      <button
-                        type="button"
-                        @click="showAddClientForm = false"
-                        class="px-4 py-2 bg-gray-300 text-gray-700 rounded-md hover:bg-gray-400 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2"
-                      >
-                        Annuler
-                      </button>
-                      <button
-                        type="button"
-                        @click="addClient"
-                        class="px-4 py-2 bg-green-600 text-white rounded-md hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2"
-                        :disabled="!newClient.name"
-                      >
-                        Enregistrer
-                      </button>
-                    </div>
                   </div>
                 </transition>
-
-                <!-- Lignes de la facture -->
+                
                 <div>
                   <label class="block text-sm font-medium text-gray-700 mb-2"
                     >Lignes de facture</label
                   >
                   <div class="space-y-4">
-                    <transition-group
-                      name="list"
-                      tag="div"
-                      class="space-y-4"
-                      enter-active-class="transition ease-out duration-200"
-                      enter-from-class="transform opacity-0 scale-95"
-                      enter-to-class="transform opacity-100 scale-100"
-                      leave-active-class="transition ease-in duration-150"
-                      leave-from-class="transform opacity-100 scale-100"
-                      leave-to-class="transform opacity-0 scale-95"
-                    >
+                    <transition-group name="list" tag="div" class="space-y-4">
                       <div
                         v-for="(line, index) in invoiceForm.lines"
                         :key="index"
@@ -238,14 +206,7 @@
                             placeholder="Description"
                             rows="1"
                             class="w-full p-3 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.description }"
                           ></textarea>
-                          <p
-                            v-if="errors.lines[index]?.description"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].description }}
-                          </p>
                         </div>
                         <div>
                           <label
@@ -261,15 +222,8 @@
                             required
                             placeholder="Quantité"
                             class="w-24 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.quantity }"
                             @input="calculateLineTotal(index)"
                           />
-                          <p
-                            v-if="errors.lines[index]?.quantity"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].quantity }}
-                          </p>
                         </div>
                         <div>
                           <label
@@ -286,15 +240,8 @@
                             required
                             placeholder="Prix unitaire"
                             class="w-32 p-2.5 border border-gray-200 rounded-md shadow-sm focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-                            :class="{ 'border-red-500': errors.lines[index]?.unit_price }"
                             @input="calculateLineTotal(index)"
                           />
-                          <p
-                            v-if="errors.lines[index]?.unit_price"
-                            class="mt-1 text-sm text-red-600"
-                          >
-                            {{ errors.lines[index].unit_price }}
-                          </p>
                         </div>
                         <div>
                           <label
@@ -324,13 +271,12 @@
                   </div>
                 </div>
 
-                <!-- Détails des prix -->
                 <div>
                   <div class="space-y-3">
                     <div class="flex justify-between">
                       <span class="text-sm font-medium text-gray-600">Sous-total :</span>
                       <span class="text-sm font-medium text-gray-900">{{
-                        subtotal.toFixed(2)
+                        invoiceTotals.subtotal.toFixed(2)
                       }}</span>
                     </div>
                     <div class="flex justify-between">
@@ -338,7 +284,7 @@
                         >TPS ({{ invoiceStore.TPS_RATE }}%) :</span
                       >
                       <span class="text-sm font-medium text-gray-900">{{
-                        tpsAmount.toFixed(2)
+                        invoiceTotals.tpsAmount.toFixed(2)
                       }}</span>
                     </div>
                     <div class="flex justify-between">
@@ -346,14 +292,14 @@
                         >TVQ ({{ invoiceStore.TVQ_RATE }}%) :</span
                       >
                       <span class="text-sm font-medium text-gray-900">{{
-                        tvqAmount.toFixed(2)
+                        invoiceTotals.tvqAmount.toFixed(2)
                       }}</span>
                     </div>
                     <div class="border-t pt-3">
                       <div class="flex justify-between">
                         <span class="text-lg font-bold text-gray-900">Total :</span>
                         <span class="text-lg font-bold text-gray-900">{{
-                          total.toFixed(2)
+                          invoiceTotals.total.toFixed(2)
                         }}</span>
                       </div>
                     </div>
@@ -370,8 +316,8 @@
             :disabled="loading || !isFormValid"
             class="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 disabled:bg-blue-400 disabled:cursor-not-allowed transition-colors"
           >
-            <span v-if="loading">Création...</span>
-            <span v-else>Créer la facture</span>
+            <span v-if="loading">{{ loadingText }}</span>
+            <span v-else>{{ submitButtonText }}</span>
           </button>
           <button
             type="button"
@@ -387,56 +333,52 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, defineEmits, ref, reactive, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
+import { defineProps, defineEmits, ref, reactive, computed, watch, nextTick } from "vue";
 import { TrashIcon } from "@heroicons/vue/24/outline";
-import { useInvoiceStore } from "../../stores/invoices";
+import { useInvoiceStore, type Invoice } from "../../stores/invoices";
 import type { Client } from "../../stores/clients";
 
-// Définir les props avec TypeScript
+// Props
 interface Props {
   show: boolean;
   clients: Client[];
   loading: boolean;
+  invoiceToUpdate?: Invoice | null;
 }
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), {
+  invoiceToUpdate: null,
+});
 
-// Définir les emits
+// Emits
 const emit = defineEmits<{
   (e: "create", invoice: any): void;
+  (e: "update", invoice: any): void;
   (e: "close"): void;
   (e: "addClient", client: any): void;
 }>();
 
-// Ne plus filtrer les clients 
-
-const clients = computed(() =>
-  props.clients
-);
-
-// État réactif pour le formulaire
+// State
+const isUpdateMode = computed(() => !!props.invoiceToUpdate);
 const invoiceStore = useInvoiceStore();
 const showAddClientForm = ref(false);
 const clientSelect = ref<HTMLSelectElement | null>(null);
-const newClient = reactive({
-  name: "",
-  email: "",
-  phone: "",
-  address: "",
-  spontaneous: true,
-});
-const invoiceForm = reactive({
+const newClient = reactive({ name: "", email: "", phone: "", address: "", spontaneous: true });
+
+const getDefaultInvoiceForm = () => ({
   client_id: "",
   invoice_date: new Date().toISOString().split("T")[0],
-  due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
-    .toISOString()
-    .split("T")[0],
-  lines: [
-    { description: "", quantity: 1, unit_price: 0, total: 0 },
-  ] as { description: string; quantity: number; unit_price: number; total: number }[],
-  total: 0,
+  due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split("T")[0],
+  lines: [{ description: "", quantity: 1, unit_price: 0, total: 0 }] as {
+    id?: number;
+    description: string;
+    quantity: number;
+    unit_price: number;
+    total: number;
+  }[],
 });
 
-// État des erreurs pour la validation
+const invoiceForm = reactive(getDefaultInvoiceForm());
+
 const errors = reactive<{
   newClient: { name?: string; email?: string };
   lines: Array<{ description?: string; quantity?: string; unit_price?: string }>;
@@ -445,93 +387,54 @@ const errors = reactive<{
   lines: [],
 });
 
-// Client sélectionné pour afficher les informations
-const selectedClient = computed(() =>
-  props.clients.find((client) => client.id === Number(invoiceForm.client_id))
-);
+// Computed Properties for UI
+const modalTitle = computed(() => isUpdateMode.value ? "Modifier la facture rapide" : "Créer une facture rapide");
+const submitButtonText = computed(() => isUpdateMode.value ? "Mettre à jour" : "Créer la facture");
+const loadingText = computed(() => isUpdateMode.value ? "Mise à jour..." : "Création...");
+const selectedClient = computed(() => props.clients.find((client) => client.id === Number(invoiceForm.client_id)));
 
-// Initialisation de Select2
-const initializeSelect2 = async () => {
-  if (clientSelect.value) {
-    await nextTick(); // Attendre que le DOM soit complètement rendu
-    $(clientSelect.value).select2({
-      placeholder: "Rechercher un client",
-      allowClear: true,
-      width: "100%",
-      dropdownParent: $(clientSelect.value).closest(".relative"), 
-      theme: "default", 
-    }).on("change", (e) => {
-      const clientId = e.target.value;
-      invoiceForm.client_id = clientId || "";
-    });
-    // Synchroniser la valeur initiale
-    $(clientSelect.value).val(invoiceForm.client_id || "").trigger("change");
-  }
-};
-
-// Nettoyage de Select2
-const destroySelect2 = () => {
-  if (clientSelect.value) {
-    try {
-      $(clientSelect.value).select2("destroy").off();
-    } catch (e) {
-      console.warn("Erreur lors de la destruction de Select2:", e);
-    }
-  }
-};
-
-// Calculs des prix
+// --- Core Logic: Calculations ---
 const calculateLineTotal = (index: number) => {
   const line = invoiceForm.lines[index];
-  line.total = line.quantity * line.unit_price || 0;
-  calculateTotal();
+  line.total = (line.quantity || 0) * (line.unit_price || 0);
 };
 
-const calculateTotal = () => {
-  invoiceForm.total = invoiceForm.lines.reduce((sum, line) => sum + (line.total || 0), 0);
+const invoiceTotals = computed(() => {
+  const subtotal = invoiceForm.lines.reduce((sum, line) => sum + (line.total || 0), 0);
+  const tpsAmount = subtotal * (invoiceStore.TPS_RATE / 100);
+  const tvqAmount = subtotal * (invoiceStore.TVQ_RATE / 100);
+  const total = subtotal + tpsAmount + tvqAmount;
+  
+  return { subtotal, tpsAmount, tvqAmount, total };
+});
+
+// --- Form Validation ---
+const isFormValid = computed(() => (
+  !!invoiceForm.client_id &&
+  invoiceForm.lines.length > 0 &&
+  invoiceForm.lines.every(line => line.description && line.quantity > 0 && line.unit_price >= 0)
+));
+
+const validateLines = () => {
+  errors.lines = invoiceForm.lines.map(() => ({}));
+  let isValid = true;
+  invoiceForm.lines.forEach((line, index) => {
+    if (!line.description?.trim()) {
+      errors.lines[index].description = "La description est requise.";
+      isValid = false;
+    }
+    if (!line.quantity || line.quantity <= 0) {
+      errors.lines[index].quantity = "La quantité doit être supérieure à 0.";
+      isValid = false;
+    }
+    if (line.unit_price === null || line.unit_price < 0) {
+      errors.lines[index].unit_price = "Le prix ne peut être négatif.";
+      isValid = false;
+    }
+  });
+  return isValid;
 };
 
-const subtotal = computed(() => {
-  return invoiceForm.lines.reduce((sum, line) => sum + (line.total || 0), 0);
-});
-
-const tpsAmount = computed(() => {
-  return subtotal.value * (invoiceStore.TPS_RATE / 100);
-});
-
-const tvqAmount = computed(() => {
-  return subtotal.value * (invoiceStore.TVQ_RATE / 100);
-});
-
-const total = computed(() => {
-  return subtotal.value + tpsAmount.value + tvqAmount.value;
-});
-
-// Validation du formulaire
-const isFormValid = computed(() => {
-  return (
-    !!invoiceForm.client_id &&
-    invoiceForm.lines.every(
-      (line) => line.description && line.quantity > 0 && line.unit_price >= 0
-    )
-  );
-});
-
-// Gestion des lignes
-const addLine = () => {
-  invoiceForm.lines.push({ description: "", quantity: 1, unit_price: 0, total: 0 });
-  errors.lines.push({});
-};
-
-const removeLine = (index: number) => {
-  if (invoiceForm.lines.length > 1) {
-    invoiceForm.lines.splice(index, 1);
-    errors.lines.splice(index, 1);
-    calculateTotal();
-  }
-};
-
-// Gestion du client
 const validateNewClient = () => {
   errors.newClient = {};
   let isValid = true;
@@ -546,109 +449,142 @@ const validateNewClient = () => {
   return isValid;
 };
 
+
+// --- Methods ---
+const addLine = () => {
+  invoiceForm.lines.push({ description: "", quantity: 1, unit_price: 0, total: 0 });
+  errors.lines.push({});
+};
+
+const removeLine = (index: number) => {
+  if (invoiceForm.lines.length > 1) {
+    invoiceForm.lines.splice(index, 1);
+    errors.lines.splice(index, 1);
+  }
+};
+
 const addClient = async () => {
   if (validateNewClient()) {
     emit("addClient", { ...newClient });
-    newClient.name = "";
-    newClient.email = "";
-    newClient.phone = "";
-    newClient.address = "";
+    Object.assign(newClient, { name: "", email: "", phone: "", address: "", spontaneous: true });
     showAddClientForm.value = false;
-    await nextTick(); // Attendre que le DOM soit mis à jour
-    initializeSelect2(); // Réinitialiser Select2 après ajout de client
-  }
-};
-
-// Validation des lignes
-const validateLines = () => {
-  errors.lines = invoiceForm.lines.map(() => ({}));
-  let isValid = true;
-  invoiceForm.lines.forEach((line, index) => {
-    if (!line.description) {
-      errors.lines[index].description = "La description est requise.";
-      isValid = false;
-    }
-    if (!line.quantity || line.quantity <= 0) {
-      errors.lines[index].quantity = "La quantité doit être supérieure à 0.";
-      isValid = false;
-    }
-    if (line.unit_price < 0) {
-      errors.lines[index].unit_price = "Le prix unitaire ne peut pas être négatif.";
-      isValid = false;
-    }
-  });
-  return isValid;
-};
-
-// Soumission du formulaire
-const handleSubmit = () => {
-  if (isFormValid.value && validateLines()) {
-    emit("create", { ...invoiceForm, total: total.value });
-  }
-};
-
-// Lifecycle hooks pour Select2
-onMounted(() => {
-  if (props.show) {
+    await nextTick();
     initializeSelect2();
   }
-});
+};
 
-onUnmounted(() => {
-  destroySelect2();
-});
+const handleSubmit = () => {
+  if (!isFormValid.value || !validateLines()) return;
 
-// Surveillance de la prop show pour initialiser Select2 lorsque la modale s'ouvre
-watch(
-  () => props.show,
-  (newValue) => {
-    if (newValue) {
-      nextTick(() => initializeSelect2());
+  const payload = {
+    client_id: invoiceForm.client_id,
+    invoice_date: invoiceForm.invoice_date,
+    due_date: invoiceForm.due_date,
+    subtotal: invoiceTotals.value.subtotal,
+    tax_amount: invoiceTotals.value.tpsAmount + invoiceTotals.value.tvqAmount,
+    total: invoiceTotals.value.total,
+    lines: invoiceForm.lines.map(line => ({
+      id: line.id,
+      description: line.description,
+      quantity: line.quantity,
+      unit_price: line.unit_price,
+      total: line.total,
+    })),
+  };
+
+  if (isUpdateMode.value) {
+    emit("update", { ...payload, id: props.invoiceToUpdate?.id });
+  } else {
+    emit("create", payload);
+  }
+};
+
+const resetForm = () => {
+  Object.assign(invoiceForm, getDefaultInvoiceForm());
+  errors.lines = [];
+  errors.newClient = {};
+  showAddClientForm.value = false;
+};
+
+const populateFormForUpdate = (invoice: Invoice) => {
+  resetForm();
+  invoiceForm.client_id = invoice.client_id.toString();
+  invoiceForm.invoice_date = invoice.invoice_date;
+  invoiceForm.due_date = invoice.due_date;
+  invoiceForm.lines = invoice.lines && invoice.lines.length > 0
+    ? JSON.parse(JSON.stringify(invoice.lines))
+    : [{ description: "", quantity: 1, unit_price: 0, total: 0 }];
+};
+
+// --- Select2 Library Management ---
+const initializeSelect2 = async () => {
+  if (clientSelect.value) {
+    await nextTick();
+    $(clientSelect.value).select2({
+      placeholder: "Rechercher un client",
+      allowClear: true,
+      width: "100%",
+      dropdownParent: $(clientSelect.value).closest(".relative"),
+      theme: "default",
+    }).on("change", (e) => {
+      invoiceForm.client_id = e.target.value || "";
+    });
+    $(clientSelect.value).val(invoiceForm.client_id || "").trigger("change");
+  }
+};
+
+const destroySelect2 = () => {
+  if (clientSelect.value && $(clientSelect.value).data('select2')) {
+    try {
+      $(clientSelect.value).select2("destroy").off();
+    } catch (e) {
+      console.warn("Erreur lors de la destruction de Select2:", e);
+    }
+  }
+};
+
+// --- Watchers ---
+watch(() => props.show, (newValue) => {
+  if (newValue) {
+    if (isUpdateMode.value && props.invoiceToUpdate) {
+      populateFormForUpdate(props.invoiceToUpdate);
     } else {
-      destroySelect2();
+      resetForm();
     }
-  }
-);
-
-// Surveillance des clients pour réinitialiser Select2
-watch(
-  () => props.clients,
-  () => {
+    nextTick(() => initializeSelect2());
+  } else {
     destroySelect2();
-    if (props.show) {
-      nextTick(() => initializeSelect2());
-    }
-  },
-  { deep: true }
-);
-
-// Synchroniser la valeur de Select2 avec invoiceForm.client_id
-watch(
-  () => invoiceForm.client_id,
-  (newValue) => {
-    if (clientSelect.value) {
-      $(clientSelect.value).val(newValue || "").trigger("change");
-    }
   }
-);
+});
+
+watch(() => props.clients, () => {
+  if (props.show) {
+    destroySelect2();
+    nextTick(() => initializeSelect2());
+  }
+}, { deep: true });
+
+watch(() => invoiceForm.client_id, (newValue) => {
+  if (clientSelect.value) {
+    $(clientSelect.value).val(newValue || "").trigger("change");
+  }
+});
 </script>
 
 <style scoped>
 /* Personnalisation des styles de Select2 pour correspondre à TailwindCSS */
 .select2-container--default .select2-selection--single {
   @apply border border-gray-200 rounded-md shadow-sm p-2.5 text-sm;
-}
-.select2-container--default .select2-selection--single:focus {
-  @apply ring-2 ring-blue-500 border-transparent;
+  height: 44px; /* Hauteur fixe pour alignement */
 }
 .select2-container--default .select2-selection--single .select2-selection__rendered {
-  @apply text-gray-900;
+  @apply text-gray-900 leading-tight pt-1;
 }
 .select2-container--default .select2-selection--single .select2-selection__arrow {
   @apply right-2 top-1/2 transform -translate-y-1/2;
 }
 .select2-container--default .select2-dropdown {
-  @apply border border-gray-200 rounded-md shadow-lg bg-white z-[1001];
+  @apply border border-gray-200 rounded-md shadow-lg bg-white z-[9999]; /* Z-index élevé */
 }
 .select2-container--default .select2-results__option--highlighted[aria-selected] {
   @apply bg-blue-600 text-white;
