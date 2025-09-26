@@ -59,38 +59,41 @@ export interface Timesheet {
 }
 
 export interface Invoice {
-  user_id: number
-  total_ttc: number
-  total_ht: number
-  id: number
-  invoice_number: string
-  invoice_date: string
+  user_id: number
+  user: User
+  total_ttc: number
+  total_ht: number
+  id: number
+  invoice_number: string
+  invoice_date: string
   period_start?: string
   period_end?: string
   client_id: number
-  client?: {
-    id: number
-    name: string
-    email: string
-    phone: string
-    address: string
-    city: string
-  }
-  timesheet_id?: number
-  timesheet?: Timesheet
-  issue_date: string
-  due_date: string
-  status: 'draft' | 'sent' | 'paid' | 'overdue'
-  subtotal: number
-  tax_rate: number
+  client?: {
+    id: number
+    name: string
+    email: string
+    phone: string
+    hourly_rate: number
+    address: string
+    city: string
+  }
+  timesheet_id?: number
+  timesheets?: Timesheet[]
+  issue_date: string
+  due_date: string
+  status: 'draft' | 'sent' | 'paid' | 'overdue'
+  subtotal: number
+  tax_rate: number
   tax_amount: number
   total: number
   notes?: string
-  lines: InvoiceItem[]
-  created_at: string
-  updated_at: string
-  include_taxes?: boolean
-  spontaneous?: boolean
+  attention?: string
+lines: InvoiceItem[]
+created_at: string
+updated_at: string
+include_taxes?: boolean
+spontaneous?: boolean
 }
 
 

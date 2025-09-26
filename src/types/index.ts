@@ -1,7 +1,8 @@
+import { CompanyDetail } from '../stores/company'
+
 export * from './timesheet'
 export * from './invoice'
 
-// Use the canonical Client interface definition without re-exporting conflicting names
 export type { Client } from './client'
 
 export interface User {
@@ -14,6 +15,7 @@ export interface User {
   is_active?: boolean
   dashboard_preferences?: any
   roles?: string
+  company_detail?: CompanyDetail
   status?: string
   created_at?: string
   updated_at?: string

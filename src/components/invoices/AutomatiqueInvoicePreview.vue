@@ -1,343 +1,217 @@
-
 <template>
-  <div class="max-w-5xl mx-auto bg-white print:shadow-lg">
-    <!-- En-tête de la facture -->
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 text-white p-6 rounded-t-lg print:bg-blue-800">
-      <div class="mb-1 justify-items-center text-center" role="banner">
-        <div class="text-center">
-          <h2 class="text-xl font-bold mb-1" aria-label="Informations de l'entreprise">{{ company.name || 'PL Facturation' }}</h2>
-          <p><strong>Nom, Prénom :</strong> {{ userFullName }}</p>
-          <p v-if="company.address"><strong>Adresse :</strong> {{ company.address }}</p>
-          <p v-if="company.qst_number"><strong>QST Number :</strong> {{ company.qst_number }}</p>
-          <p v-if="company.gst_number"><strong>GST Number :</strong> {{ company.gst_number }}</p>
-        </div>
-      </div>
-    </div>
-
-    <div class="p-6" role="main">
-      <!-- Informations Client et Fournisseur -->
-      <div class="grid md:grid-cols-2 gap-6 mb-6">
-        <!-- Facturé à -->
-        <div class="bg-gray-50 p-4 rounded-lg" role="region" aria-label="Informations du client">
-          <h3 class="text-lg font-semibold text-gray-800 mb-3 border-b border-gray-200 pb-2">Facturé à</h3>
-          <div class="space-y-2 text-gray-700">
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Client :</span> <span>{{ invoice.client?.name || 'Nom du client' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Adresse :</span> <span>{{ invoice.client?.address || 'Adresse client' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Ville :</span> <span>{{ invoice.client?.city || 'Ville' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Téléphone :</span> <span>{{ invoice.client?.phone || 'Téléphone' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Email :</span> <span class="text-blue-600">{{ invoice.client?.email || 'email@client.com' }}</span></div>
-          </div>
-        </div>
-
-        <!-- Générée par -->
-        <div class="bg-blue-50 p-4 rounded-lg" role="region" aria-label="Informations de l'émetteur">
-          <h3 class="text-lg font-semibold text-gray-800 mb-3 border-b border-blue-200 pb-2">Générée par</h3>
-          <div class="space-y-2 text-gray-700">
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Entreprise :</span> <span class="font-semibold ml-3">{{ company.name || 'PL Facturation' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Adresse :</span> <span class="ml-3">{{ company.address || '123 Rue Exemple, Ville' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Province :</span> <span class="ml-3">{{ invoice.client?.province || 'Province de travail' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Email :</span> <span class="text-blue-600 ml-3">{{ company.email || 'contact@plfacturation.com' }}</span></div>
-            <div class="flex"><span class="font-medium text-gray-600 w-20">Téléphone :</span> <span class="ml-3">{{ company.phone || '+1 123-456-7890' }}</span></div>
-          </div>
-        </div>
+  <div class="max-w-5xl mx-auto bg-white p-4 sm:p-6" style="border: 1px solid #e5e7eb;">
+      <div class="header-company">
+          <p><strong>{{ company.name }}</strong></p>
+          <p>{{ userFullName }}</p>
+          <p>{{ company.address }}</p>
+          <p v-if="company.qst_number">{{ company.qst_number }}</p>
+          <p v-if="company.gst_number"> {{ company.gst_number }}</p>
       </div>
 
-      <!-- Période de facturation -->
-      <div class="bg-yellow-50 border-l-4 border-blue-400 p-4 mb-6" role="region" aria-label="Période de facturation">
-        <h3 class="text-lg font-semibold text-gray-800 mb-2">Periode :</h3>
-        <div class="flex justify-between">
-          <span class="font-medium text-gray-700 text-start"><strong>From :</strong> {{ formatDate(invoice.period_start) || '01-Jan-25' }}</span>
-          <span class="font-medium text-gray-700 text-end"><strong>To :</strong> {{ formatDate(invoice.period_end) || '31-Jan-25' }}</span>
-        </div>
-      </div>
+      <table class="main-table">
+          <tr>
+              <td colspan="3" style="width: 60%;">
+                  <p><strong>INVOICE TO:</strong> {{ invoice.client?.name }}</p>
+                  <p v-if="invoice.client?.address"><strong>Address:</strong> {{ invoice.client.address }}</p>
+                  <p v-if="invoice.client?.phone"><strong>Phone:</strong> {{ invoice.client.phone }}</p>
+              </td>
+              <td colspan="2" class="text-right">
+                  <p><strong>INVOICE#:</strong> {{ invoice.invoice_number }}</p>
+                  <p><strong>Date:</strong> {{ formatDate(invoice.issue_date) }}</p>
+                  <p v-if="invoice.client?.city"><strong>Province of work:</strong> {{ invoice.client.city }}</p>
+              </td>
+          </tr>
 
-      <!-- Tableau des services -->
-      <div class="mb-6" role="region" aria-label="Détail des services">
-        <div class="overflow-x-auto shadow-lg rounded-lg">
-          <table class="w-full border-collapse bg-white">
-            <thead class="bg-gray-50">
+          <tr>
+              <td colspan="5">
+                  <table class="sub-table">
+                      <tr>
+                          <td style="width: 150px;"><strong>Attention:</strong></td>
+                          <td>{{ invoice.attention || 'Accounts Payable' }}</td>
+                      </tr>
+                      <tr>
+                          <td><strong>Service Rendered at:</strong></td>
+                          <td>{{ formatDate(invoice.period_start) }} to {{ formatDate(invoice.period_end) }}</td>
+                      </tr>
+                      <tr>
+                          <td><strong>Submit by e-mail to:</strong></td>
+                          <td>{{ invoice.client?.email }}</td>
+                      </tr>
+                  </table>
+              </td>
+          </tr>
+
+          <tr>
+              <td colspan="5" style="padding-left: 8px;">
+                  <strong>Periode:</strong>
+                  <span style="margin-right: 25px;"><strong>From:</strong> {{ formatDate(invoice.period_start) }}</span>
+                  <strong>To:</strong> {{ formatDate(invoice.period_end) }}
+              </td>
+          </tr>
+
+          <tr class="font-bold text-center">
+              <td>Date From</td>
+              <td>Date To</td>
+              <td>Hours/Days</td>
+              <td>Rate</td>
+              <td>Total</td>
+          </tr>
+          <tr v-if="!allWeeksInPeriod.length">
+              <td colspan="5" class="text-center py-4">Aucune heure de travail pour cette période.</td>
+          </tr>
+          <tr v-for="(week, index) in allWeeksInPeriod" :key="index" class="text-center">
+              <td>{{ formatDate(week.startDate) }}</td>
+              <td>{{ formatDate(week.endDate) }}</td>
+              <td>{{ week.totalHours.toFixed(2) }}</td>
+              <td>{{ formatCurrency(week.rate) }}</td>
+              <td class="text-right">{{ formatCurrency(week.totalAmount) }}</td>
+          </tr>
+
+          <tr>
+              <td colspan="3" rowspan="5" class="no-border"></td>
+              <td class="font-bold">Total Hours</td>
+              <td class="font-bold text-center">{{ totalHours.toFixed(2) }}</td>
+          </tr>
+          <tr>
+              <td class="font-bold">Subtotal</td>
+              <td class="text-right">{{ formatCurrency(Number(invoice.total_ht)) }}</td>
+          </tr>
+          <template v-if="invoice.include_taxes">
               <tr>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border border-gray-200">Date From</th>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border border-gray-200"></th>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border border-gray-200">Date To</th>
-                <th class="py-2 px-4 text-left font-semibold text-gray-700 border border-gray-200"></th>
-                <th class="py-2 px-4 text-center font-semibold text-gray-700 border border-gray-200">Hours</th>
-                <th class="py-2 px-4 text-right font-semibold text-gray-700 border border-gray-200">Rate</th>
-                <th class="py-2 px-4 text-right font-semibold text-gray-700 border border-gray-200">Total</th>
+                  <td>GST (5.00%)</td>
+                  <td class="text-right">{{ formatCurrency(Number(invoice.total_ht) * 0.05) }}</td>
               </tr>
-            </thead>
-            <tbody>
-              <tr v-if="!weeklyEntries.length">
-                <td colspan="5" class="border border-gray-300 px-4 py-4 text-center text-gray-500">
-                  <div class="flex flex-col items-center">
-                    <svg class="w-12 h-12 text-gray-300 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
-                    </svg>
-                    <p>Aucune feuille de temps disponible</p>
-                  </div>
-                </td>
+              <tr>
+                  <td>QST (9.975%)</td>
+                  <td class="text-right">{{ formatCurrency(Number(invoice.total_ht) * 0.09975) }}</td>
               </tr>
-              <tr v-for="(week, i) in weeklyEntries" :key="i" class="hover:bg-blue-50 transition-colors">
-                <td class="border border-gray-300 px-4 py-2 font-medium text-gray-800">
-                  {{ formatDate(week.start) }}
-                </td>
-                <td></td>
-                <td class="border border-gray-300 px-4 py-2 font-medium text-gray-800">
-                  {{ formatDate(week.end) }}
-                </td>
-                <td></td>
-                <td class="border border-gray-300 px-4 py-2 text-center font-semibold text-black-600">
-                  {{ week.totalHours.toFixed(2) }}h
-                </td>
-                <td class="border border-gray-300 px-4 py-2 text-right text-gray-700">
-                  {{ formatCurrency(invoice.client?.hourly_rate) }}
-                </td>
-                <td class="border border-gray-300 px-4 py-2 text-right font-semibold text-gray-800">
-                  {{ formatCurrency(week.totalAmount) }}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Totaux -->
-      <div class="bg-gray-50 rounded-lg p-6" role="region" aria-label="Totaux de la facture">
-        <div class="max-w-md ml-auto space-y-3">
-          <div class="flex justify-between items-center py-2">
-            <span class="text-gray-700 font-medium">Total heures :</span>
-            <span class="font-semibold text-black-600">{{ totalHours.toFixed(2) }}h</span>
-          </div>
-          <hr class="border-gray-300">
-          <div class="flex justify-between items-center py-2">
-            <span class="text-gray-700 font-medium">Sous-total (HT) :</span>
-            <span class="font-semibold text-black-600">{{ formatCurrency(invoice.total_ht) }}</span>
-          </div>
-          <div class="flex justify-between items-center py-1 text-sm">
-            <span class="text-gray-600">TPS (5.00%) :</span>
-            <span class="text-gray-700 text-black-600">{{ formatCurrency(Number(invoice.total_ht) * 0.05) }}</span>
-          </div>
-          <div class="flex justify-between items-center py-1 text-sm">
-            <span class="text-gray-600">TVQ (9.975%) :</span>
-            <span class="text-gray-700 text-black-600">{{ formatCurrency(Number(invoice.total_ht) * 0.09975) }}</span>
-          </div>
-          <hr class="border-gray-400">
-          <div class="flex justify-between items-center py-3 bg-black-100 px-4 rounded-lg">
-            <span class="text-lg font-bold text-gray-800">Total TTC :</span>
-            <span class="text-xl font-bold text-black-700">{{ formatCurrency(invoice.total_ttc) }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Statut et génération -->
-      <div class="mt-4 text-sm text-gray-500 text-right" role="contentinfo">
-        <p>Facture générée le {{ formatDate(invoice.issue_date || new Date().toISOString()) }} par {{ userFullName || 'PL Facturation' }}</p>
-      </div>
-    </div>
+          </template>
+          <tr>
+              <td class="font-bold">Total amount</td>
+              <td class="font-bold text-right">{{ formatCurrency(Number(invoice.total_ttc)) }}</td>
+          </tr>
+      </table>
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineProps, computed, ref, onMounted } from "vue";
-import { format, parseISO } from "date-fns";
+import { computed } from "vue";
+import { format, parseISO, startOfWeek, endOfWeek, addWeeks, isBefore } from "date-fns";
 import { fr } from "date-fns/locale";
-import { useFetch } from "@vueuse/core";
-
-interface TimesheetEntry {
-  id: number;
-  timesheet_id: number;
-  client_id: number;
-  date: string;
-  hours: string | number;
-  hourly_rate: string | number;
-  total: number;
-  description: string;
-  is_billable: boolean;
-}
-
-interface Timesheet {
-  id: number;
-  invoice_id: number;
-  client_id: number;
-  user_id: number;
-  date: string;
-  week_start: string;
-  week_end: string;
-  hours: string | number;
-  total_amount: number;
-  status: string;
-  is_billable: boolean;
-  description: string;
-  entries: TimesheetEntry[];
-}
-
-interface InvoiceLine {
-  id?: number;
-  description: string;
-  quantity: number;
-  unit_price: string | number;
-  date_from?: string;
-  date_to?: string;
-  hours?: string | number;
-  rate?: string | number;
-  total_amount?: number;
-  total: number;
-}
-
-interface ClientInfo {
-  name?: string;
-  address?: string;
-  phone?: string;
-  hourly_rate?: number;
-  attention?: string;
-  email?: string;
-  city?: string;
-  province?: string;
-}
-
-interface User {
-  first_name?: string;
-  last_name?: string;
-}
-
-interface CompanyInfo {
-  name?: string;
-  address?: string;
-  qst_number?: string;
-  gst_number?: string;
-  email?: string;
-  phone?: string;
-}
-
-interface InvoiceData {
-  invoice_number?: string;
-  total_ttc: number | string;
-  total_ht: number | string;
-  period_start?: string;
-  period_end?: string;
-  issue_date?: string;
-  due_date?: string;
-  client?: ClientInfo;
-  status?: string;
-  notes?: string;
-  lines?: InvoiceLine[];
-  user?: User;
-  timesheets?: Timesheet[];
-}
+import type { Invoice } from "../../stores/invoices";
+import { useAuthStore } from "../../stores/auth";
 
 const props = defineProps<{
-  invoice: InvoiceData;
+invoice: Invoice;
 }>();
 
-// État local pour les données de l'entreprise
-const company = ref<CompanyInfo>({
-  name: "PL Facturation",
-  address: "123 Rue Exemple, Ville",
-  email: "contact@plfacturation.com",
-  phone: "+1 123-456-7890",
-});
-const loading = ref(false);
-const error = ref<string | null>(null);
+const authStore = useAuthStore();
+const currentUser = computed(() => authStore.user);
 
-// Récupération dynamique des données de l'entreprise
-onMounted(async () => {
-  loading.value = true;
-  try {
-    const { data, error: fetchError } = await useFetch("/api/company", {
-      method: "GET",
-      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-    }).json();
-    if (data.value) {
-      company.value = data.value as CompanyInfo;
-    }
-    if (fetchError.value) {
-      error.value = "Erreur lors du chargement des informations de l'entreprise";
-    }
-  } catch (e) {
-    error.value = "Erreur inattendue lors du chargement";
-  } finally {
-    loading.value = false;
-  }
-});
-
-// Calcul du nom complet de l'utilisateur
 const userFullName = computed(() => {
-  return `${props.invoice.user?.first_name || ""} ${props.invoice.user?.last_name || ""}`.trim() || "Utilisateur inconnu";
+const user = currentUser.value;
+return `${user?.first_name || ""} ${user?.last_name || ""}`.trim() || "Utilisateur inconnu";
 });
 
-// Formatage des dates
-const formatDate = (date?: string) => {
-  return date ? format(parseISO(date), "dd-MMM-yy", { locale: fr }) : "N/A";
-};
+const company = computed(() => ({
+  name: currentUser.value?.company_detail?.company_name || 'Votre Entreprise',
+  address: currentUser.value?.company_detail?.address || '',
+  qst_number: currentUser.value?.company_detail?.qst_number,
+  gst_number: currentUser.value?.company_detail?.gst_number,
+}));
 
-// Formatage des montants
-const formatCurrency = (amount?: number | string) => {
-  const num = typeof amount === "string" ? parseFloat(amount) : amount;
-  return num !== undefined && !isNaN(num)
-    ? new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(num)
-    : "0,00 CAD";
-};
+/**
+* Logique clé pour générer toutes les semaines de la période, y compris celles à 0h.
+*/
+const allWeeksInPeriod = computed(() => {
+  if (!props.invoice.period_start || !props.invoice.period_end) return [];
 
-// Regroupement des timesheets
-const weeklyEntries = computed(() => {
-  if (!props.invoice.timesheets?.length) return [];
+  const periodStart = parseISO(props.invoice.period_start);
+  const periodEnd = parseISO(props.invoice.period_end);
+  const allWeeks = [];
 
-  return props.invoice.timesheets.map((timesheet) => ({
-    start: timesheet.week_start,
-    end: timesheet.week_end,
-    totalHours: parseFloat(timesheet.hours as string),
-    totalAmount: timesheet.total_amount,
-  }));
+  // **CORRECTION** : On utilise `flatMap` pour récupérer toutes les entrées de toutes les feuilles de temps
+  const workedWeeks = (props.invoice.timesheets || [])
+    .flatMap(ts => ts.entries || [])
+    .reduce((acc, entry) => {
+      const weekStart = startOfWeek(parseISO(entry.date), { weekStartsOn: 0 }); // Dimanche
+      const weekKey = format(weekStart, 'yyyy-MM-dd');
+
+      if (!acc[weekKey]) {
+        acc[weekKey] = { totalHours: 0, totalAmount: 0 };
+      }
+      acc[weekKey].totalHours += Number(entry.hours);
+      acc[weekKey].totalAmount += Number(entry.total);
+      return acc;
+  }, {} as Record<string, { totalHours: number; totalAmount: number }>);
+
+  let cursorDate = startOfWeek(periodStart, { weekStartsOn: 0 });
+
+  while (isBefore(cursorDate, periodEnd)) {
+      const weekStart = cursorDate;
+      const weekEnd = endOfWeek(cursorDate, { weekStartsOn: 0 });
+      const weekKey = format(weekStart, 'yyyy-MM-dd');
+
+      const workData = workedWeeks[weekKey] || { totalHours: 0, totalAmount: 0 };
+      
+      const rate = workData.totalHours > 0 
+        ? workData.totalAmount / workData.totalHours
+        : Number(props.invoice.client?.hourly_rate) || 0;
+
+      allWeeks.push({
+          startDate: weekStart,
+          endDate: weekEnd,
+          totalHours: workData.totalHours,
+          rate: rate,
+          totalAmount: workData.totalAmount,
+      });
+
+      cursorDate = addWeeks(cursorDate, 1);
+  }
+  return allWeeks;
 });
 
-// Total des heures
 const totalHours = computed(() => {
-  return weeklyEntries.value.reduce((sum, week) => sum + week.totalHours, 0);
+return allWeeksInPeriod.value.reduce((sum, week) => sum + week.totalHours, 0);
 });
+
+// --- Fonctions d'aide ---
+const formatDate = (dateString?: string | Date) => {
+if (!dateString) return "N/A";
+const date = typeof dateString === 'string' ? parseISO(dateString) : dateString;
+return format(date, "d MMM yyyy", { locale: fr });
+};
+
+const formatCurrency = (amount?: number | string | null) => {
+const num = Number(amount || 0);
+return new Intl.NumberFormat("fr-CA", { style: "currency", currency: "CAD" }).format(num);
+};
 </script>
 
 <style scoped>
-.transition-colors {
-  transition: background-color 0.2s ease-in-out;
+/* Styles minimalistes pour imiter la mise en page du PDF */
+.main-table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid #dee2e6;
 }
-
-tbody tr:hover {
-  transform: translateY(-1px);
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+.main-table th, .main-table td {
+  padding: 8px;
+  vertical-align: top;
+  border: 1px solid #dee2e6;
 }
-
-table {
-  border-collapse: separate;
-  border-spacing: 0;
+.header-company {
+  text-align: center;
+  line-height: 1.4;
+  padding-bottom: 15px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #dee2e6;
 }
-
-table td:first-child,
-table th:first-child {
-  border-left: 1px solid #d1d5db;
-}
-
-table td:last-child,
-table th:last-child {
-  border-right: 1px solid #d1d5db;
-}
-
-table thead th {
-  border-top: 1px solid #d1d5db;
-}
-
-table tbody tr:last-child td {
-  border-bottom: 1px solid #d1d5db;
-}
-
-@media print {
-  .bg-gradient-to-r {
-    background: #1d4ed8 !important;
-    color: white !important;
-  }
-
-  .shadow-lg,
-  .shadow-md {
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1) !important;
-  }
-}
+.header-company p { margin: 2px 0; }
+.no-border { border: none !important; }
+.text-right { text-align: right; }
+.text-center { text-align: center; }
+.font-bold { font-weight: bold; }
+.sub-table { width: 100%; }
+.sub-table td { border: none; padding: 2px 0; }
 </style>
