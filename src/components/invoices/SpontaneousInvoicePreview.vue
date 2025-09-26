@@ -2,9 +2,8 @@
   <div class="max-w-5xl mx-auto bg-white p-4 sm:p-6" style="border: 1px solid #e5e7eb;">
       <div class="header-company">
           <p><strong>{{ company.name }}</strong></p> 
-          <p>{{ userFullName }}</p> 
+          <p>{{ currentUser?.first_name + ' ' + currentUser?.last_name }}</p> 
           <p>{{ company.address }}</p> 
-          <p v-if="company.qst_number">{{ company.qst_number }}</p>
           <p v-if="company.gst_number"> {{ company.gst_number }}</p>
       </div>
 
@@ -67,8 +66,6 @@
 
 <script setup lang="ts">
 import { defineProps, computed } from 'vue';
-import { format, parseISO } from "date-fns";
-import { fr } from "date-fns/locale";
 import { useAuthStore } from "../../stores/auth";
 
 // Accepte la même structure de prop que votre composant initial
@@ -88,6 +85,7 @@ const currentUser = computed(() => authStore.user);
 
 
 const company = computed(() => ({
+  userFullName: currentUser.value?.first_name + ' ' + currentUser.value?.last_name || 'N/A',
   name: currentUser.value?.company_detail?.company_name || 'Votre Entreprise',
   address: currentUser.value?.company_detail?.address || '',
   gst_number: currentUser.value?.company_detail?.gst_number,
@@ -95,12 +93,13 @@ const company = computed(() => ({
 
 const formatDate = (dateString?: string) => {
   if (!dateString) return "N/A";
-  try {
-    
-    return format(parseISO(dateString), "d MMM yyyy", { locale: fr });
-  } catch (error) {
-    return dateString; 
-  }
+  const date = new Date(dateString);
+  if (isNaN(date.getTime())) return "N/A";
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 };
 
 const formatCurrency = (amount?: number | null) => {

@@ -96,8 +96,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
-import { format, parseISO, startOfWeek, endOfWeek, addWeeks, isBefore } from "date-fns";
-import { fr } from "date-fns/locale";
+import { startOfWeek, endOfWeek, addWeeks, isBefore, format } from "date-fns";
 import type { Invoice } from "../../stores/invoices";
 import { useAuthStore } from "../../stores/auth";
 
@@ -126,16 +125,16 @@ const company = computed(() => ({
 const allWeeksInPeriod = computed(() => {
   if (!props.invoice.period_start || !props.invoice.period_end) return [];
 
-  const periodStart = parseISO(props.invoice.period_start);
-  const periodEnd = parseISO(props.invoice.period_end);
+  const periodStart = new Date(props.invoice.period_start as string);
+  const periodEnd = new Date(props.invoice.period_end as string);
   const allWeeks = [];
 
   // **CORRECTION** : On utilise `flatMap` pour récupérer toutes les entrées de toutes les feuilles de temps
   const workedWeeks = (props.invoice.timesheets || [])
     .flatMap(ts => ts.entries || [])
     .reduce((acc, entry) => {
-      const weekStart = startOfWeek(parseISO(entry.date), { weekStartsOn: 0 }); // Dimanche
-      const weekKey = format(weekStart, 'yyyy-MM-dd');
+      const weekStart = startOfWeek(new Date(entry.date as string), { weekStartsOn: 0 }); // Sunday
+      const weekKey = new Date(weekStart).toISOString().slice(0,10);
 
       if (!acc[weekKey]) {
         acc[weekKey] = { totalHours: 0, totalAmount: 0 };
@@ -176,10 +175,15 @@ return allWeeksInPeriod.value.reduce((sum, week) => sum + week.totalHours, 0);
 });
 
 // --- Fonctions d'aide ---
-const formatDate = (dateString?: string | Date) => {
-if (!dateString) return "N/A";
-const date = typeof dateString === 'string' ? parseISO(dateString) : dateString;
-return format(date, "d MMM yyyy", { locale: fr });
+const formatDate = (dateInput?: string | Date) => {
+  if (!dateInput) return "N/A";
+  const date = typeof dateInput === 'string' ? new Date(dateInput) : dateInput;
+  if (isNaN(date.getTime())) return "N/A";
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  }).format(date);
 };
 
 const formatCurrency = (amount?: number | string | null) => {
