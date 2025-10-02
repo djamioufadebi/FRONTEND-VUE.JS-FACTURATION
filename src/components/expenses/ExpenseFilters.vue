@@ -1,3 +1,6 @@
+ExpenseFilters.vue
+
+
 <template>
   <div class="relative p-3 rounded-lg shadow flex flex-col gap-4 mt-4" @click="handleOutsideClick">
     <!-- Ligne avec champ de recherche et boutons -->
@@ -319,7 +322,7 @@ const applyFilters = () => {
     user_id: isAdmin.value && userIdFilter.value ? userIdFilter.value : undefined
   };
   Object.keys(filters).forEach(key => filters[key] === undefined && delete filters[key]);
-  expenseStore.fetchExpenses(filters);
+  expenseStore.fetchExpenses(1, filters);
 };
 
 const resetFilters = () => {

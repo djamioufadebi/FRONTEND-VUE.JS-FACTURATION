@@ -1,195 +1,152 @@
 <template>
-  <div class="card">
-    <div class="card-header">
+  <div class="bg-white rounded-xl shadow-sm overflow-hidden">
+    <div class="p-4 sm:p-6 border-b border-gray-200">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-4">
-        <h3 class="text-lg font-medium text-gray-900">
-          Liste des dépenses ({{ filteredExpenses.length }})
+        <h3 class="text-xl font-semibold text-slate-800">
+          Liste des dépenses ({{ expenseStore.pagination.total }})
         </h3>
-        <div class="flex flex-col sm:flex-row gap-2">
-          <router-link
-            :to="{ name: 'CreateExpense' }"
-            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
-          >
-            <i class="fa fa-plus me-1"></i>
+        <div class="flex items-center gap-2">
+          <router-link :to="{ name: 'CreateExpense' }" class="btn btn-primary">
+            <i class="fa fa-plus me-2"></i>
             Ajouter
           </router-link>
-          <ScannerView v-model:show-camera-modal="showCameraModal" />
+          <ScannerView ref="scannerComponent" />
         </div>
       </div>
     </div>
-    <div class="mb-4">
+    
+    <div class="p-4 sm:p-6">
       <ExpenseFilters @update-filters="applyFiltersFromChild" />
     </div>
-    <div v-if="expenseStore.loading" class="card-body">
-      <div class="flex items-center justify-center py-8">
-        <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
-        <span class="ml-2 text-sm text-gray-600">Chargement...</span>
-      </div>
+
+    <div v-if="expenseStore.loading" class="text-center py-16">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600 mx-auto"></div>
+      <p class="mt-3 text-sm text-gray-600">Chargement...</p>
     </div>
-    <div v-else-if="filteredExpenses.length === 0" class="card-body">
-      <div class="text-center py-8">
-        <DocumentTextIcon class="mx-auto h-10 w-10 text-gray-400" />
-        <p class="mt-2 text-base text-gray-900">Aucune dépense trouvée</p>
-        <p class="text-sm text-gray-500">Commencez par ajouter votre première dépense</p>
-        <div class="mt-4 flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-2">
-          <router-link
-            :to="{ name: 'CreateExpense' }"
-            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
-          >
-            Ajouter
-          </router-link>
-          <button
-            @click="$emit('update:show-camera-modal', true)"
-            class="inline-flex items-center justify-center px-3 py-1 rounded-md bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-blue-300"
-          >
-            Scanner
-          </button>
-        </div>
-      </div>
+    
+    <div v-else-if="!expenses || expenses.length === 0" class="text-center py-16 px-4">
+      <DocumentTextIcon class="mx-auto h-12 w-12 text-gray-300" />
+      <h3 class="mt-2 text-lg font-medium text-gray-900">Aucune dépense trouvée</h3>
+      <p class="mt-1 text-sm text-gray-500">Commencez par ajouter votre première dépense.</p>
     </div>
-    <div v-else class="card-body mb-6">
-      <div class="mb-10">
-        <table class="min-w-full divide-y divide-gray-200 w-full">
-          <thead class="bg-gray-50 hidden sm:table-header-group">
+
+    <div v-else>
+      <div class="mb-8 p-4">
+        <table class="min-w-full text-sm">
+          <thead class="bg-slate-50">
             <tr>
-              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dépense</th>
-              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Catégorie</th>
-              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Montant</th>
-              <th class="px-2 py-1 text-left text-xs font-medium text-gray-500 uppercase tracking-wider hidden lg:table-cell">Facture</th>
-              <th class="px-2 py-1 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+              <th class="th">Dépense</th>
+              <th class="th">Catégorie</th>
+              <th class="th text-right hidden lg:table-cell">Montant</th>
+              <th class="th text-center hidden md:table-cell">Facture</th>
+              <th class="th text-right pr-6">Actions</th>
             </tr>
           </thead>
-          <tbody class="bg-white divide-y divide-gray-200">
-            <tr
-              v-for="expense in filteredExpenses"
-              :key="expense.id"
-              class="hover:bg-gray-50 transition-colors duration-200"
-            >
-              <td class="px-2 py-1 text-sm text-gray-900 sm:table-cell">
-                <div class="space-y-1">
-                  <router-link
-                    :to="`/expenses/${expense.id}/show`"
-                    class="text-xs font-medium text-blue-600 hover:text-blue-800 hover:underline truncate max-w-xs sm:max-w-sm"
-                  >
-                    {{ truncateDescription(expense.description) }}
-                  </router-link>
-                  <div v-if="expense.supplier" class="text-xs text-gray-500 truncate max-w-xs sm:max-w-sm">
-                    {{ expense.supplier }}
-                  </div>
+          <tbody class="bg-white">
+            <tr v-for="expense in expenses" :key="expense.id" class="border-b border-gray-200 hover:bg-slate-50">
+              <td class="td font-medium text-slate-800">
+                <router-link :to="`/expenses/${expense.id}/show`" class="hover:underline">
+                  {{ truncateDescription(expense.description) }}
+                </router-link>
+                <div class="font-normal text-slate-500 mt-0.5 block sm:hidden">
+                  {{ expense.amount }} {{ expense.currency }}
                 </div>
+                <div v-if="expense.supplier" class="font-normal text-slate-500 mt-0.5">{{ expense.supplier }}</div>
               </td>
-              <td class="px-2 py-1 text-sm text-gray-900 sm:table-cell">
-                <span class="inline-flex items-center px-1 py-0.5 rounded-full text-xs font-medium bg-gray-100 text-gray-700">
-                  {{ expense.category }}
-                </span>
+              <td class="td">
+                <span class="badge">{{ expense.category }}</span>
               </td>
-              <td class="px-2 py-1 text-sm text-gray-900 hidden lg:table-cell text-right">
-                {{ expense.amount }} {{ expense.currency }}
+              <td class="td text-right hidden lg:table-cell">
+                <span class="font-mono">{{ expense.amount }}</span>
+                <span class="text-slate-400 ml-1">{{ expense.currency }}</span>
               </td>
-              <td class="px-2 py-1 text-sm hidden lg:table-cell text-right">
-                <div v-if="expense.picture_path" class="flex items-center space-x-1">
-                  <component
-                    :is="expense.picture_path.endsWith('.pdf') ? 'DocumentTextIcon' : 'PhotoIcon'"
-                    class="h-3 w-3"
-                    :class="expense.picture_path.endsWith('.pdf') ? 'text-blue-500' : 'text-green-500'"
-                  />
-                  <button
-                    @click="handleViewReceipt(expense)"
-                    class="text-xs text-primary-600 hover:text-primary-800"
-                  >
-                    Voir
-                  </button>
-                </div>
-                <span v-else class="text-xs text-gray-400">Aucun</span>
+              <td class="td text-center hidden md:table-cell">
+                <button v-if="expense.picture_path" @click="handleViewReceipt(expense)" class="link-button">
+                  <component :is="expense.picture_path.endsWith('.pdf') ? DocumentTextIcon : PhotoIcon" class="h-4 w-4 mr-1"/>
+                  Voir
+                </button>
+                <span v-else class="text-xs text-gray-400">N/A</span>
               </td>
-              <td class="px-2 py-1 text-right relative">
-                <DropdownButton
+              <td class="td text-right relative">
+                 <DropdownButton
                   button-text="Actions"
-                  button-class="text-xs px-1 py-1 bg-gray-200 rounded hover:bg-gray-300 transition-colors"
-                  menu-class="z-50 absolute right-0 mt-0 w-30 bg-white border border-gray-200 rounded-md shadow-lg"
-                  :items="[
-                    {
-                      label: 'Voir',
-                      type: 'router-link',
-                      to: `/expenses/${expense.id}/show`,
-                      colorClass: 'text-primary-600',
-                    },
-                    {
-                      label: 'Modifier',
-                      type: 'router-link',
-                      to: `/expenses/${expense.id}/edit`,
-                      colorClass: 'text-yellow-600',
-                    },
-                    {
-                      label: 'Supprimer',
-                      action: () => deleteExpense(expense),
-                      colorClass: 'text-red-600',
-                    },
-                  ]"
+                  button-class="btn-actions"
+                  menu-class="z-30 absolute right-4 mt-2 w-32"
+                  :items="getActionItems(expense)"
                 />
               </td>
             </tr>
           </tbody>
         </table>
       </div>
+      
+      <div class="p-4 sm:p-6 border-t border-gray-200">
+        <Pagination
+          :current-page="expenseStore.pagination.currentPage"
+          :total-pages="expenseStore.pagination.lastPage"
+          :total-items="expenseStore.pagination.total"
+          :per-page="expenseStore.pagination.perPage"
+          @page-changed="goToPage"
+        />
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, ref, onMounted } from "vue";
 import { useExpenseStore } from "../../stores/expenses";
 import { useExpenseView } from "../../composables/useExpenseView";
 import DropdownButton from "../../components/ui/DropdownButton.vue";
 import ExpenseFilters from "./ExpenseFilters.vue";
-import { getImageRealUrl } from "../../services/api";
 import ScannerView from "./ScannerView.vue";
-import { DocumentTextIcon } from "@heroicons/vue/24/outline";
+import Pagination from "../../components/ui/Pagination.vue";
+import { DocumentTextIcon, PhotoIcon } from "@heroicons/vue/24/outline";
 
-const showCameraModal = ref(false);
+const scannerComponent = ref<InstanceType<typeof ScannerView> | null>(null);
 const expenseStore = useExpenseStore();
 const { deleteExpense } = useExpenseView();
-const filteredExpenses = computed(() => expenseStore.expenses);
 
-defineProps<{
-  showCameraModal: boolean;
-  showReceiptModal: boolean;
-  selectedReceipt: { url: string; description: string; type?: string } | null;
-}>();
+const expenses = computed(() => expenseStore.expenses);
+let currentFilters = {};
 
-const emit = defineEmits([
-  "update:show-camera-modal",
-  "update:show-receipt-modal",
-  "update:selected-receipt",
-]);
+onMounted(() => {
+  expenseStore.fetchExpenses(1, currentFilters);
+});
 
-const handleViewReceipt = (expense: any) => {
-  const imageUrl = getImageRealUrl(expense.picture_path);
-  if (!imageUrl) {
-    console.error("URL invalide pour le reçu:", expense.picture_path);
-    return;
-  }
-  emit("update:selected-receipt", {
-    url: imageUrl,
-    description: expense.description || "Reçu",
-    type: expense.picture_path.endsWith(".pdf") ? "application/pdf" : "image/jpeg",
-  });
-  emit("update:show-receipt-modal", true);
-};
+const emit = defineEmits(["view-receipt"]);
+
+const openScanner = () => scannerComponent.value?.open();
+const handleViewReceipt = (expense: any) => emit("view-receipt", expense);
 
 const applyFiltersFromChild = (filters: Record<string, any>) => {
-  const updatedFilters = { ...filters };
-  Object.keys(updatedFilters).forEach(
-    (key) => updatedFilters[key] === undefined && delete updatedFilters[key]
-  );
-  expenseStore.fetchExpenses(updatedFilters);
+  currentFilters = filters;
+  expenseStore.fetchExpenses(1, currentFilters);
+};
+
+const goToPage = (page: number) => {
+  expenseStore.fetchExpenses(page, currentFilters);
 };
 
 const truncateDescription = (text: string, maxLength = 30) => {
-  if (text.length > maxLength) {
-    return text.substring(0, maxLength) + "...";
-  }
-  return text;
+  if (!text) return '';
+  return text.length > maxLength ? text.substring(0, maxLength) + "..." : text;
 };
+
+const getActionItems = (expense: any) => [
+  { label: 'Voir', type: 'router-link', to: `/expenses/${expense.id}/show` },
+  { label: 'Modifier', type: 'router-link', to: `/expenses/${expense.id}/edit` },
+  { label: 'Supprimer', action: () => deleteExpense(expense) },
+];
 </script>
 
+<style scoped>
+.th { @apply px-4 py-3 text-left text-xs font-semibold text-slate-500 uppercase tracking-wider; }
+.td { @apply px-4 py-4 whitespace-nowrap text-slate-700; }
+.badge { @apply inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800; }
+.link-button { @apply inline-flex items-center text-xs text-blue-600 hover:text-blue-800 hover:underline; }
+.btn { @apply inline-flex items-center justify-center px-4 py-2 rounded-lg font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2; }
+.btn-primary { @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500; }
+.btn-secondary { @apply bg-white border border-gray-300 text-gray-700 hover:bg-gray-100 focus:ring-blue-500; }
+.btn-actions { @apply text-xs px-2 py-1 bg-gray-100 text-gray-700 rounded-md hover:bg-gray-200; }
+</style>

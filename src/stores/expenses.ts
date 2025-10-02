@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import { api } from '../services/api'
 import { useToastStore } from '../stores/toast';
+
 export interface Expense {
   id: number
   description: string
@@ -10,7 +11,7 @@ export interface Expense {
   supplier?: string
   currency: string
   invoice_date: string
-  picture_path?: string |any
+  picture_path?: string | any
   ocr_raw_data?: string
   notes?: string
   status: 'draft' | 'pending' | 'approved' | 'paid' | 'rejected'
@@ -48,6 +49,14 @@ export const useExpenseStore = defineStore('expenses', () => {
   const history = ref<ExpenseHistory[]>([])
   const toastStore = useToastStore();
 
+  // État pour la pagination
+  const pagination = ref({
+    currentPage: 1,
+    lastPage: 1,
+    perPage: 15,
+    total: 0,
+  });
+
   const formData = ref({
     description: '',
     amount: 0,
@@ -71,7 +80,8 @@ export const useExpenseStore = defineStore('expenses', () => {
     { id: 'other', name: 'Autre', color: 'bg-gray-100 text-gray-800' }
   ]
 
-  const expensesCount = computed(() => expenses.value.length)
+  // `expensesCount` utilise maintenant le total de la pagination
+  const expensesCount = computed(() => pagination.value.total)
   const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + expense.amount, 0))
 
   const expensesByCategory = computed(() => {
@@ -89,30 +99,27 @@ export const useExpenseStore = defineStore('expenses', () => {
     }))
   })
 
-  const fetchExpenses = async (filters: Record<string, any> = {}) => {
+  // `fetchExpenses` gère la pagination et les filtres
+  const fetchExpenses = async (page = 1, filters: Record<string, any> = {}) => {
     try {
       loading.value = true
       error.value = null
-      const response = await api.get('/expenses', { params: filters })
-      expenses.value = Array.isArray(response.data.data) ? response.data.data.map((item: any) => ({
-        id: item.id,
-        description: item.description,
-        amount: parseFloat(item.amount),
-        category: item.category,
-        supplier: item.supplier || '',
-        currency: item.currency,
-        invoice_date: item.invoice_date,
-        picture_path: item.picture_path || item.picture || '',
-        ocr_raw_data: item.ocr_raw_data || null,
-        notes: item.notes || '',
-        status: item.status,
-        client_id: item.client_id,
-        client: item.client || { id: 0, name: '', email: '', phone: '', address: '', city: '' },
-        created_at: item.created_at,
-        updated_at: item.updated_at,
-        user_id: item.user_id,
-        user: item.user || { id: 0, first_name: '', last_name: '', email: '' }
-      })) : []
+      const response = await api.get('/expenses', {
+        params: {
+          page,
+          ...filters
+        }
+      })
+
+      // On assume une réponse paginée standard de Laravel
+      expenses.value = response.data.data
+      
+      pagination.value = {
+        currentPage: response.data.meta.current_page,
+        lastPage: response.data.meta.last_page,
+        perPage: response.data.meta.per_page,
+        total: response.data.meta.total,
+      }
       history.value = Array.isArray(response.data.history) ? response.data.history : []
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des dépenses'
@@ -322,6 +329,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     ocrLoading,
     history,
     categories,
+    pagination,
     expensesCount,
     totalExpenses,
     expensesByCategory,
@@ -335,3 +343,5 @@ export const useExpenseStore = defineStore('expenses', () => {
     getCategoryInfo
   }
 })
+
+
