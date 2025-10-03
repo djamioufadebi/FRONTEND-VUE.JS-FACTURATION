@@ -57,17 +57,38 @@ export const useExpenseStore = defineStore('expenses', () => {
     total: 0,
   });
 
-  const formData = ref({
+  // --- MODIFICATION 1 : DÉFINIR L'ÉTAT PAR DÉFAUT DU FORMULAIRE ---
+  const defaultFormData = {
     description: '',
     amount: 0,
     category: '',
     invoice_date: new Date().toISOString().split('T')[0],
     currency: 'USD',
     supplier: '',
-    status: '',
+    status: 'pending',
     notes: '',
     picture: null as File | null
-  })
+  };
+
+  const formData = ref({ ...defaultFormData });
+
+  // --- MODIFICATION 2 : CRÉER LA FONCTION DE RÉINITIALISATION ---
+  const resetFormData = () => {
+    formData.value = { ...defaultFormData };
+  };
+
+  // const formData = ref({
+  //   description: '',
+  //   amount: 0,
+  //   category: '',
+  //   invoice_date: new Date().toISOString().split('T')[0],
+  //   currency: 'USD',
+  //   supplier: '',
+  //   status: '',
+  //   notes: '',
+  //   picture: null as File | null
+  // })
+
 
   const categories: ExpenseCategory[] = [
     { id: 'office', name: 'Bureau', color: 'bg-blue-100 text-blue-800' },
@@ -328,6 +349,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     error,
     ocrLoading,
     history,
+    resetFormData,
     categories,
     pagination,
     expensesCount,

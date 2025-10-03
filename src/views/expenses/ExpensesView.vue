@@ -13,7 +13,13 @@
       >
         <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" @click="showReceiptModal = false"></div>
         <div class="inline-block bg-white rounded-xl shadow-2xl p-6 transform transition-all duration-300 ease-in-out max-w-xl w-full max-h-[85vh] overflow-y-auto">
-          </div>
+          <iframe
+            :src="selectedReceipt.url"
+            :type="selectedReceipt.type"
+            class="responsive-iframe"
+            @click.stop
+          ></iframe>
+        </div>
       </div>
     </div>
   </div>

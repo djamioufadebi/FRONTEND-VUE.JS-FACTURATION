@@ -1,261 +1,98 @@
+
 <template>
-  <div
-    v-if="mode === 'auto'"
-    class="bg-white p-2 sm:p-3 rounded-lg shadow-sm border border-gray-100 transition-all duration-200 hover:shadow-md"
-  >
-    <h3 class="text-base font-semibold text-gray-900 mb-4 flex items-center">
-      <svg
-        class="h-5 w-5 text-blue-600 mr-1"
-        fill="none"
-        stroke="currentColor"
-        viewBox="0 0 24 24"
-      >
-        <path
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          stroke-width="2"
-          d="M12 6v6m0 0v6m0-6h6m-6 0H6"
-        />
-      </svg>
-      Importer une facture
-    </h3>
-    <div class="flex flex-col sm:flex-row items-start gap-4">
-      <div
-        class="mt-4 flex-1 px-2 pt-2 pb-2 border-2 border-dashed border-blue-200 rounded-lg bg-blue-50 hover:border-blue-300 transition-all duration-200 hover:bg-blue-50/80"
-        @dragover.prevent="handleDragOver"
-        @dragleave.prevent="handleDragLeave"
-        @drop.prevent="handleDrop"
-      >
-        <div class="space-y-2 text-center w-full">
-          <div class="flex justify-center">
-            <div class="rounded-full bg-blue-100 p-2">
-              <PhotoIcon class="h-6 w-6 text-blue-500" />
-            </div>
-          </div>
-          <div
-            class="flex text-xs text-gray-600 justify-center items-center space-x-1"
-          >
-            <label
-              for="picture-upload"
-              class="relative cursor-pointer bg-white px-3 py-1 rounded-md font-medium text-blue-600 hover:text-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-            >
-              <span>Télécharger</span>
-              <input
-                id="picture-upload"
-                ref="fileInput"
-                type="file"
-                accept="image/jpeg,image/png,application/pdf"
-                class="sr-only"
-                @change="handlePictureUpload"
-                :disabled="isProcessing"
-              />
-            </label>
-            <span class="text-gray-400">ou glisser-déposer</span>
-          </div>
-          <p class="text-xs text-gray-500">JPG, PNG, PDF jusqu'à 5MB</p>
-          <p v-if="isDragging" class="text-xs text-blue-600 animate-pulse">
-            Déposez ici...
-          </p>
+  <div>
+    <h3 class="text-lg font-semibold text-gray-800 mb-2">Importer une facture</h3>
+    
+    <div
+      v-if="!picturePreview"
+      class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md cursor-pointer hover:border-blue-500 transition-colors"
+      @click="openFilePicker"
+      @dragover.prevent="isDragging = true"
+      @dragleave.prevent="isDragging = false"
+      @drop.prevent="handleFileDrop"
+    >
+      <div class="space-y-1 text-center">
+        <svg class="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true"><path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+        <div class="flex text-sm text-gray-600">
+          <span class="relative font-medium text-blue-600 hover:text-blue-500">Télécharger un fichier</span>
+          <p class="pl-1">ou glisser-déposer</p>
+        </div>
+        <p class="text-xs text-gray-500">JPG, PNG, PDF jusqu'à 5MB</p>
+        <input ref="fileInput" type="file" class="sr-only" @change="handleFileChange" accept="image/jpeg,image/png,application/pdf">
+      </div>
+    </div>
+
+    <div v-if="picturePreview" class="mt-4 relative p-4 border rounded-lg">
+      <div class="relative w-full h-48 rounded-md overflow-hidden bg-gray-100">
+        <img v-if="isImage" :src="picturePreview" alt="Aperçu de la facture" class="w-full h-full object-contain">
+        <div v-else class="flex flex-col items-center justify-center h-full text-gray-500">
+          <DocumentTextIcon class="h-16 w-16" />
+          <span class="mt-2 text-sm font-medium">{{ fileName }}</span>
+        </div>
+        
+        <div v-if="expenseStore.ocrLoading" class="absolute inset-0 bg-white/80 flex flex-col items-center justify-center">
+          <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+          <p class="mt-2 text-sm text-blue-600">Analyse en cours...</p>
         </div>
       </div>
-      <div v-if="localPicturePreview" class="mt-2 sm:mt-0 flex-1 z-10">
-        <div class="preview-container relative">
-          <div v-if="isImageFile" class="preview-image-wrapper">
-            <img
-              :src="localPicturePreview"
-              alt="Aperçu de la facture"
-              class="preview-image"
-              @error="handleImageError"
-              @load="console.log('Image loaded:', localPicturePreview)"
-            />
-            />
-          </div>
-          <div v-else-if="isPdfFile" class="preview-pdf">
-            <iframe
-              :src="pdfViewerUrl"
-              class="w-full h-24 border rounded-lg"
-              title="Aperçu PDF"
-              @load="console.log('PDF loaded:', pdfViewerUrl)"
-            >
-              @error="console.log('PDF error:', $event)" ></iframe
-            >
-          </div>
-          <button
-            type="button"
-            @click="handleRemovePicture"
-            class="remove-button"
-            :disabled="isProcessing"
-            aria-label="Supprimer l'aperçu"
-          >
-            <XMarkIcon class="h-4 w-4 text-white" />
-          </button>
-          <div
-            v-if="isProcessing"
-            class="absolute inset-0 bg-gray-900 bg-opacity-50 flex items-center justify-center rounded-lg"
-          >
-            <svg
-              class="animate-spin h-6 w-6 text-white"
-              xmlns="http://www.w3.org/2000/svg"
-              fill="none"
-              viewBox="0 0 24 24"
-            >
-              <circle
-                class="opacity-10"
-                cx="12"
-                cy="12"
-                r="10"
-                stroke="currentColor"
-                stroke-width="4"
-              />
-              <path
-                class="opacity-60"
-                fill="currentColor"
-                d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"
-              />
-            </svg>
-          </div>
-        </div>
-        <p v-if="errors.picture" class="mt-1 text-sm text-red-600">
-          {{ errors.picture }}
-        </p>
-      </div>
+      
+      <button @click="removePicture" type="button" class="absolute top-1 right-1 bg-white/50 text-gray-700 rounded-full p-1.5 hover:bg-white hover:text-red-600 transition-all">
+        <XMarkIcon class="h-5 w-5" />
+      </button>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, defineEmits, defineProps, watch, computed, onMounted } from "vue";
-import { PhotoIcon, XMarkIcon } from "@heroicons/vue/24/outline";
-import { useExpenseStore } from "../../stores/expenses";
+import { ref, onUnmounted } from 'vue';
+import { useExpenseStore } from '../../stores/expenses';
+import { DocumentTextIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 
-const emit = defineEmits([
-  "remove-picture",
-  "update:picture-preview",
-  "picture-upload",
-]);
-const props = defineProps<{
-  mode: "manual" | "auto";
-  isProcessing: boolean;
-  picturePreview: string | null;
-  errors: { [key: string]: string };
-}>();
 const expenseStore = useExpenseStore();
-const localPicturePreview = ref<string | null>(props.picturePreview);
 const fileInput = ref<HTMLInputElement | null>(null);
+const picturePreview = ref<string | null>(null);
 const isDragging = ref(false);
-let objectUrl = ref<string | null>(null);
+const fileName = ref('');
+const isImage = ref(false);
 
-watch(
-  () => props.picturePreview,
-  (newValue) => {
-    localPicturePreview.value = newValue;
-    if (newValue && !objectUrl.value) {
-      objectUrl.value = newValue;
-    } else if (!newValue && objectUrl.value) {
-      URL.revokeObjectURL(objectUrl.value);
-      objectUrl.value = null;
-    }
-    console.log("Props picturePreview updated:", newValue);
-  }
-);
+const openFilePicker = () => fileInput.value?.click();
 
-watch(
-  () => localPicturePreview.value,
-  (newValue) => {
-    if (newValue) console.log("Local preview updated:", newValue);
-  }
-);
-
-const isImageFile = computed(
-  () =>
-    localPicturePreview.value &&
-    /\.(jpg|jpeg|png)$/i.test(localPicturePreview.value)
-);
-const isPdfFile = computed(
-  () => localPicturePreview.value && /\.pdf$/i.test(localPicturePreview.value)
-);
-const pdfViewerUrl = computed(() =>
-  isPdfFile.value && localPicturePreview.value
-    ? `https://docs.google.com/viewer?url=${encodeURIComponent(
-        localPicturePreview.value
-      )}&embedded=true`
-    : ""
-);
-
-const handlePictureUpload = async (event: Event) => {
-  const target = event.target as HTMLInputElement;
-  const file = target.files?.[0];
-  if (file) {
-    if (file.size > 5 * 1024 * 1024) {
-      props.errors.picture = "Taille max 5MB.";
-      return;
-    }
-    if (!["image/jpeg", "image/png", "application/pdf"].includes(file.type)) {
-      props.errors.picture = "Seulement JPEG, PNG ou PDF.";
-      return;
-    }
-    const objectURL = URL.createObjectURL(file);
-    localPicturePreview.value = objectURL;
-    objectUrl.value = objectURL;
-    emit("update:picture-preview", objectURL);
-    try {
-      const ocrData = await expenseStore.processReceiptOCR(file);
-      if (expenseStore.error) {
-        props.errors.picture = expenseStore.error;
-      } else {
-        emit("picture-upload", {
-          picture: objectURL,
-          ...ocrData,
-        });
-      }
-    } catch (err) {
-      props.errors.picture = "Erreur OCR.";
-    } finally {
-      if (fileInput.value) fileInput.value.value = "";
-    }
-  }
-};
-
-const handleDragOver = (event: DragEvent) => {
-  event.preventDefault();
-  isDragging.value = true;
-};
-
-const handleDragLeave = (event: DragEvent) => {
-  event.preventDefault();
-  isDragging.value = false;
-};
-
-const handleDrop = (event: DragEvent) => {
-  event.preventDefault();
+const handleFileDrop = (event: DragEvent) => {
   isDragging.value = false;
   const file = event.dataTransfer?.files[0];
-  if (file && fileInput.value) {
-    const dataTransfer = new DataTransfer();
-    dataTransfer.items.add(file);
-    fileInput.value.files = dataTransfer.files;
-    handlePictureUpload({ target: fileInput.value } as unknown as Event);
+  if (file) processFile(file);
+};
+
+const handleFileChange = (event: Event) => {
+  const file = (event.target as HTMLInputElement).files?.[0];
+  if (file) processFile(file);
+};
+
+const processFile = (file: File) => {
+  // You can add file validation here (size, type)
+  fileName.value = file.name;
+  isImage.value = file.type.startsWith('image/');
+  
+  const objectURL = URL.createObjectURL(file);
+  picturePreview.value = objectURL;
+
+  expenseStore.processReceiptOCR(file);
+};
+
+const removePicture = () => {
+  if (picturePreview.value) {
+    URL.revokeObjectURL(picturePreview.value);
   }
+  picturePreview.value = null;
+  fileName.value = '';
+  isImage.value = false;
+  expenseStore.resetFormData();
 };
 
-const handleRemovePicture = () => {
-  if (objectUrl.value) {
-    URL.revokeObjectURL(objectUrl.value);
-    objectUrl.value = null;
+onUnmounted(() => {
+  if (picturePreview.value) {
+    URL.revokeObjectURL(picturePreview.value);
   }
-  localPicturePreview.value = null;
-  emit("remove-picture");
-  props.errors.picture = "";
-};
-
-const handleImageError = () => {
-  props.errors.picture = "Erreur chargement image.";
-  localPicturePreview.value = null;
-  if (objectUrl.value) URL.revokeObjectURL(objectUrl.value);
-};
-
-onMounted(() => {
-  console.log("Mounted with picturePreview:", props.picturePreview);
 });
 </script>
 
@@ -276,3 +113,5 @@ onMounted(() => {
   @apply absolute -top-2 -right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600 transition-colors focus:outline-none focus:ring-2 focus:ring-red-500;
 }
 </style>
+
+
