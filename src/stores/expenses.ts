@@ -67,6 +67,8 @@ export const useExpenseStore = defineStore('expenses', () => {
     supplier: '',
     status: 'pending',
     notes: '',
+    invoice_number: '',
+   
     picture: null as File | null
   };
 
@@ -76,19 +78,6 @@ export const useExpenseStore = defineStore('expenses', () => {
   const resetFormData = () => {
     formData.value = { ...defaultFormData };
   };
-
-  // const formData = ref({
-  //   description: '',
-  //   amount: 0,
-  //   category: '',
-  //   invoice_date: new Date().toISOString().split('T')[0],
-  //   currency: 'USD',
-  //   supplier: '',
-  //   status: '',
-  //   notes: '',
-  //   picture: null as File | null
-  // })
-
 
   const categories: ExpenseCategory[] = [
     { id: 'office', name: 'Bureau', color: 'bg-blue-100 text-blue-800' },
@@ -103,7 +92,11 @@ export const useExpenseStore = defineStore('expenses', () => {
 
   // `expensesCount` utilise maintenant le total de la pagination
   const expensesCount = computed(() => pagination.value.total)
+  // const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + expense.amount, 0))
+  //calcul moi bien le total des dépenses
   const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + expense.amount, 0))
+
+
 
   const expensesByCategory = computed(() => {
     if (!expenses.value) return []
@@ -312,8 +305,10 @@ export const useExpenseStore = defineStore('expenses', () => {
             invoice_date: new Date().toISOString().split('T')[0],
             currency: 'USD',
             supplier: '',
-            status: '',
+            status: 'pending',
             notes: '',
+            invoice_number: '',
+            
             picture: null as File | null
           }
         }
@@ -322,8 +317,11 @@ export const useExpenseStore = defineStore('expenses', () => {
         formData.value.currency = response.data.data.currency || 'USD'
         formData.value.invoice_date = response.data.data.invoice_date || new Date().toISOString().split('T')[0]
         formData.value.description = response.data.data.description || ''
+        formData.value.category = response.data.data.category || ''
+        formData.value.notes = response.data.data.notes || ''
+        formData.value.status = response.data.data.status || 'pending'
         formData.value.picture = imageFile
-
+        formData.value.invoice_number = response.data.data.invoice_number || ''
       } else {
         error.value = response.data.message || 'Aucune donnée extraite.'
       }

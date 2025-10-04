@@ -9,18 +9,22 @@
       </div>
 
       <div>
+        <label for="invoice_number" class="form-label">Numéro de facture</label>
+        <input id="invoice_number" v-model="expenseStore.formData.invoice_number" type="text" class="form-input" placeholder="Ex. 123456">
+      </div>
+      
+      <div>
+        <label for="category" class="form-label">Catégorie</label>
+        <input id="category" v-model="expenseStore.formData.category" type="text" class="form-input" placeholder="Ex. Repas d'affaires avec client">
+      </div>
+
+      <div>
         <label for="amount" class="form-label">Montant *</label>
         <input id="amount" v-model.number="expenseStore.formData.amount" type="number" step="0.01" class="form-input" required placeholder="0.00">
         <p v-if="errors.amount" class="form-error">{{ errors.amount }}</p>
       </div>
       
-      <div>
-        <label for="category" class="form-label">Catégorie</label>
-        <select id="category" v-model="expenseStore.formData.category" class="form-input">
-          <option disabled value="">Sélectionnez une catégorie</option>
-          <option v-for="cat in expenseStore.categories" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-        </select>
-      </div>
+
 
       <div>
         <label for="invoice_date" class="form-label">Date *</label>
@@ -38,7 +42,7 @@
         </select>
       </div>
 
-      <div class="md:col-span-2">
+      <div>
         <label for="supplier" class="form-label">Fournisseur</label>
         <input id="supplier" v-model="expenseStore.formData.supplier" type="text" class="form-input" placeholder="Ex. Restaurant Le Grand Bleu">
       </div>
