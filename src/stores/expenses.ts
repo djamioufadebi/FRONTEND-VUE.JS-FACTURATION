@@ -111,7 +111,6 @@ export const useExpenseStore = defineStore('expenses', () => {
     }))
   })
 
-  // `fetchExpenses` gère la pagination et les filtres
   const fetchExpenses = async (page = 1, filters: Record<string, any> = {}) => {
     try {
       loading.value = true
@@ -123,7 +122,6 @@ export const useExpenseStore = defineStore('expenses', () => {
         }
       })
 
-      // On assume une réponse paginée standard de Laravel
       expenses.value = response.data.data
       
       pagination.value = {
