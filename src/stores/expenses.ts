@@ -90,11 +90,9 @@ export const useExpenseStore = defineStore('expenses', () => {
     { id: 'other', name: 'Autre', color: 'bg-gray-100 text-gray-800' }
   ]
 
-  // `expensesCount` utilise maintenant le total de la pagination
   const expensesCount = computed(() => pagination.value.total)
-  // const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + expense.amount, 0))
-  //calcul moi bien le total des dépenses
-  const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + expense.amount, 0))
+
+  const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + (expense.amount || 0), 0))
 
 
 
