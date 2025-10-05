@@ -10,6 +10,11 @@ export interface Expense {
   category: string
   supplier?: string
   currency: string
+  invoice_number: '',
+  total_net: number,
+  total_ttc: number,
+  payment_methode: '',
+  total_taxes: number,
   invoice_date: string
   picture_path?: string | any
   ocr_raw_data?: string
@@ -57,9 +62,15 @@ export const useExpenseStore = defineStore('expenses', () => {
     total: 0,
   });
 
+  const aggregates = ref({
+    total_amount: 0,
+    average_amount: 0,
+  });
+
   // --- MODIFICATION 1 : DÉFINIR L'ÉTAT PAR DÉFAUT DU FORMULAIRE ---
   const defaultFormData = {
     description: '',
+    
     amount: 0,
     category: '',
     invoice_date: new Date().toISOString().split('T')[0],
@@ -68,6 +79,10 @@ export const useExpenseStore = defineStore('expenses', () => {
     status: 'pending',
     notes: '',
     invoice_number: '',
+    total_net: 0,
+    total_ttc: 0,
+    payment_methode: '',
+    total_taxes: 0,
    
     picture: null as File | null
   };
@@ -90,11 +105,9 @@ export const useExpenseStore = defineStore('expenses', () => {
     { id: 'other', name: 'Autre', color: 'bg-gray-100 text-gray-800' }
   ]
 
-  const expensesCount = computed(() => pagination.value.total)
-
-  const totalExpenses = computed(() => expenses.value.reduce((sum, expense) => sum + (expense.amount || 0), 0))
-
-
+  const expensesCount = computed(() => pagination.value.total);
+  
+  const totalExpensesOnPage = computed(() => expenses.value.reduce((sum, expense) => sum + (expense.amount || 0), 0));
 
   const expensesByCategory = computed(() => {
     if (!expenses.value) return []
@@ -130,6 +143,10 @@ export const useExpenseStore = defineStore('expenses', () => {
         perPage: response.data.meta.per_page,
         total: response.data.meta.total,
       }
+
+      if (response.data.aggregates) {
+        aggregates.value = response.data.aggregates;
+      }
       history.value = Array.isArray(response.data.history) ? response.data.history : []
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors du chargement des dépenses'
@@ -143,9 +160,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     try {
       loading.value = true
       error.value = null
-      console.log('Fetching expense with ID:', id)
       const response = await api.get(`/expenses/${id}`)
-      console.log('API Response:', response.data)
       if (response.data.data) {
         currentExpense.value = {
           id: response.data.data.id,
@@ -157,28 +172,29 @@ export const useExpenseStore = defineStore('expenses', () => {
           supplier: response.data.data.supplier || '',
           status: response.data.data.status,
           notes: response.data.data.notes || '',
-                    created_at: response.data.data.created_at,
+          invoice_number: response.data.data.invoice_number || '',
+          total_net: response.data.data.total_net || 0,
+          total_ttc: response.data.data.total_ttc || 0,
+          payment_methode: response.data.data.payment_methode || '',
+          total_taxes: response.data.data.total_taxes || 0,
+          created_at: response.data.data.created_at,
           updated_at: response.data.data.updated_at,
           picture_path: response.data.data.picture_path || response.data.data.picture || '',
           ocr_raw_data: response.data.data.ocr_raw_data || null,
           user_id: response.data.data.user_id,
           user: response.data.data.user || { id: 0, first_name: '', last_name: '', email: '' }
         }
-        console.log('currentExpense set to:', currentExpense.value)
       } else {
         error.value = 'Données invalides reçues de l\'API'
         currentExpense.value = null
-        console.log('No data found in response')
       }
       return response.data.data
     } catch (err: any) {
-      console.error('Fetch Expense Error:', err.response ? err.response.data : err.message)
       error.value = err.response?.data?.message || 'Erreur lors du chargement de la dépense'
       currentExpense.value = null
       return null
     } finally {
       loading.value = false
-      console.log('Loading state:', loading.value, 'Error:', error.value, 'Current Expense:', currentExpense.value)
     }
   }
 
@@ -304,6 +320,10 @@ export const useExpenseStore = defineStore('expenses', () => {
             status: 'pending',
             notes: '',
             invoice_number: '',
+            total_net: 0,
+            total_ttc: 0,
+            payment_methode: '',
+            total_taxes: 0,
             
             picture: null as File | null
           }
@@ -318,6 +338,9 @@ export const useExpenseStore = defineStore('expenses', () => {
         formData.value.status = response.data.data.status || 'pending'
         formData.value.picture = imageFile
         formData.value.invoice_number = response.data.data.invoice_number || ''
+        formData.value.total_net = response.data.data.total_net || 0
+        formData.value.total_ttc = response.data.data.total_ttc || 0
+        formData.value.payment_methode = response.data.data.payment_methode || ''
       } else {
         error.value = response.data.message || 'Aucune donnée extraite.'
       }
@@ -347,7 +370,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     categories,
     pagination,
     expensesCount,
-    totalExpenses,
+    // totalExpenses,
     expensesByCategory,
     formData,
     fetchExpenses,
@@ -356,7 +379,9 @@ export const useExpenseStore = defineStore('expenses', () => {
     updateExpense,
     deleteExpense,
     processReceiptOCR,
-    getCategoryInfo
+    getCategoryInfo,
+    aggregates,
+    totalExpensesOnPage
   }
 })
 

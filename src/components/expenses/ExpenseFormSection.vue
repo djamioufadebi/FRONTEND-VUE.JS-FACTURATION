@@ -19,12 +19,15 @@
       </div>
 
       <div>
+        <label for="supplier" class="form-label">Fournisseur</label>
+        <input id="supplier" v-model="expenseStore.formData.supplier" type="text" class="form-input" placeholder="Ex. Restaurant Le Grand Bleu">
+      </div>
+
+      <div>
         <label for="amount" class="form-label">Montant *</label>
         <input id="amount" v-model.number="expenseStore.formData.amount" type="number" step="0.01" class="form-input" required placeholder="0.00">
         <p v-if="errors.amount" class="form-error">{{ errors.amount }}</p>
       </div>
-      
-
 
       <div>
         <label for="invoice_date" class="form-label">Date *</label>
@@ -42,10 +45,30 @@
         </select>
       </div>
 
+            
       <div>
-        <label for="supplier" class="form-label">Fournisseur</label>
-        <input id="supplier" v-model="expenseStore.formData.supplier" type="text" class="form-input" placeholder="Ex. Restaurant Le Grand Bleu">
+        <label for="total_taxes" class="form-label">Taxes</label>
+        <input id="total_taxes" v-model.number="expenseStore.formData.total_taxes" type="number" step="0.01" class="form-input" placeholder="0.00">
       </div>
+      
+      <div>
+        <label for="total_net" class="form-label">Total Net</label>
+        <input id="total_net" v-model.number="expenseStore.formData.total_net" type="number" step="0.01" class="form-input" placeholder="0.00">
+      </div>
+
+            
+      <div>
+        <label for="total_ttc" class="form-label">Total TTC</label>
+        <input id="total_ttc" v-model.number="expenseStore.formData.total_ttc" type="number" step="0.01" class="form-input" placeholder="0.00">
+      </div>
+
+            
+      <div>
+        <label for="payment_methode" class="form-label">Méthode de paiement</label>
+        <input id="payment_methode" v-model="expenseStore.formData.payment_methode" type="text" class="form-input" placeholder="Ex. Virement">
+      </div>
+
+      
 
       <div class="md:col-span-2">
         <label for="notes" class="form-label">Notes</label>
