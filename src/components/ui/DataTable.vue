@@ -4,7 +4,7 @@
         <thead class="bg-gray-50">
           <tr>
             <th
-              v-for="(column, index) in columns"
+              v-for="(column, index) in props.columns"
               :key="index"
               class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider cursor-pointer"
               @click="sort(column.key)"
@@ -35,7 +35,7 @@
         <tbody class="bg-white divide-y divide-gray-200">
           <tr v-for="(item, index) in paginatedData" :key="index" class="hover:bg-gray-50">
             <td
-              v-for="(column, colIndex) in columns"
+              v-for="(column, colIndex) in props.columns"
               :key="colIndex"
               class="px-6 py-4 whitespace-nowrap text-sm text-gray-900"
             >
@@ -47,8 +47,10 @@
       <Pagination
         v-if="totalItems > itemsPerPage"
         :total-items="totalItems"
-        :items-per-page="itemsPerPage"
-        v-model:current-page="currentPage"
+        :per-page="itemsPerPage"
+        :current-page="currentPage"
+        :total-pages="totalPages"
+        @page-changed="onPageChanged"
       />
     </div>
   </template>
@@ -75,6 +77,12 @@
   const computedTotalItems = computed(() => props.totalItems ?? props.data.length)
   const computedItemsPerPage = computed(() => props.itemsPerPage ?? 10)
 
+  // Nombre total de pages pour la pagination
+  const totalPages = computed(() => {
+    const per = computedItemsPerPage.value || 1
+    return Math.max(1, Math.ceil(computedTotalItems.value / per))
+  })
+
   const paginatedData = computed(() => {
     const start = (currentPage.value - 1) * computedItemsPerPage.value
     let result = [...props.data]
@@ -97,17 +105,16 @@
     }
   }
 
-  // Alias pour passer aux props de Pagination
   const totalItems = computed(() => computedTotalItems.value)
   const itemsPerPage = computed(() => computedItemsPerPage.value)
+
+  const onPageChanged = (p: number) => {
+    currentPage.value = p
+    emit('update:currentPage', p)
+  }
   </script>
 
   <style scoped>
-  table {
-    @apply w-full border-collapse;
-  }
-  th,
-  td {
-    @apply px-6 py-3;
-  }
+  table { @apply w-full border-collapse; }
+  th, td { @apply px-6 py-3; }
   </style>
