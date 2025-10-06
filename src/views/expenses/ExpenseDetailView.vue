@@ -103,6 +103,8 @@ const activeTab = ref('details');
 const expense = computed(() => expenseStore.currentExpense);
 const expenseId = route.params.id as string;
 
+
+
 const isEditing = ref(false);
 const editableExpense = ref<any>({});
 
@@ -114,6 +116,7 @@ watch(expense, (newExpense) => {
 
 onMounted(async () => {
   await expenseStore.fetchExpense(parseInt(expenseId));
+  console.log('expense chargé ', expense.value);
   isLoading.value = false;
 });
 

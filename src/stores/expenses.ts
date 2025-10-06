@@ -67,6 +67,14 @@ export const useExpenseStore = defineStore('expenses', () => {
     average_amount: 0,
   });
 
+  // Total expenses across all results (from API aggregates when available),
+  // fallback to summing current in-memory expenses
+  const totalExpenses = computed(() => {
+    const agg = Number(aggregates.value?.total_amount ?? 0)
+    if (!isNaN(agg) && agg > 0) return agg
+    return expenses.value.reduce((sum, expense) => sum + (expense.amount || 0), 0)
+  })
+
   // --- MODIFICATION 1 : DÉFINIR L'ÉTAT PAR DÉFAUT DU FORMULAIRE ---
   const defaultFormData = {
     description: '',
@@ -124,10 +132,23 @@ export const useExpenseStore = defineStore('expenses', () => {
     }))
   })
 
-  const fetchExpenses = async (page = 1, filters: Record<string, any> = {}) => {
+  // Accept both signatures: fetchExpenses(page, filters) or fetchExpenses(filters)
+  const fetchExpenses = async (
+    pageOrFilters: number | Record<string, any> = 1,
+    maybeFilters: Record<string, any> = {}
+  ) => {
     try {
       loading.value = true
       error.value = null
+      let page = 1
+      let filters: Record<string, any> = {}
+      if (typeof pageOrFilters === 'number') {
+        page = pageOrFilters
+        filters = maybeFilters || {}
+      } else if (pageOrFilters && typeof pageOrFilters === 'object') {
+        filters = pageOrFilters
+      }
+
       const response = await api.get('/expenses', {
         params: {
           page,
@@ -135,7 +156,10 @@ export const useExpenseStore = defineStore('expenses', () => {
         }
       })
 
-      expenses.value = response.data.data
+       expenses.value = response.data.data.map((expense: any) => ({
+        ...expense,
+        amount: parseFloat(expense.amount) 
+      }));
       
       pagination.value = {
         currentPage: response.data.meta.current_page,
@@ -156,7 +180,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     }
   }
 
-  const fetchExpense = async (id: number) => {
+  const fetchExpense = async (id: number | string) => {
     try {
       loading.value = true
       error.value = null
@@ -173,10 +197,10 @@ export const useExpenseStore = defineStore('expenses', () => {
           status: response.data.data.status,
           notes: response.data.data.notes || '',
           invoice_number: response.data.data.invoice_number || '',
-          total_net: response.data.data.total_net || 0,
-          total_ttc: response.data.data.total_ttc || 0,
+          total_net: parseFloat(response.data.data.total_net) || 0,
+          total_ttc: parseFloat(response.data.data.total_ttc) || 0,
           payment_methode: response.data.data.payment_methode || '',
-          total_taxes: response.data.data.total_taxes || 0,
+          total_taxes: parseFloat(response.data.data.total_taxes) || 0,
           created_at: response.data.data.created_at,
           updated_at: response.data.data.updated_at,
           picture_path: response.data.data.picture_path || response.data.data.picture || '',
@@ -256,11 +280,9 @@ export const useExpenseStore = defineStore('expenses', () => {
         const index = expenses.value.findIndex(e => e.id === id)
         if (index !== -1) {
             expenses.value[index] = updatedExpense
-            console.log('Expense updated in expenses array:', expenses.value[index])
         }
         if (currentExpense.value?.id === id) {
             currentExpense.value = updatedExpense
-            console.log('Expense updated in currentExpense:', currentExpense.value)
         }
 
         return updatedExpense
@@ -381,7 +403,8 @@ export const useExpenseStore = defineStore('expenses', () => {
     processReceiptOCR,
     getCategoryInfo,
     aggregates,
-    totalExpensesOnPage
+    totalExpensesOnPage,
+    totalExpenses
   }
 })
 

@@ -107,6 +107,7 @@ const TPS_RATE = 5;
 const TVQ_RATE = 9.975;
 const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE;
 
+
 const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
 const profitAfterTaxes = computed(() => {
   const totalTaxes = (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100;

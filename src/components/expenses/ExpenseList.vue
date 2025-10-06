@@ -31,7 +31,7 @@
     </div>
 
     <div v-else>
-      <div class="overflow-x-auto">
+      <div class="mb-5">
         <table class="min-w-full">
           <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
@@ -54,7 +54,7 @@
                       {{ truncateDescription(expense.description, 25) }}
                     </router-link>
                     
-                    <div class="text-slate-500 mt-0.5 text-black font-bold">
+                    <div class="text-slate-500 mt-0.5 block md:hidden">
                        {{ formatCurrency(expense.amount, expense.currency) }}
                     </div>
                     
@@ -117,8 +117,6 @@ const expenseStore = useExpenseStore();
 const { deleteExpense } = useExpenseView();
 
 const expenses = computed(() => expenseStore.expenses);
-
-console.log(expenses.value);
 let currentFilters = {};
 
 onMounted(() => {

@@ -9,6 +9,7 @@
           </button>
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        
         <div class="md:col-span-2">
           <label class="info-label">Description</label>
           <p v-if="!isEditing" class="info-text">{{ props.expenseData.description || '-' }}</p>
@@ -97,9 +98,9 @@ interface Expense {
   invoice_number?: string;
   amount?: number;
   currency?: string;
-  total_net?: number;
-  total_taxes?: number;
-  total_ttc?: number;
+  total_net?: number|undefined;
+  total_taxes?: number|undefined;
+  total_ttc?: number|undefined;
   status?: string;
   created_at?: string;
   updated_at?: string;
