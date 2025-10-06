@@ -27,9 +27,10 @@
         </table>
         <pagination
           :total-items="pagination.total"
-          :items-per-page="parseInt(filters.per_page)"
+          :per-page="perPage"
           :current-page="currentPage"
-          @update:current-page="fetchInvoices"
+          :total-pages="totalPages"
+          @page-changed="onPageChanged"
         />
       </div>
       <p v-else-if="error" class="text-red-500 text-center py-4">{{ error }}</p>
@@ -38,13 +39,11 @@
   </template>
 
   <script setup lang="ts">
-  import { ref, onMounted, watch } from 'vue'
+  import { ref, onMounted, watch, computed } from 'vue'
   import { useAuthStore } from '../../stores/auth'
   import Pagination from '../../components/ui/Pagination.vue'
 
-  defineProps<{
-    invoiceId?: number
-  }>()
+  defineProps<{ invoiceId?: number }>()
 
   const invoices = ref<any[]>([])
   const pagination = ref<{ links: any[]; total: number; per_page: number; current_page: number }>({
@@ -72,13 +71,16 @@
     sort_order: 'desc',
   })
 
+  const perPage = computed(() => Number(filters.value.per_page || pagination.value.per_page || 10))
+  const totalPages = computed(() => Math.max(1, Math.ceil((pagination.value.total || 0) / (perPage.value || 1))))
+
   const fetchInvoices = async (page: number = 1) => {
     loading.value = true
     error.value = null
-    let params = new URLSearchParams() // Déclaration en dehors du try-catch
+    let params = new URLSearchParams()
     try {
       Object.entries(filters.value).forEach(([key, value]) => {
-        if (value) params.append(key, value)
+        if (value) params.append(key, value as string)
       })
       params.append('page', page.toString())
 
@@ -86,7 +88,7 @@
         headers: {
           Authorization: `Bearer ${useAuthStore().token}`,
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
       })
 
@@ -97,7 +99,7 @@
 
       const contentType = response.headers.get('content-type')
       if (!contentType || !contentType.includes('application/json')) {
-        throw new Error('Réponse non JSON reçue de l\'API')
+        throw new Error("Réponse non JSON reçue de l'API")
       }
 
       const data = await response.json()
@@ -115,13 +117,7 @@
       currentPage.value = data.meta.current_page || 1
     } catch (err: any) {
       error.value = `Erreur lors de la récupération des factures: ${err.message}`
-      console.error('Détails de l\'erreur:', err)
-      if (err.message.includes('Unexpected token')) {
-        const debugResponse = await fetch(`/api/v1/invoices/history?${params.toString()}`, {
-          headers: { Authorization: `Bearer ${useAuthStore().token}` },
-        })
-        console.log('Réponse brute:', await debugResponse.text())
-      }
+      console.error("Détails de l'erreur:", err)
     } finally {
       loading.value = false
     }
@@ -133,6 +129,11 @@
       month: 'long',
       year: 'numeric',
     })
+  }
+
+  const onPageChanged = (page: number) => {
+    currentPage.value = page
+    fetchInvoices(page)
   }
 
   watch(() => filters.value, () => fetchInvoices(currentPage.value), { deep: true })

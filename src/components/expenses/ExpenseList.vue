@@ -125,7 +125,7 @@ onMounted(() => {
 
 const emit = defineEmits(["view-receipt"]);
 
-const openScanner = () => scannerComponent.value?.open();
+//const openScanner = () => scannerComponent.value?.open();
 const handleViewReceipt = (expense: any) => emit("view-receipt", expense);
 
 const applyFiltersFromChild = (filters: Record<string, any>) => {

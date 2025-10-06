@@ -87,7 +87,6 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { useExpenseStore } from '../../stores/expenses';
 import { PencilIcon } from '@heroicons/vue/24/outline';
 
 interface Expense {
@@ -114,7 +113,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits(['update:expenseData', 'update:isEditing']);
-const expenseStore = useExpenseStore();
+
 
 const localExpenseData = ref<Expense>({} as Expense);
 
