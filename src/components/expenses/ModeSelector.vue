@@ -54,7 +54,7 @@ import { useExpenseStore } from '../../stores/expenses';
 import { DocumentTextIcon, XMarkIcon } from '@heroicons/vue/24/outline';
 import FileUploadButton from '../ui/FileUploadButton.vue'; // Importer le nouveau composant
 
-const props = defineProps<{ mode: "manual" | "auto" }>();
+defineProps<{ mode: "manual" | "auto" }>();
 const emit = defineEmits(["update:mode"]);
 
 const expenseStore = useExpenseStore();

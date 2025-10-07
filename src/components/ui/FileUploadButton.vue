@@ -11,7 +11,7 @@
   </template>
   
   <script setup lang="ts">
-  const props = defineProps({
+  defineProps({
     accept: {
       type: String,
       default: 'image/jpeg,image/png,application/pdf/*'
