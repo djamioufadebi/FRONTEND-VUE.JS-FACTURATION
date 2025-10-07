@@ -36,6 +36,7 @@
           <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
               <th class="th">Dépense</th>
+              <th class="th">Date</th>
               <th class="th">Catégorie</th>
               <th class="th text-right hidden md:table-cell">Montant</th>
               <th class="th text-center hidden md:table-cell">Facture</th>
@@ -61,6 +62,11 @@
                     <div v-if="expense.supplier" class="text-slate-500 text-xs">{{ expense.supplier }}</div>
                   </div>
                 </div>
+              </td>
+              <td class="td">
+                <span class="text-xs">
+                  {{ formatInvoiceDate(expense.invoice_date) }}
+                </span>
               </td>
               <td class="td">
                 <span class="badge">{{ expense.category }}</span>
@@ -121,7 +127,19 @@ let currentFilters = {};
 
 onMounted(() => {
   expenseStore.fetchExpenses(1, currentFilters);
+  console.log('invoice_date recupérée', expenses)
 });
+
+// Assurez-vous que cette fonction gère bien le cas où la date est null
+const formatInvoiceDate = (dateString: string | null) => {
+  if (!dateString) {
+    return 'N/A'; // Retourne 'N/A' si la date est nulle
+  }
+  const date = new Date(dateString);
+  const options: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' };
+  return new Intl.DateTimeFormat('fr-CA', options).format(date);
+};
+
 
 const emit = defineEmits(["view-receipt"]);
 
@@ -144,7 +162,7 @@ const truncateDescription = (text: string, maxLength = 30) => {
 
 const getActionItems = (expense: any) => [
   { label: 'Voir', type: 'router-link', to: `/expenses/${expense.id}/show` },
-  { label: 'Modifier', type: 'router-link', to: `/expenses/${expense.id}/edit` },
+  // { label: 'Modifier', type: 'router-link', to: `/expenses/${expense.id}/edit` },
   { label: 'Supprimer', action: () => deleteExpense(expense) },
 ];
 

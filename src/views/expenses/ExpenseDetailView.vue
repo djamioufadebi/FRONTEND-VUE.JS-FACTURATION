@@ -30,7 +30,6 @@
           </div>
           <div class="flex items-center gap-2">
             <button @click="handleDelete" class="btn btn-danger">
-              <TrashIcon class="h-4 w-4 mr-2" />
               Supprimer
             </button>
           </div>
@@ -91,7 +90,6 @@ import { useExpenseStore } from "../../stores/expenses";
 import { useToastStore } from "../../stores/toast";
 import ExpenseInfo from "../../components/expenses/ExpenseInfo.vue";
 import ExpenseReceipt from "../../components/expenses/ExpenseReceipt.vue";
-import { TrashIcon } from "@heroicons/vue/24/outline";
 
 const route = useRoute();
 const router = useRouter();
@@ -101,6 +99,7 @@ const toastStore = useToastStore();
 const isLoading = ref(true);
 const activeTab = ref('details');
 const expense = computed(() => expenseStore.currentExpense);
+
 const expenseId = route.params.id as string;
 
 
@@ -116,7 +115,6 @@ watch(expense, (newExpense) => {
 
 onMounted(async () => {
   await expenseStore.fetchExpense(parseInt(expenseId));
-  console.log('expense chargé ', expense.value);
   isLoading.value = false;
 });
 
@@ -191,5 +189,5 @@ const getStatusClass = (status: string) => {
 .btn { @apply inline-flex items-center justify-center px-4 py-2 text-sm rounded-lg font-semibold transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2; }
 .btn-primary { @apply bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500 shadow-sm; }
 .btn-secondary { @apply bg-white border border-slate-300 text-slate-700 hover:bg-slate-50 focus:ring-blue-500; }
-.btn-danger { @apply bg-red-100 text-red-700 hover:bg-red-200 focus:ring-red-500; }
+.btn-danger { @apply bg-red-200 text-red-700 hover:bg-red-500 focus:ring-red-500; }
 </style>

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-slate-50 min-h-screen p-2 sm:p-6 lg:p-8">
+  <div class="bg-slate-50 min-h-screen p-4 sm:p-6 lg:p-8">
     <div class="max-w-8xl mx-auto">
       <div class="mb-6">
         <h1 class="text-3xl font-bold text-slate-800">Nouvelle Dépense</h1>
@@ -10,13 +10,6 @@
         <div class="p-6 sm:p-8 space-y-8">
 
           <ModeSelector v-model:mode="mode" />
-
-          <transition enter-active-class="transition ease-out duration-300"
-            enter-from-class="transform opacity-0 -translate-y-4" enter-to-class="transform opacity-100 translate-y-0"
-            leave-active-class="transition ease-in duration-200" leave-from-class="transform opacity-100 translate-y-0"
-            leave-to-class="transform opacity-0 -translate-y-4">
-            <UploadSection v-if="mode === 'auto'" />
-          </transition>
 
           <ExpenseFormSection :errors="errors" />
 
@@ -38,7 +31,6 @@ import { useExpenseStore } from "../../stores/expenses";
 import { useToastStore } from "../../stores/toast";
 import ModeSelector from "../../components/expenses/ModeSelector.vue";
 import ExpenseFormSection from "../../components/expenses/ExpenseFormSection.vue";
-import UploadSection from "../../components/expenses/UploadSection.vue";
 import ErrorMessage from "../../components/expenses/ErrorMessage.vue";
 import FormActions from "../../components/expenses/FormActions.vue";
 
@@ -53,9 +45,8 @@ const generalError = computed(() => errors.value.general || expenseStore.error);
 
 const handleSubmit = async () => {
   isProcessing.value = true;
-  errors.value = {}; // Reset errors
+  errors.value = {};
 
-  // You can add your validation logic here before calling the store
   if (!expenseStore.formData.amount || expenseStore.formData.amount <= 0) {
     errors.value.amount = "Le montant est requis et doit être positif.";
   }
@@ -78,7 +69,6 @@ const handleSubmit = async () => {
   isProcessing.value = false;
 };
 
-// Nettoyer le formulaire en quittant la page
 onUnmounted(() => {
   expenseStore.resetFormData();
 });

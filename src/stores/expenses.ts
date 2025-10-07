@@ -81,7 +81,7 @@ export const useExpenseStore = defineStore('expenses', () => {
     
     amount: 0,
     category: '',
-    invoice_date: new Date().toISOString().split('T')[0],
+    invoice_date: '',
     currency: 'USD',
     supplier: '',
     status: 'pending',
@@ -235,10 +235,13 @@ export const useExpenseStore = defineStore('expenses', () => {
         }
       })
 
+      console.log('Sending create request with data:', formDataToSend)
+
       const response = await api.post('/expenses', formDataToSend, {
         headers: { 'Content-Type': 'multipart/form-data' }
       })
       expenses.value.push(response.data.data)
+      console.log('Expense created successfully:', response.data.data)
       return response.data
     } catch (err: any) {
       error.value = err.response?.data?.message || 'Erreur lors de la création de la dépense'

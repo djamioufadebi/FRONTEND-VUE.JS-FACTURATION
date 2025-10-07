@@ -3,8 +3,7 @@
     <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
       <div class="flex justify-between items-center mb-6">
           <h3 class="text-lg font-semibold text-slate-800">Informations Générales</h3>
-          <button v-if="!isEditing" @click="toggleEditMode" class="btn btn-secondary">
-              <PencilIcon class="h-4 w-4 mr-2" />
+          <button v-if="!isEditing" @click="toggleEditMode" class="btn btn-primary">
               Modifier
           </button>
       </div>
@@ -87,7 +86,6 @@
 
 <script setup lang="ts">
 import { ref, watch } from 'vue';
-import { PencilIcon } from '@heroicons/vue/24/outline';
 
 interface Expense {
   description?: string;
