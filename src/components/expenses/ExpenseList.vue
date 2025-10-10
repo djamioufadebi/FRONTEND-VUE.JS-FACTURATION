@@ -36,6 +36,7 @@
           <thead class="bg-slate-50 border-b border-slate-200">
             <tr>
               <th class="th">Dépense</th>
+              <th class="th">Numéro</th>
               <th class="th">Date</th>
               <th class="th">Catégorie</th>
               <th class="th text-right hidden md:table-cell">Montant</th>
@@ -62,6 +63,11 @@
                     <div v-if="expense.supplier" class="text-slate-500 text-xs">{{ expense.supplier }}</div>
                   </div>
                 </div>
+              </td>
+              <td class="td">
+                <span class="text-xs">
+                  {{ expense.invoice_number }}
+                </span>
               </td>
               <td class="td">
                 <span class="text-xs">

@@ -395,7 +395,6 @@ export const useExpenseStore = defineStore('expenses', () => {
     categories,
     pagination,
     expensesCount,
-    // totalExpenses,
     expensesByCategory,
     formData,
     fetchExpenses,
