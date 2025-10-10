@@ -34,8 +34,13 @@
             </div>
         </div>
         <div class="card-body">
-            <InvoiceFilters ref="filterComponent" :filters="filters" :clients="clients" :users="users"
-                @update-filters="$emit('update-filters', $event)" />
+            <InvoiceFilters 
+            ref="filterComponent" 
+            :filters="filters" 
+            :clients="clients" 
+            :users="users"
+            @update-filters="$emit('update-filters', $event)" 
+            />
             <div v-if="loading" class="card-body">
                 <div class="flex items-center justify-center py-6">
                     <div class="animate-spin rounded-full h-6 w-6 border-b-2 border-primary-600"></div>
@@ -149,6 +154,11 @@
                                                 disabled: invoice.spontaneous || invoice.status !== 'draft',
                                             },
                                             {
+                                                label: 'Marquer payée',
+                                                action: () => updateInvoiceStatusPaid(invoice),
+                                                colorClass: 'text-green-600'
+                                            },
+                                            {
                                                 label: 'Envoyer',
                                                 action: () =>
                                                     openEmailModal(invoice.id, invoice.client?.email),
@@ -192,9 +202,9 @@
                                             to: `/invoices/${invoice.id}/show`,
                                         },
                                         {
-                                            label: 'Actualiser',
-                                            action: () => updateAutomaticInvoice(invoice),
-                                            colorClass: 'text-yellow-600',
+                                            label: 'Marquer payée',
+                                            action: () => updateInvoiceStatusPaid(invoice),
+                                            colorClass: 'text-green-600',
                                             disabled: invoice.spontaneous || invoice.status !== 'draft',
                                         },
                                         {
@@ -352,7 +362,7 @@ const handleNormalInvoice = async (invoiceData: any) => {
     try {
         await invoicesStore.createAutomaticInvoice(invoiceData);
         invoicesStore.showAutomaticModal = false;
-        await invoicesStore.fetchInvoices(); // Rafraîchir la liste après création
+        await invoicesStore.fetchInvoices(); 
     } catch (error) {
         console.error("Erreur lors de la création de la facture normale:", error);
     }
@@ -385,6 +395,37 @@ const updateAutomaticInvoice = async (invoice: Invoice) => {
         console.error('Erreur lors de la mise à jour de la facture:', error);
     }
 };
+
+const updateInvoiceStatusPaid = async (invoice: Invoice) => {
+    try {
+        if (invoice.status !== 'paid') {
+            await invoicesStore.markAsPaid(invoice.id);
+            await invoicesStore.fetchInvoices(props.filters);
+            toastStore.showToast('Facture marquée comme payée.', 'success');
+        }
+        else {
+            await invoicesStore.markAsPaid(invoice.id);
+            await invoicesStore.fetchInvoices(props.filters);
+            toastStore.showToast('Facture marquée comme non payée.', 'success');
+        }
+        emit('update-page', props.currentPage); 
+    } catch (error) {
+        toastStore.showToast('Erreur lors de la mise à jour du statut.', 'error');
+        console.error('Erreur lors de la mise à jour du statut:', error);
+    }
+};
+
+
+// const markAsSent = async (invoice: Invoice) => {
+//     try {
+//         await invoicesStore.markAsSent(invoice.id);
+//         toastStore.showToast('Facture mise à jour avec succès', 'success');
+//         await invoicesStore.fetchInvoices(props.filters);
+//     } catch (error) {
+//         toastStore.showToast('Erreur lors de la mise à jour de la facture', 'error');
+//         console.error('Erreur lors de la mise à jour de la facture:', error);
+//     }
+// };
 
 const handleAddClient = async (clientData: any) => {
     await clientsStore.createClient(clientData);

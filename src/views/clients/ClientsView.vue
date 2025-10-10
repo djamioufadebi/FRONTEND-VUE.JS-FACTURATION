@@ -1,138 +1,107 @@
 <template>
-    <div class="space-y-6 py-4">
-
-      <div class="card">
-
-        <div class="card-header flex items-center justify-between flex-wrap gap-4">
-            <h3 class="text-lg font-medium text-gray-900 dark:text-white">
-                Liste des clients ({{ clientStore.clientsCount }} / {{ clientStore.pagination.total }})
-            </h3>
-            <router-link to="/clients/create" class="btn-primary dark:text-white">
-                <PlusIcon class="h-5 w-5 mr-2" />
-                Ajouter
-            </router-link>
+  <div class="space-y-6 p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+    <div v-if="loading" class="text-center py-20"></div>
+    <div v-else>
+      <div class="card bg-white rounded-xl shadow-sm border border-slate-200">
+        <div class="card-header flex items-center justify-between p-4 sm:p-6">
+          <h3 class="text-lg font-semibold text-slate-800">
+            Liste des clients ({{ clientStore.pagination.total }})
+          </h3>
+          <router-link to="/clients/create" class="btn btn-primary">
+            <PlusIcon class="h-5 w-5 mr-2" />
+            Ajouter
+          </router-link>
         </div>
-        <ClientFilters
-            v-model:searchQuery="filters.searchQuery"
-            v-model:statusFilter="filters.statusFilter"
-            v-model:dateFilter="filters.dateFilter"
-            v-model:contractDateFilter="filters.contractDateFilter"
-            v-model:hourlyRateFilter="filters.hourlyRateFilter"
-            v-model:currencyFilter="filters.currencyFilter"
-            v-model:cityFilter="filters.cityFilter"
-            v-model:postalCodeFilter="filters.postalCodeFilter"
-            v-model:countryFilter="filters.countryFilter"
-            @update:filters="handleFilterUpdate"
-        />
+
+        <div class="p-4 sm:p-6 border-t border-slate-200">
+          <ClientFilters @update-filters="handleFilterUpdate" />
+        </div>
 
         <ClientTable
           :filtered-clients="clientStore.clients"
-          :clients="clientStore.clients"
           :loading="clientStore.loading"
           :error="clientStore.error"
           @delete="deleteClient"
         />
-        <div class="flex items-center justify-end gap-4 mt-8 py-6 p-3">
-            <select
-                v-model="perPage"
-                class="form-select"
-                @change="changePage(1)"
-            >
-                <option value="10">10 par page</option>
-                <option value="25">25 par page</option>
-                <option value="50">50 par page</option>
-                <option value="100">100 par page</option>
-            </select>
-            <button
-                :disabled="clientStore.pagination.current_page <= 1"
-                class="btn-primary"
-                @click="changePage(clientStore.pagination.current_page - 1)"
-            >
-                Précédent
-            </button>
-            <span>Page {{ clientStore.pagination.current_page }} / {{ clientStore.pagination.last_page }}</span>
-            <button
-                :disabled="clientStore.pagination.current_page >= clientStore.pagination.last_page"
-                class="btn-primary"
-                @click="changePage(clientStore.pagination.current_page + 1)"
-            >
-                Suivant
-            </button>
-        </div>
-      </div>
-      <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4" aria-live="polite">
-        <p class="text-sm text-red-600">{{ clientStore.error }}</p>
+
+        <div class="flex items-center justify-end gap-4 p-4 border-t border-slate-200"></div>
       </div>
     </div>
-  </template>
+  </div>
+</template>
 
-  <script setup lang="ts">
-  import { ref, watch } from 'vue';
-  import { useClientStore } from '../../stores/clients';
-  import type { Client, Filters } from '../../stores/clients';
-  import { PlusIcon } from '@heroicons/vue/24/outline';
-  import ClientFilters from '../../components/clients/ClientFilters.vue';
-  import ClientTable from '../../components/clients/ClientTable.vue';
+<script setup lang="ts">
+import { ref, onMounted } from 'vue';
+import { useClientStore } from '../../stores/clients';
+import type { Filters } from '../../stores/clients';
+import { PlusIcon } from '@heroicons/vue/24/outline';
+import ClientFilters from '../../components/clients/ClientFilters.vue';
+import ClientTable from '../../components/clients/ClientTable.vue';
 
-  const clientStore = useClientStore();
-  const filters = ref<Filters>({
-    searchQuery: '',
-    statusFilter: '',
-    dateFilter: '',
-    contractDateFilter: '',
-    hourlyRateFilter: null,
-    currencyFilter: '',
-    cityFilter: '',
-    postalCodeFilter: '',
-    countryFilter: '',
-  });
-  const currentPage = ref(1);
-  const perPage = ref(10);
+const clientStore = useClientStore();
+const loading = ref(true);
+const currentFilters = ref<Filters>({
+  searchQuery: '',
+  statusFilter: '',
+  dateFilter: '',
+  contractDateFilter: '',
+  contractEndDateFilter: '',
+  hourlyRateFilter: null,
+  currencyFilter: '',
+  cityFilter: '',
+  houseNumberFilter: '',
+  additionalAddressFilter: '',
+  spontaneousFilter: undefined,
+  postalCodeFilter: '',
+  countryFilter: '',
+  typeFilter: '',
+});
+const currentPage = ref(1);
+const perPage = ref(10);
 
-  const handleFilterUpdate = (newFilters: Filters) => {
-    filters.value = newFilters;
-    currentPage.value = 1; // Réinitialiser à la première page lors d'un changement de filtre
-    clientStore.fetchClients(filters.value, currentPage.value, perPage.value);
-  };
+const fetchClients = async () => {
+  clientStore.fetchClients(currentFilters.value, currentPage.value, perPage.value);
+};
 
-  const changePage = (page: number) => {
-    currentPage.value = page;
-    clientStore.fetchClients(filters.value, currentPage.value, perPage.value);
-  };
+const handleFilterUpdate = (newFilters: Partial<Filters>) => {
+  currentPage.value = 1;
+  currentFilters.value = { ...currentFilters.value, ...newFilters };
+  fetchClients();
+};
 
-  // Charger les clients initialement
-  clientStore.fetchClients(filters.value, currentPage.value, perPage.value);
+const changePage = (page: number) => {
+  currentPage.value = page;
+  fetchClients();
+};
 
-  watch(
-    [filters, perPage],
-    () => {
-      handleFilterUpdate(filters.value);
-    },
-    { deep: true }
-  );
-
-  const deleteClient = async (client: Client) => {
-    if (client && confirm(`Êtes-vous sûr de vouloir supprimer le client "${client.name || 'Inconnu'}" ?`)) {
-      const success = await clientStore.deleteClient(client.id);
-      if (!success) {
-        alert('Échec de la suppression du client.');
-      }
-    }
-  };
-  </script>
-
-  <style scoped>
-  .card {
-    @apply bg-white shadow rounded-lg;
+const deleteClient = async (client: any) => {
+  if (confirm(`Êtes-vous sûr de vouloir supprimer le client "${client.name}" ?`)) {
+    await clientStore.deleteClient(client.id);
+    fetchClients();
   }
-  .card-header {
-    @apply px-6 py-4 border-b border-gray-200;
-  }
-  .btn-primary {
-    @apply inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed;
-  }
-  .form-select {
-    @apply px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
-  }
-  </style>
+};
 
+onMounted(async () => {
+  loading.value = true;
+  await fetchClients();
+  loading.value = false;
+});
+</script>
+
+<style scoped>
+.card {
+  @apply bg-white shadow rounded-lg;
+}
+
+.card-header {
+  @apply px-6 py-4 border-b border-gray-200;
+}
+
+.btn-primary {
+  @apply inline-flex items-center px-4 py-2 bg-primary-600 text-white rounded-lg hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 disabled:opacity-50 disabled:cursor-not-allowed;
+}
+
+.form-select {
+  @apply px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-primary-500;
+}
+</style>

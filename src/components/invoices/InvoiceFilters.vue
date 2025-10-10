@@ -1,404 +1,190 @@
 <template>
-  <div
-    class="relative p-1 flex flex-col gap-4 mt-0 dark:text-white"
-    @click="handleOutsideClick"
-  >
-    <!-- Ligne avec champ de recherche et boutons -->
-    <div class="flex flex-col sm:flex-row gap-2 items-end justify-end">
-      <!-- Conteneur des boutons à droite (avec champ de recherche) -->
-      <div class="flex items-start gap-2 z-50">
-        <div class="relative w-full sm:max-w-xs z-50">
-          <div class="relative">
-            <input
-              v-model="filters.search_query"
-              type="text"
-              placeholder="Numéro, client..."
-              class="pl-2 pr-3 py-0 form-input text-[10px]"
-              @input="debounceSearch"
-            />
-          </div>
-        </div>
-        <!-- Bouton Filtres -->
-        <button
+  <div class="relative">
+    <div class="flex flex-col sm:flex-row gap-2 items-center justify-end">
+      <div class="w-full sm:w-auto sm:max-w-xs relative">
+        <input 
+          v-model="searchQuery" 
+          type="text"
+          placeholder="Numéro, client..." 
+          class="form-input w-full pr-10"
+        />
+        <button 
+          v-if="searchQuery"
+          @click="searchQuery = ''"
+          class="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-400 hover:text-gray-600"
+        >
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button 
           ref="filterButton"
           @click.stop="toggleFilterPanel"
-          class="btn-secondary flex items-center text-[12px] px-0"
-          :class="{ 'bg-primary-600 text-white': isFilterPanelOpen }"
+          class="btn btn-secondary flex items-center gap-1.5"
+          :class="{ 'bg-blue-600 text-white hover:bg-blue-700': isFilterPanelOpen }"
         >
-        <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-            >
-                <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" />
-            </svg>
+          <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M12 3c...z" /></svg>
           Filtres
         </button>
-        <!-- Bouton Réinitialiser -->
-        <div class="mt-1 sm:mt-0">
-        <button
-          @click="resetFilters"
-          class="btn-secondary text-[12px] px-0"
-        >
-          Réinitialiser
-        </button>
-        </div>
+        <button @click="resetFilters" class="btn btn-secondary bg-gray-200 hover:bg-gray-300">Réinitialiser</button>
       </div>
     </div>
-    <!-- Panneau flottant des filtres -->
-    <div
-      ref="filterPanel"
-      v-if="isFilterPanelOpen"
-      class="absolute top-16 right-2 z-50 bg-white p-3 rounded-lg shadow-lg w-full max-w-md max-h-[60vh] overflow-y-auto"
-      :class="{
-        'opacity-0 scale-95': !isFilterPanelOpen,
-        'opacity-100 scale-100': isFilterPanelOpen,
-      }"
-      @click.stop
-      style="transition: opacity 0.4s ease-out, transform 0.4s ease-out"
+
+    <transition
+      enter-active-class="transition ease-out duration-200"
+      leave-active-class="transition ease-in duration-75"
     >
-      <div class="accordion divide-y divide-gray-200">
-        <!-- Sous-catégorie Statut -->
-        <div class="accordion-item">
-          <button
-            class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
-            :aria-expanded="activeAccordion === 'status'"
-            @click.stop="setActiveAccordion('status')"
-          >
-            Statut
-            <span
-              class="transition-transform duration-300"
-              :class="{ 'rotate-180': activeAccordion === 'status' }"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                />
-              </svg>
-            </span>
-          </button>
-          <div
-            class="accordion-content w-full overflow-hidden transition-[height] duration-300"
-            :class="{ hidden: activeAccordion !== 'status' }"
-          >
-            <div class="p-3">
-              <div class="grid grid-cols-1 gap-3">
-                <div>
-                  <label class="form-label text-[12px]">Statut</label>
-                  <select
-                    v-model="filters.status_filter"
-                    class="form-input text-[14px] py-2"
-                    @change="emitUpdate"
-                  >
-                    <option value="">Tous les statuts</option>
-                    <option value="draft">Brouillon</option>
-                    <option value="sent">Envoyée</option>
-                    <option value="paid">Payée</option>
-                    <option value="overdue">Échue</option>
-                  </select>
+      <div
+        v-if="isFilterPanelOpen"
+        ref="filterPanel"
+        class="absolute top-full mt-2 right-0 z-50 bg-white p-4 rounded-xl shadow-lg border w-full max-w-lg">
+        <div class="max-h-[60vh] overflow-y-auto pr-2">
+          <div class="accordion divide-y divide-gray-200">
+            <div class="accordion-item">
+              <button class="accordion-toggle" @click.stop="setActiveAccordion('status')">
+                <span>Statut</span>
+                <svg class="h-5 w-5" :class="{ 'rotate-180': activeAccordion === 'status' }" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M12 3c...z" /></svg>
+              </button>
+              <div v-show="activeAccordion === 'status'" class="accordion-content">
+                <select v-model="statusFilter" class="form-input mt-2">
+                  <option value="">Tous les statuts</option>
+                  <option value="draft">Brouillon</option>
+                  <option value="sent">Envoyée</option>
+                  <option value="paid">Payée</option>
+                  <option value="overdue">Échue</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="accordion-item">
+              <button class="accordion-toggle" @click.stop="setActiveAccordion('date')">
+                <span>Date</span>
+                <svg class="h-5 w-5" :class="{ 'rotate-180': activeAccordion === 'date' }" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path d="M12 3c...z" /></svg>
+              </button>
+              <div v-show="activeAccordion === 'date'" class="accordion-content">
+                <div class="grid grid-cols-2 gap-4 pt-2">
+                  <div>
+                    <label class="form-label">Date de début</label>
+                    <input v-model="dateFrom" type="date" class="form-input" />
+                  </div>
+                  <div>
+                    <label class="form-label">Date d'échéance</label>
+                    <input v-model="dueDate" type="date" class="form-input" />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-        <!-- Sous-catégorie Date -->
-        <div class="accordion-item">
-          <button
-            class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
-            :aria-expanded="activeAccordion === 'date'"
-            @click.stop="setActiveAccordion('date')"
-          >
-            Date
-            <span
-              class="transition-transform duration-300"
-              :class="{ 'rotate-180': activeAccordion === 'date' }"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                />
-              </svg>
-            </span>
-          </button>
-          <div
-            class="accordion-content w-full overflow-hidden transition-[height] duration-300"
-            :class="{ hidden: activeAccordion !== 'date' }"
-          >
-            <div class="p-3">
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label class="form-label text-[12px]">Date de début</label>
-                  <input
-                    v-model="filters.date_from"
-                    type="date"
-                    class="form-input text-[14px] py-2"
-                    @change="emitUpdate"
-                  />
-                </div>
-                <div>
-                  <label class="form-label text-[12px]">Date d'échéance</label>
-                  <input
-                    v-model="filters.due_date"
-                    type="date"
-                    class="form-input text-[14px] py-2"
-                    @change="emitUpdate"
-                  />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Sous-catégorie Client -->
-        <div class="accordion-item">
-          <button
-            class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
-            :aria-expanded="activeAccordion === 'client'"
-            @click.stop="setActiveAccordion('client')"
-          >
-            Client
-            <span
-              class="transition-transform duration-300"
-              :class="{ 'rotate-180': activeAccordion === 'client' }"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                />
-              </svg>
-            </span>
-          </button>
-          <div
-            class="accordion-content w-full overflow-hidden transition-[height] duration-300"
-            :class="{ hidden: activeAccordion !== 'client' }"
-          >
-            <div class="p-3">
-              <div class="grid grid-cols-1 gap-3">
-                <div>
-                  <label class="form-label text-[12px]">Client</label>
-                  <select
-                    v-model="filters.client_id"
-                    class="form-input text-[14px] py-2"
-                    @change="emitUpdate"
-                  >
-                    <option value="">Tous les clients</option>
-                    <option
-                      v-for="client in clients"
-                      :key="client.id"
-                      :value="client.id"
-                    >
-                      {{ client.name }}
-                    </option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <!-- Sous-catégorie Autres -->
-        <div class="accordion-item">
-          <button
-            class="accordion-toggle inline-flex items-center justify-between w-full px-3 py-2 text-[14px] font-medium text-gray-700 hover:text-gray-900"
-            :aria-expanded="activeAccordion === 'others'"
-            @click.stop="setActiveAccordion('others')"
-          >
-            Autres
-            <span
-              class="transition-transform duration-300"
-              :class="{ 'rotate-180': activeAccordion === 'others' }"
-            >
-              <svg
-                xmlns="http://www.w3.org/2000/svg"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke-width="1.5"
-                stroke="currentColor"
-                class="size-5"
-              >
-                <path
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  d="M19.5 8.25l-7.5 7.5-7.5-7.5"
-                />
-              </svg>
-            </span>
-          </button>
-          <div
-            class="accordion-content w-full overflow-hidden transition-[height] duration-300"
-            :class="{ hidden: activeAccordion !== 'others' }"
-          >
-            <div class="p-3">
-              <div class="grid grid-cols-1 gap-3">
-                <div v-if="isAdmin">
-                  <label class="form-label text-[12px]">Utilisateur</label>
-                  <select
-                    v-model="filters.user_id"
-                    class="form-input text-[14px] py-2"
-                    :disabled="!isAdmin"
-                    @change="emitUpdate"
-                  >
-                    <option value="">Tous les utilisateurs</option>
-                    <option
-                      v-for="user in users"
-                      :key="user.id"
-                      :value="user.id"
-                    >
-                      {{ user.first_name }} {{ user.last_name }}
-                    </option>
-                  </select>
+
+            <div class="accordion-item">
+              <button class="accordion-toggle" @click.stop="setActiveAccordion('client')">
+                <span>Client & Utilisateur</span>
+                <svg class="h-5 w-5" :class="{ 'rotate-180': activeAccordion === 'client' }" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3c...z" /></svg>
+              </button>
+              <div v-show="activeAccordion === 'client'" class="accordion-content">
+                <div class="space-y-4 pt-2">
+                  <div>
+                    <label class="form-label">Client</label>
+                    <select v-model="clientId" class="form-input">
+                      <option :value="null">Tous les clients</option>
+                      <option v-for="client in clients" :key="client.id" :value="client.id">{{ client.name }}</option>
+                    </select>
+                  </div>
+                  <div v-if="isAdmin">
+                    <label class="form-label">Utilisateur</label>
+                    <select v-model="userId" class="form-input">
+                      <option :value="null">Tous les utilisateurs</option>
+                      <option v-for="user in users" :key="user.id" :value="user.id">{{ user.first_name }} {{ user.last_name }}</option>
+                    </select>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </transition>
   </div>
 </template>
 
 <script setup lang="ts">
-import {
-  ref,
-  computed,
-  defineProps,
-  defineEmits,
-  onMounted,
-  onUnmounted,
-} from "vue";
-import { useAuthStore } from "../../stores/auth";
-import { debounce } from "lodash";
+import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
+import { useAuthStore } from '../../stores/auth';
+import { debounce } from 'lodash';
 
 const props = defineProps<{
-  filters: {
-    search_query?: string;
-    status_filter?: string;
-    period_filter?: string;
-    client_id?: number | null;
-    date_from?: string | null;
-    due_date?: string | null;
-    user_id?: number | null;
-  };
   clients: { id: number; name: string }[];
   users: { id: number; first_name: string; last_name: string }[];
 }>();
-const emit = defineEmits(["update-filters"]);
-const filters = ref({ ...props.filters });
+
+const emit = defineEmits(['update-filters']);
 const authStore = useAuthStore();
-const isAdmin = computed(() => authStore.getUserRoles.includes("admin"));
+
+// Refs locales pour chaque filtre
+const searchQuery = ref('');
+const statusFilter = ref('');
+const clientId = ref<number | null>(null);
+const dateFrom = ref('');
+const dueDate = ref('');
+const userId = ref<number | null>(null);
+
 const isFilterPanelOpen = ref(false);
 const activeAccordion = ref<string | null>(null);
 const filterButton = ref<HTMLElement | null>(null);
 const filterPanel = ref<HTMLElement | null>(null);
 
-onMounted(() => {
-  const handleResize = () => {};
-  window.addEventListener("resize", handleResize);
-  document.addEventListener("click", handleDocumentClick);
-});
+const isAdmin = computed(() => authStore.user?.roles?.includes('admin'));
 
-onUnmounted(() => {
-  document.removeEventListener("click", handleDocumentClick);
-});
+const applyFilters = () => {
+  const filters = {
+    search_query: searchQuery.value || undefined,
+    status_filter: statusFilter.value || undefined,
+    client_id: clientId.value || undefined,
+    date_from: dateFrom.value || undefined,
+    due_date: dueDate.value || undefined,
+    user_id: isAdmin.value && userId.value ? userId.value : undefined,
+  };
+  emit('update-filters', filters);
+};
 
-const toggleFilterPanel = () => {
-  isFilterPanelOpen.value = !isFilterPanelOpen.value;
-  if (!isFilterPanelOpen.value) {
+const resetFilters = () => {
+  searchQuery.value = '';
+  statusFilter.value = '';
+  clientId.value = null;
+  dateFrom.value = '';
+  dueDate.value = '';
+  userId.value = null;
+  applyFilters();
+};
+
+const toggleFilterPanel = () => { isFilterPanelOpen.value = !isFilterPanelOpen.value; };
+const setActiveAccordion = (key: string) => { activeAccordion.value = activeAccordion.value === key ? null : key; };
+const closeFilterPanel = () => {
+  if (isFilterPanelOpen.value) {
+    isFilterPanelOpen.value = false;
     activeAccordion.value = null;
   }
 };
 
-const setActiveAccordion = (key: string) => {
-  activeAccordion.value = activeAccordion.value === key ? null : key;
-};
-
-const closeFilterPanel = () => {
-  if (isFilterPanelOpen.value) {
-    toggleFilterPanel();
-  }
-};
-
-const handleOutsideClick = (event: MouseEvent) => {
-  const filterContainer = (event.target as HTMLElement).closest(".relative");
-  const isFilterButtonClick = filterButton.value?.contains(
-    event.target as Node
-  );
+const closeOnClickOutside = (event: MouseEvent) => {
   if (
     isFilterPanelOpen.value &&
-    !filterContainer?.contains(event.target as Node) &&
-    !isFilterButtonClick
+    filterButton.value && !filterButton.value.contains(event.target as Node) &&
+    filterPanel.value && !filterPanel.value.contains(event.target as Node)
   ) {
-    toggleFilterPanel();
+    isFilterPanelOpen.value = false;
   }
 };
 
-const handleDocumentClick = (event: MouseEvent) => {
-  if (
-    filterPanel.value &&
-    !filterPanel.value.contains(event.target as Node) &&
-    !filterButton.value?.contains(event.target as Node)
-  ) {
-    closeFilterPanel();
-  }
-};
+onMounted(() => document.addEventListener('click', closeOnClickOutside));
+onUnmounted(() => document.removeEventListener('click', closeOnClickOutside));
 
-const debounceSearch = debounce(() => {
-  emit("update-filters", filters.value);
-}, 300);
+watch(
+  [searchQuery, statusFilter, clientId, dateFrom, dueDate, userId],
+  debounce(applyFilters, 500)
+);
 
-const emitUpdate = () => {
-  emit("update-filters", filters.value);
-};
-
-const resetFilters = () => {
-  filters.value = {
-    search_query: undefined,
-    status_filter: undefined,
-    period_filter: undefined,
-    client_id: null,
-    date_from: null,
-    due_date: null,
-    user_id: null,
-  };
-  if (isFilterPanelOpen.value) {
-    toggleFilterPanel();
-  }
-  emit("update-filters", filters.value);
-};
-
-// Expose methods to parent components
-defineExpose({
-  toggleFilterPanel,
-  closeFilterPanel,
-});
+defineExpose({ closeFilterPanel });
 </script>
 
 <style scoped>

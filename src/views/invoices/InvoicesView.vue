@@ -1,47 +1,83 @@
 <template>
-  <div class="space-y-6 p-2 sm:p-3">
-    <InvoiceList
-      :invoices="invoices.data"
-      :loading="invoiceStore.loading"
-      :clients="clientStore.clients"
-      :users="userStore.users"
-      :filters="filters"
-      :current-page="invoiceStore.currentPage"
-      :last-page="invoices.meta.last_page"
-      :total="invoices.meta.total"
-      @download-pdf="downloadPDF"
-      @delete-invoice="deleteInvoice"
-      @update-page="updatePage"
-      @update-filters="updateFilters"
-    />
+  <div class="space-y-6 p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+    <div v-if="loading" class="text-center py-20">
+      </div>
+    <div v-else>
+      <InvoiceList 
+        :invoices="invoices.data" 
+        :total="invoices.meta.total"
+        :last-page="invoices.meta.last_page"
+        :current-page="invoiceStore.currentPage"
+        :clients="clientStore.clients" 
+        :users="userStore.users" 
+        :loading="invoiceStore.loading"
+        :filters="currentFilters"
+        @update-filters="applyFilters"
+        @update-page="updatePage"
+        @delete-invoice="deleteInvoice"
+        @download-pdf="downloadPDF"
+      />
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useInvoiceStore } from '../../stores/invoices'
-import { useClientStore } from '../../stores/clients'
-import { useUserStore } from '../../stores/users'
-import type { Invoice } from '../../stores/invoices'
+import { ref, computed, onMounted } from 'vue';
+import { useInvoiceStore } from '../../stores/invoices';
+import { useClientStore } from '../../stores/clients';
+import { useUserStore } from '../../stores/users';
 import { useToastStore } from '../../stores/toast';
-import InvoiceList from '../../components/invoices/InvoiceList.vue'
+import InvoiceList from '../../components/invoices/InvoiceList.vue';
+import type { Invoice } from '../../stores/invoices';
 
-const invoiceStore = useInvoiceStore()
-const clientStore = useClientStore()
-const userStore = useUserStore()
+const invoiceStore = useInvoiceStore();
+const clientStore = useClientStore();
+const userStore = useUserStore();
 const toastStore = useToastStore();
 
-const filters = ref({
-  search_query: '' as string | undefined,
-  status_filter: '' as string | undefined,
-  period_filter: '' as string | undefined,
-  client_id: null as number | null,
-  date_from: null as string | null,
-  due_date: null as string | null,
-  user_id: null as number | null
-})
+const loading = ref(true);
+const currentFilters = ref<{
+  search_query?: string;
+  status_filter?: string;
+  period_filter?: string;
+  client_id?: number | null;
+  date_from?: string | null;
+  due_date?: string | null;
+  user_id?: number | null;
+}>({
+  search_query: undefined,
+  status_filter: undefined,
+  period_filter: undefined,
+  client_id: null,
+  date_from: null,
+  due_date: null,
+  user_id: null,
+});
 
-const invoices = computed(() => invoiceStore.invoices)
+const invoices = computed(() => invoiceStore.invoices);
+
+const applyFilters = (newFilters: {
+  search_query?: string;
+  status_filter?: string;
+  period_filter?: string;
+  client_id?: number | null;
+  date_from?: string | null;
+  due_date?: string | null;
+  user_id?: number | null;
+}) => {
+  currentFilters.value = newFilters;
+  invoiceStore.currentPage = 1;
+  fetchInvoices();
+};
+
+const updatePage = (page: number) => {
+  invoiceStore.currentPage = page;
+  fetchInvoices();
+};
+
+const fetchInvoices = async () => {
+  await invoiceStore.fetchInvoices(currentFilters.value);
+};
 
 const downloadPDF = async (invoiceId: number) => {
   const pdfBlob = await invoiceStore.generatePDF(invoiceId)
@@ -63,28 +99,14 @@ const deleteInvoice = async (invoice: Invoice) => {
   }
 }
 
-const updatePage = (page: number) => {
-  invoiceStore.currentPage = page
-  fetchInvoices()
-}
-
-const updateFilters = (newFilters: Partial<typeof filters.value>) => {
-  filters.value = { ...filters.value, ...newFilters }
-  invoiceStore.currentPage = 1
-  fetchInvoices()
-}
-
-const fetchInvoices = async () => {
-  await invoiceStore.fetchInvoices(filters.value)
-}
-
-watch(filters, () => {
-  invoiceStore.currentPage = 1
-  fetchInvoices()
-}, { deep: true })
 
 onMounted(async () => {
-  await Promise.all([clientStore.fetchClients(), userStore.fetchUsers()])
-  await fetchInvoices()
-})
+  loading.value = true;
+  await Promise.all([
+    clientStore.fetchClients(), 
+    userStore.fetchUsers(),
+    fetchInvoices()
+  ]);
+  loading.value = false;
+});
 </script>

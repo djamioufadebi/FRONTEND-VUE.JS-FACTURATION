@@ -550,31 +550,37 @@ export const useInvoiceStore = defineStore('invoices', () => {
     }
   }
 
-  const markAsSent = async (id: number): Promise<boolean> => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await updateInvoice(id, { status: 'sent' })
-      if (response) return true
-      throw new Error('Échec de la mise à jour du statut')
-    } catch (err: any) {
-      error.value = err.message || 'Erreur lors de la mise à jour du statut'
-      return false
+ const markAsSent = async (id: number): Promise<boolean> => {
+    try {
+        loading.value = true
+        error.value = null
+        const response = await api.put(`/invoices/${id}/mark-as-sent`)
+        if (response.data.success) {
+            await fetchInvoices();
+            return true;
+        }
+        throw new Error('Échec de la mise à jour du statut');
+    } catch (err: any) {
+        error.value = err.message || 'Erreur lors de la mise à jour du statut'
+        return false
     } finally {
       loading.value = false
     }
   }
 
-  const markAsPaid = async (id: number): Promise<boolean> => {
-    try {
-      loading.value = true
-      error.value = null
-      const response = await updateInvoice(id, { status: 'paid' })
-      if (response) return true
-      throw new Error('Échec de la mise à jour du statut')
-    } catch (err: any) {
-      error.value = err.message || 'Erreur lors de la mise à jour du statut'
-      return false
+ const markAsPaid = async (id: number): Promise<boolean> => {
+    try {
+        loading.value = true
+        error.value = null
+        const response = await api.put(`/invoices/${id}/mark-as-paid`)
+        if (response.data.success) {
+            await fetchInvoices();
+            return true;
+        }
+        throw new Error('Échec de la mise à jour du statut');
+    } catch (err: any) {
+        error.value = err.message || 'Erreur lors de la mise à jour du statut';
+        return false;
     } finally {
       loading.value = false
     }
