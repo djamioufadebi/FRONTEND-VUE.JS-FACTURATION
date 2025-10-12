@@ -149,6 +149,35 @@
               />
               <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.weekly_working_hours }}</p>
             </div>
+
+            <!-- FDT automatique Oui/Non -->
+             <div>
+              <label class="block text-sm font-medium text-gray-700 dark:text-white">FDT Automatique</label>
+              <div class="mt-2 flex space-x-6">
+                <label class="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    v-model="editForm.auto_timesheet"
+                    value="true"
+                    class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
+                    aria-label="Statut actif"
+                  />
+                  <span class="text-sm text-gray-700 dark:text-white">Oui</span>
+                </label>
+                <label class="flex items-center space-x-2">
+                  <input
+                    type="radio"
+                    v-model="editForm.auto_timesheet"
+                    value="false"
+                    class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
+                    aria-label="Statut inactif"
+                  />
+                  <span class="text-sm text-gray-700 dark:text-white">Non</span>
+                </label>
+              </div>
+              <p v-if="errors.auto_timesheet" id="auto_timesheet-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.auto_timesheet }}</p>
+            </div>
+
             <div v-if="!editForm.spontaneous">
               <label for="contract_start_date" class="block text-sm font-medium text-gray-700 dark:text-white">Date début contrat *</label>
               <input
@@ -262,9 +291,7 @@
         </div>
       </form>
 
-      <!-- Mode affichage -->
       <div v-else class="space-y-6">
-        <!-- Section Informations Générales -->
         <div class="border-b border-gray-200 dark:border-gray-600 pb-6">
           <h2 class="text-lg font-semibold text-gray-900 mb-4 dark:text-white">Informations Générales</h2>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -290,7 +317,6 @@
           </dl>
         </div>
 
-        <!-- Section Coordonnées -->
         <div class="border-b border-gray-200 dark:border-gray-600 pb-6">
           <h2 class="text-lg font-semibold text-gray-900 mb-4 dark:text-white">Coordonnées</h2>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -305,7 +331,6 @@
           </dl>
         </div>
 
-        <!-- Section Détails du Contrat -->
         <div class="border-b border-gray-200 dark:border-gray-600 pb-6">
           <h2 class="text-lg font-semibold text-gray-900 mb-4 dark:text-white">Détails du Contrat</h2>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -319,6 +344,13 @@
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Heures hebdomadaires</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ client.weekly_working_hours || 'N/A' }}</dd>
             </div>
+             <div>
+              <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">FDT automatique</dt>
+              <dd class="mt-1 text-sm text-gray-900 dark:text-white">
+                <span v-if="client.auto_timesheet">Oui</span>
+                <span v-else>Non</span>
+              </dd>
+            </div>
             <div>
               <dt class="text-sm font-medium text-gray-500 dark:text-gray-400">Date début contrat</dt>
               <dd class="mt-1 text-sm text-gray-900 dark:text-white">{{ client.contract_start_date ? formatDate(client.contract_start_date) : 'N/A' }}</dd>
@@ -326,7 +358,6 @@
           </dl>
         </div>
 
-        <!-- Section Adresse -->
         <div class="border-b border-gray-200 dark:border-gray-600 pb-6">
           <h2 class="text-lg font-semibold text-gray-900 mb-4 dark:text-white">Adresse</h2>
           <dl class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -362,8 +393,10 @@ import { ref, watch } from 'vue';
 import { formatDate } from '../../utils/date';
 import type { Client } from '../../types/client';
 import { useToastStore } from '../../stores/toast';
+import { useClientStore } from '../../stores/clients';
 
 const toastStore = useToastStore();
+const clientStore = useClientStore();
 
 const props = defineProps<{
   client: Client;

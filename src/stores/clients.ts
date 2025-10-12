@@ -112,6 +112,7 @@ export const useClientStore = defineStore('clients', () => {
           house_number: client.house_number,
           additional_address: client.additional_address,
           spontaneous: client.spontaneous || false,
+          auto_timesheet: client.auto_timesheet ?? false,
           created_at: client.created_at || new Date().toISOString(),
           updated_at: client.updated_at || new Date().toISOString(),
           invoices_count: client.invoices_count ?? 0,
@@ -148,6 +149,7 @@ export const useClientStore = defineStore('clients', () => {
           address: clientData.address,
           user_id: clientData.user_id,
           spontaneous: clientData.spontaneous ?? false,
+          auto_timesheet: clientData.auto_timesheet ?? false,
           user: clientData.user,
           hourly_rate: clientData.hourly_rate,
           weekly_working_hours: clientData.weekly_working_hours ?? 0,
@@ -267,6 +269,30 @@ export const useClientStore = defineStore('clients', () => {
     }
   }
 
+    const toggleAutomaticTimesheet = async (clientId: number, currentValue: boolean) => {
+        try {
+            const client = clients.value.find(c => c.id === clientId);
+            if (client) {
+                client.auto_timesheet = !currentValue;
+            }
+
+            await api.put(`/clients/${clientId}/toggle-auto-timesheet`, {
+                auto_timesheet: !currentValue,
+            });
+
+            return true; 
+        } catch (err: any) {
+            error.value = err.response?.data?.message || 'Erreur lors de la mise à jour du statut.';
+            const client = clients.value.find(c => c.id === clientId);
+            if (client) {
+                client.auto_timesheet = currentValue;
+            }
+            return false; 
+        }
+    };
+
+ 
+
   return {
     clients,
     currentClient,
@@ -282,5 +308,6 @@ export const useClientStore = defineStore('clients', () => {
     updateClient,
     deleteClient,
     computeClientStats,
+    toggleAutomaticTimesheet,
   };
 });

@@ -33,6 +33,9 @@
             <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden lg:table-cell">
             H/hebdo
             </th>
+            <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden lg:table-cell">
+             FDT Auto
+            </th>
             <th class="px-1 py-1 text-right text-[12px] font-sm text-blue-500 uppercase tracking-wide">
             Actions
             </th>
@@ -74,6 +77,12 @@
           <td class="px-1 py-1 whitespace-nowrap lg:table-cell hidden">
             <div class="text-[12px] text-gray-500 text-right">{{ client.weekly_working_hours}}</div>
           </td>
+          <td class="td hidden lg:table-cell text-center">
+             <ToggleSwitch 
+                :model-value="client.auto_timesheet" 
+                @update:model-value="toggleAutoTimesheet(client)"
+             />
+          </td>
           <td class="px-1 py-1 whitespace-nowrap text-right">
             <DropdownButton
               button-text="Actions"
@@ -95,12 +104,23 @@
 import { UsersIcon } from '@heroicons/vue/24/outline';
 import type { Client } from '../../stores/clients';
 import DropdownButton from '../../components/ui/DropdownButton.vue';
-
+import ToggleSwitch from '../../components/ui/ToggleSwitch.vue';
+import { useClientStore } from '../../stores/clients';
+import { useToastStore } from '../../stores/toast';
 defineProps<{
   filteredClients: Client[];
   loading: boolean;
   error: string | null;
 }>();
+
+const toastStore = useToastStore();
+const clientStore = useClientStore();
+
+//personnaliser le message de toast, en fonction de la valeur de auto_timesheet
+const toggleAutoTimesheet = (client: Client) => {
+  clientStore.toggleAutomaticTimesheet(client.id, client.auto_timesheet);
+  toastStore.showToast(client.auto_timesheet ? 'Feuille de temps automatique activée' : 'Feuille de temps automatique desactivée');
+};
 
 defineEmits(['delete']);
 </script>
