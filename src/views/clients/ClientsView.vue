@@ -69,10 +69,10 @@ const handleFilterUpdate = (newFilters: Partial<Filters>) => {
   fetchClients();
 };
 
-const changePage = (page: number) => {
-  currentPage.value = page;
-  fetchClients();
-};
+// const changePage = (page: number) => {
+//   currentPage.value = page;
+//   fetchClients();
+// };
 
 const deleteClient = async (client: any) => {
   if (confirm(`Êtes-vous sûr de vouloir supprimer le client "${client.name}" ?`)) {

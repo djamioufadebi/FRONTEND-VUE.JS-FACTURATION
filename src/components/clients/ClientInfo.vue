@@ -393,10 +393,10 @@ import { ref, watch } from 'vue';
 import { formatDate } from '../../utils/date';
 import type { Client } from '../../types/client';
 import { useToastStore } from '../../stores/toast';
-import { useClientStore } from '../../stores/clients';
+// import { useClientStore } from '../../stores/clients';
 
 const toastStore = useToastStore();
-const clientStore = useClientStore();
+// const clientStore = useClientStore();
 
 const props = defineProps<{
   client: Client;

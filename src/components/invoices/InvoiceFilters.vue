@@ -112,7 +112,8 @@ import { ref, watch, computed, onMounted, onUnmounted } from 'vue';
 import { useAuthStore } from '../../stores/auth';
 import { debounce } from 'lodash';
 
-const props = defineProps<{
+//const props =
+ defineProps<{
   clients: { id: number; name: string }[];
   users: { id: number; first_name: string; last_name: string }[];
 }>();
