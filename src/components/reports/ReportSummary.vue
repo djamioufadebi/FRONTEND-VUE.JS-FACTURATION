@@ -138,7 +138,7 @@
               <div
                 class="h-10 w-10 bg-green-100 rounded-full flex items-center justify-center"
               >
-                <PiggyBankIcon class="h-5 w-5 text-green-600" />
+                <SlashIcon class="h-5 w-5 text-green-600" />
               </div>
             </div>
           </div>
@@ -237,6 +237,7 @@ import {
   CheckCircleIcon,
   CalculatorIcon,
   BanknotesIcon,
+  SlashIcon,
 } from "@heroicons/vue/24/outline";
 
 interface ReportData {

@@ -1,6 +1,3 @@
-AutomaticInvoiceModal.vue
-
-
 <template>
   <TransitionRoot as="template" :show="true">
     <Dialog as="div" class="relative z-50" @close="$emit('close')">

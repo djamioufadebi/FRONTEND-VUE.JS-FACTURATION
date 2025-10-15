@@ -150,7 +150,7 @@
                   class="client-column p-1 sm:p-2 border-r border-gray-200 dark:border-gray-500"
                 >
                   <span class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">
-                    {{ timesheet.client.name || 'Inconnu' }} (N°: {{ timesheet.id }})
+                    {{ timesheet.client.name || 'Inconnu' }} 
                   </span>
                 </div>
                 <div
