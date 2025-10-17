@@ -35,6 +35,8 @@ export interface TimesheetEntry {
   end_time?: string
 }
 
+
+
 export interface Timesheet {
   id: number
   user_id: number
@@ -98,10 +100,12 @@ spontaneous?: boolean
 
 
 export const useInvoiceStore = defineStore('invoices', () => {
-  const invoices = ref<{ data: Invoice[]; meta: { total: number; last_page: number }; links?: any }>({
-    data: [],
-    meta: { total: 0, last_page: 1 },
-  })
+
+
+  const invoices = ref<{ data: Invoice[]; meta: { total: number; last_page: number }; links?: any }>({
+    data: [],
+    meta: { total: 0, last_page: 1 },
+  })
   const currentInvoice = ref<Invoice | null>(null)
   
   // **NOUVEAU** : State pour les feuilles de temps de prévisualisation
@@ -158,7 +162,6 @@ export const useInvoiceStore = defineStore('invoices', () => {
         .reduce((sum, inv) => sum + (inv.total_ttc || 0), 0)
     );
 
-
     // **NOUVELLE ACTION** : Pour charger les timesheets dans le modal
     const fetchTimesheetsForInvoicePreview = async (filters: { client_id: number; date_from: string; date_to: string }) => {
         try {
@@ -181,10 +184,7 @@ export const useInvoiceStore = defineStore('invoices', () => {
         }
     };
 
-
-    // ... (les autres actions comme fetchInvoices, fetchInvoice etc., restent les mêmes)
-
-      const fetchInvoices = async (filters: {
+  const fetchInvoices = async (filters: {
     search_query?: string | null
     status_filter?: string | null
     customFilter?: { startDate: string; endDate: string } | null
@@ -192,15 +192,17 @@ export const useInvoiceStore = defineStore('invoices', () => {
     currency?: string | null
     client?: string | null
     client_id?: number | null
-    date_from?: string | null
-    date_to?: string | null
-    due_date?: string | null
-    page?: number
-    period_filter?: string | null
-  } = {}) => {
-    try {
-      loading.value = true
-      error.value = null
+    date_from?: string | null
+    date_to?: string | null
+    due_date?: string | null
+    page?: number
+    period_filter?: string | null
+    
+    
+  } = {}) => {
+    try {
+      loading.value = true
+      error.value = null
 
       const validFilters = Object.fromEntries(
         Object.entries(filters).filter(([_, value]) => value !== null && value !== ''),

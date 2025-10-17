@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
+import { startOfWeek, endOfWeek, startOfMonth, endOfMonth, format } from 'date-fns'
 
-export type FilterBy = 'month' | 'last-month' | 'last-3-months' | 'last-6-months' | 'last-12-months' | 'year' | 'last-year' | 'week' | 'last-week' | 'custom'
+// On ajoute 'all' pour pouvoir tout afficher
+export type FilterBy = 'all' | 'week' | 'month' | 'custom'
 export type Currency = 'CAD' | 'USD' | 'XOF'
 
 export const useFilterStore = defineStore('filters', {
@@ -8,32 +10,59 @@ export const useFilterStore = defineStore('filters', {
     filterBy: 'month' as FilterBy,
     client: '' as string,
     currency: 'CAD' as Currency,
-    customFilter: { startDate: '', endDate: '' } as { startDate: string; endDate: string },
-    last3Months: { startDate: '', endDate: '' } as { startDate: string; endDate: string },
-    last6Months: { startDate: '', endDate: '' } as { startDate: string; endDate: string },
-    last12Months: { startDate: '', endDate: '' } as { startDate: string; endDate: string },
+    customStartDate: '',
+    customEndDate: '',
   }),
+  getters: {
+    /**
+     * Calcule et retourne la plage de dates en fonction du filtre sélectionné.
+     * C'est la source de vérité unique pour les dates.
+     */
+    dateRange(state): { startDate?: string; endDate?: string } {
+      const now = new Date();
+      switch (state.filterBy) {
+        case 'week':
+          return {
+            startDate: format(startOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+            endDate: format(endOfWeek(now, { weekStartsOn: 1 }), 'yyyy-MM-dd'),
+          };
+        case 'month':
+          return {
+            startDate: format(startOfMonth(now), 'yyyy-MM-dd'),
+            endDate: format(endOfMonth(now), 'yyyy-MM-dd'),
+          };
+        case 'custom':
+          return {
+            startDate: state.customStartDate || undefined,
+            endDate: state.customEndDate || undefined,
+          };
+        case 'all':
+        default:
+          // Ne retourne aucune date pour ne pas filtrer
+          return { startDate: undefined, endDate: undefined };
+      }
+    },
+  },
   actions: {
     setFilterBy(value: FilterBy) {
-      this.filterBy = value
+      this.filterBy = value;
     },
     setClient(value: string) {
-      this.client = value
+      this.client = value;
     },
     setCurrency(value: Currency) {
-      this.currency = value
+      this.currency = value;
     },
-    setCustomFilter(value: { startDate: string; endDate: string }) {
-      this.customFilter = value
+    setCustomDateRange(dates: { startDate: string; endDate: string }) {
+      this.customStartDate = dates.startDate;
+      this.customEndDate = dates.endDate;
     },
-    setLast3Months(value: { startDate: string; endDate: string }) {
-      this.last3Months = value
-    },
-    setLast6Months(value: { startDate: string; endDate: string }) {
-      this.last6Months = value
-    },
-    setLast12Months(value: { startDate: string; endDate: string }) {
-      this.last12Months = value
-    },
+    reset() {
+        this.filterBy = 'month';
+        this.client = '';
+        this.currency = 'CAD';
+        this.customStartDate = '';
+        this.customEndDate = '';
+    }
   },
 })

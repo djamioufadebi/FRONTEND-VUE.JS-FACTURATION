@@ -102,7 +102,6 @@ export interface Client {
 }
 
 export const useTimesheetStore = defineStore('timesheets', () => {
-  // State
   const timesheets = ref<Timesheet[]>([]);
   const currentWeek = ref(new Date());
   const loading = ref(false);

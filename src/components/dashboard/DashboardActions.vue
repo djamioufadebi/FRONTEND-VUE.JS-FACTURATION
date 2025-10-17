@@ -2,107 +2,63 @@
   <div class="container mx-auto p-2" ref="componentContainer">
     <div class="flex flex-wrap gap-6">
       <div class="w-full lg:w-auto sm:w-auto md:w-auto xl:w-auto">
-        <div class="relative">
-          <select
-            id="filter-by"
-            v-model="filterBy"
-            class="w-full lg:w-48 rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white"
-            aria-label="Filtrer par mois ou semaine"
-            @change="handleFilterByChange"
-          >
+        <div class="relative" ref="filterByContainer">
+          <select id="filter-by" v-model="filterStore.filterBy" class="form-select rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 w-full sm:w-48 lg:w-64 py-3"
+            aria-label="Filtrer par période">
+            <option value="all">Tout</option>
             <option value="week">Semaine en cours</option>
             <option value="month">Mois en cours</option>
             <option value="custom">Personnalisé</option>
           </select>
-          <div
-            v-if="filterBy === 'custom'"
-            class="absolute z-50 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 transition-all duration-300 ease-in-out"
-            :style="{ top: '100%', left: '50%', width: '24rem', minHeight: '12rem' }"
-            ref="customFilterContainer"
-            @click.stop
-          >
-            <div class="space-y-4">
-              <div class="border-b border-gray-200">
-                <transition
-                  enter-active-class="transition-all duration-300 ease-out"
-                  enter-from-class="transform opacity-0 scale-95"
-                  enter-to-class="transform opacity-100 scale-100"
-                  leave-active-class="transition-all duration-200 ease-in"
-                  leave-to-class="transform opacity-0 scale-95"
-                >
-                  <div v-if="accordionOpen" class="p-4">
-                    <div class="grid grid-cols-2 gap-4">
-                      <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de début</label>
-                        <input
-                          v-model="customStartDate"
-                          type="date"
-                          class="w-full mt-1 p-2 border rounded-md mb-2"
-                          @change="handleCustomFilterChange"
-                        />
-                      </div>
-                      <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">Date de fin</label>
-                        <input
-                          v-model="customEndDate"
-                          type="date"
-                          class="w-full mt-1 p-2 border rounded-md mb-2"
-                          @change="handleCustomFilterChange"
-                        />
-                      </div>
-                    </div>
-                    <div class="flex justify-end mt-2 space-x-2">
-                      <button
-                        @click="resetCustomFilters"
-                        class="px-4 py-2 text-sm text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300"
-                      >
-                        Réinitialiser
-                      </button>
-                      <button
-                        @click="closeAccordion"
-                        class="px-4 py-2 text-sm text-white bg-red-500 rounded-md hover:bg-red-600"
-                      >
-                        Fermer
-                      </button>
-                    </div>
-                  </div>
-                </transition>
+          <div v-if="filterStore.filterBy === 'custom'"
+            class="absolute z-50 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 w-80 lg:w-96"
+            ref="customFilterPanel">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="form-label">Date de début</label>
+                <input v-model="filterStore.customStartDate" type="date" class="form-input" />
+              </div>
+              <div>
+                <label class="form-label">Date de fin</label>
+                <input v-model="filterStore.customEndDate" type="date" class="form-input" />
               </div>
             </div>
+            <div class="flex justify-end mt-2 space-x-2">
+            <button @click="resetCustomFilters"
+              class="px-4 py-2 text-sm text-gray-700 bg-gray-200 rounded-md hover:bg-gray-300">
+              Réinitialiser
+            </button>
+            <button @click="closeCustomFilter" class="px-4 py-2 text-sm text-white bg-red-500 rounded-md hover:bg-red-600">
+              Fermer
+            </button>
+          </div>
           </div>
         </div>
       </div>
+
       <div class="w-full lg:w-auto sm:w-auto md:w-auto xl:w-auto">
-        <select
-          id="client"
-          v-model="client"
+        <select id="client" v-model="filterStore.client"
           class="w-full lg:w-64 rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white"
-          aria-label="Sélectionner un client"
-          @change="handleClientChange"
-        >
+          aria-label="Sélectionner un client">
           <option value="">Tous les clients</option>
           <option v-for="client in clients" :key="client.id" :value="client.id.toString()">
             {{ client.name }}
           </option>
         </select>
       </div>
+
       <div class="w-full lg:w-auto sm:w-auto md:w-auto xl:w-auto">
-        <select
-          id="currency"
-          v-model="currency"
+        <select id="currency" v-model="filterStore.currency"
           class="w-full lg:w-48 rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white"
-          aria-label="Sélectionner une devise"
-          @change="handleCurrencyChange"
-        >
+          aria-label="Sélectionner une devise">
           <option value="CAD">CAD</option>
           <option value="USD">USD</option>
           <option value="XOF">XOF</option>
         </select>
       </div>
-      <button
-        @click="downloadSummary"
-        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg"
-      >
+      
+      <button @click="$emit('download-summary')"
+        class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold hover:from-blue-600 hover:to-indigo-700 transition focus:outline-none focus:ring-2 focus:ring-blue-300 shadow-lg">
         Télécharger ce résumé
       </button>
     </div>
@@ -110,202 +66,67 @@
 </template>
 
 <script setup lang="ts">
-import { defineProps, ref, watch, onMounted, onUnmounted } from "vue";
+import { defineProps, ref, onMounted, onUnmounted, defineEmits } from "vue";
 import { Client } from "../../types";
 import { useFilterStore } from "../../stores/filters";
 import { useToastStore } from "../../stores/toast";
-import { api } from "../../services/api";
 
+// Les props ne contiennent plus les filtres, juste la liste des clients
 defineProps<{
   clients: Client[];
 }>();
 
+// L'emit sert uniquement pour le téléchargement
+defineEmits(['download-summary']);
+
 const filterStore = useFilterStore();
 const toastStore = useToastStore();
-const filterBy = ref(filterStore.filterBy);
-const client = ref(filterStore.client?.toString() || "");
-const currency = ref(filterStore.currency);
-const customStartDate = ref(filterStore.customFilter.startDate);
-const customEndDate = ref(filterStore.customFilter.endDate);
-const customFilterContainer = ref<HTMLElement | null>(null);
+const customFilterPanel = ref<HTMLElement | null>(null);
 const componentContainer = ref<HTMLElement | null>(null);
-const accordionOpen = ref(false);
-
-const emit = defineEmits(["filterByChanged", "clientChanged", "currencyChanged"]);
-
-// Synchronisation bidirectionnelle avec le store
-watch(filterBy, (newValue) => {
-  filterStore.setFilterBy(newValue);
-  emit("filterByChanged", newValue);
-  if (newValue !== "custom") {
-    customStartDate.value = "";
-    customEndDate.value = "";
-    filterStore.setCustomFilter({ startDate: "", endDate: "" });
-    accordionOpen.value = false;
-  } else {
-    accordionOpen.value = true; // Ouvre l'accordéon par défaut pour "custom"
-    if (!customStartDate.value && !customEndDate.value) {
-      const now = new Date();
-      customStartDate.value = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split("T")[0];
-      customEndDate.value = now.toISOString().split("T")[0];
-      filterStore.setCustomFilter({ startDate: customStartDate.value, endDate: customEndDate.value });
-    }
-  }
-});
-
-watch(client, (newValue) => {
-  filterStore.setClient(newValue);
-  emit("clientChanged", newValue);
-});
-
-watch(currency, (newValue) => {
-  filterStore.setCurrency(newValue);
-  emit("currencyChanged", newValue);
-});
-
-watch(
-  () => filterStore.customFilter,
-  (newValue) => {
-    customStartDate.value = newValue.startDate;
-    customEndDate.value = newValue.endDate;
-  },
-  { deep: true }
-);
-
-watch(
-  () => filterStore.last3Months,
-  (newValue) => {
-    customStartDate.value = newValue.startDate;
-    customEndDate.value = newValue.endDate;
-  },
-  { deep: true }
-);
-
-watch(
-  () => filterStore.last6Months,
-  (newValue) => {
-    customStartDate.value = newValue.startDate;
-    customEndDate.value = newValue.endDate;
-  },
-  { deep: true }
-);
-
-watch(
-  () => filterStore.last12Months,
-  (newValue) => {
-    customStartDate.value = newValue.startDate;
-    customEndDate.value = newValue.endDate;
-  },
-  { deep: true }
-);
-
-const handleFilterByChange = () => {
-  emit("filterByChanged", filterBy.value);
-};
-
-const handleCustomFilterChange = () => {
-  const start = customStartDate.value ? new Date(customStartDate.value) : null;
-  const end = customEndDate.value ? new Date(customEndDate.value) : null;
-  if (start && end && start > end) {
-    toastStore.showToast("La date de début doit être antérieure à la date de fin.", "error");
-    return;
-  }
-  filterStore.setCustomFilter({ startDate: customStartDate.value, endDate: customEndDate.value });
-  emit("filterByChanged", "custom");
-};
-
-const handleClientChange = () => {
-  emit("clientChanged", client.value);
-};
-
-const handleCurrencyChange = () => {
-  emit("currencyChanged", currency.value);
-};
+const filterByContainer = ref<HTMLElement | null>(null);
 
 const resetCustomFilters = () => {
-  customStartDate.value = "";
-  customEndDate.value = "";
-  filterStore.setCustomFilter({ startDate: "", endDate: "" });
-  handleCustomFilterChange();
+  // On utilise l'action du store pour réinitialiser les dates
+  filterStore.setCustomDateRange({ startDate: "", endDate: "" });
 };
 
-const closeAccordion = () => {
-  accordionOpen.value = false;
-  filterBy.value = "month"; // Revenir à une option par défaut
+const closeCustomFilter = () => {
+  // Si on ferme le panneau personnalisé, on revient au filtre par défaut 'mois'
+  filterStore.setFilterBy("month");
 };
 
-// Fermer l'accordéon en cliquant en dehors
+// Fermer le panneau des dates personnalisées en cliquant en dehors
 const handleClickOutside = (event: MouseEvent) => {
-  if (customFilterContainer.value && !customFilterContainer.value.contains(event.target as Node) && componentContainer.value && !componentContainer.value.contains(event.target as Node)) {
-    accordionOpen.value = false;
-    if (filterBy.value === "custom") {
-      filterBy.value = "month"; // Revenir à une option par défaut
-    }
-  }
-};
-
-const downloadSummary = async () => {
-  try {
-    const params: {
-      filter_by: string;
-      client: string;
-      currency: string;
-      start_date?: string;
-      end_date?: string;
-    } = {
-      filter_by: filterBy.value,
-      client: client.value,
-      currency: currency.value,
-    };
-    if (filterBy.value === "custom") {
-      params.start_date = customStartDate.value;
-      params.end_date = customEndDate.value;
-    }
-    const response = await api.get('/dashboard/summary', {
-      params,
-      responseType: 'blob',
-    });
-
-    const blob = new Blob([response.data], { type: 'application/pdf' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.setAttribute('download', `dashboard_summary_${new Date().toISOString().slice(0, 10)}.pdf`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    window.URL.revokeObjectURL(url);
-    toastStore.showToast('Résumé téléchargé avec succès', 'success');
-  } catch (error) {
-    console.error('Erreur:', error);
-    toastStore.showToast('Erreur lors du téléchargement du résumé', 'error');
+  if (
+    filterStore.filterBy === 'custom' &&
+    filterByContainer.value &&
+    !filterByContainer.value.contains(event.target as Node)
+  ) {
+    closeCustomFilter();
   }
 };
 
 onMounted(() => {
-  document.addEventListener("click", handleClickOutside);
+  document.addEventListener("click", handleClickOutside, true);
 });
 
 onUnmounted(() => {
-  document.removeEventListener("click", handleClickOutside);
+  document.removeEventListener("click", handleClickOutside, true);
 });
 </script>
 
 <style scoped>
-.custom-filter-container {
-  position: absolute;
-  z-index: 100;
-  background: white;
-  border: 1px solid #e5e7eb;
+.form-input {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #d1d5db;
   border-radius: 0.375rem;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-  padding: 0.75rem;
-  width: 24rem;
-  min-height: 12rem;
 }
-
-.grid-cols-2 > div {
-  display: flex;
-  flex-direction: column;
+.form-label {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #374151;
 }
 </style>

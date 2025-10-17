@@ -210,6 +210,84 @@
 
 <script setup lang="ts">
 import { defineProps, ref, computed, watch } from "vue";
+
+defineProps<{
+  totalHoursThisWeek: number;
+  totalBillableHoursThisWeek: number;
+  totalAmountThisWeek: number;
+  totalRevenue: number;
+  totalExpenses: number;
+  profit: number;
+  totalTaxes: number;
+  totalRevenueWithoutTax: number;
+  totalClients: number;
+  TOTAL_TAX_RATE: number;
+  profitAfterTaxes: number;
+  margin: number;
+  tps: number;
+  tvq: number;
+  formatCurrency: (amount: number) => string;
+}>();
+
+type CardType = "summary" | "financial";
+const isCollapsed = ref<Record<CardType, boolean>>({
+  summary: false,
+  financial: false,
+});
+const isMinimized = ref<Record<CardType, boolean>>({
+  summary: false,
+  financial: false,
+});
+const cardOrder = ref<CardType[]>(["summary", "financial"]);
+
+const visibleCards = computed(() =>
+  cardOrder.value.filter((card) => !isCollapsed.value[card])
+);
+
+const toggleCollapse = (card: CardType) => {
+  isCollapsed.value[card] = !isCollapsed.value[card];
+};
+
+const toggleMinimize = (card: CardType) => {
+  isMinimized.value[card] = !isMinimized.value[card];
+};
+
+const draggedCard = ref<CardType | null>(null);
+const onDragStart = (event: DragEvent, card: CardType) => {
+  draggedCard.value = card;
+  event.dataTransfer?.setData("text/plain", card);
+};
+
+const onDrop = (event: DragEvent, targetCard: CardType) => {
+  event.preventDefault();
+  if (draggedCard.value && draggedCard.value !== targetCard) {
+    const draggedIndex = cardOrder.value.indexOf(draggedCard.value);
+    const targetIndex = cardOrder.value.indexOf(targetCard);
+    if (draggedIndex !== -1 && targetIndex !== -1) {
+      const newOrder = [...cardOrder.value];
+      newOrder.splice(draggedIndex, 1);
+      newOrder.splice(targetIndex, 0, draggedCard.value);
+      cardOrder.value = newOrder;
+    }
+  }
+  draggedCard.value = null;
+};
+
+watch(
+  visibleCards,
+  (newVisibleCards) => {
+    if (newVisibleCards.length === 0) {
+      window.dispatchEvent(new Event("allCardsCollapsed-summary"));
+    } else {
+      window.dispatchEvent(new Event("someCardsVisible-summary"));
+    }
+  },
+  { immediate: true }
+);
+</script>
+
+<!-- <script setup lang="ts">
+import { defineProps, ref, computed, watch } from "vue";
 import { useFilterStore } from "../../stores/filters";
 import { useInvoiceStore } from "../../stores/invoices";
 import { useExpenseStore } from "../../stores/expenses";
@@ -317,7 +395,7 @@ watch(
   },
   { immediate: true, deep: true }
 );
-</script>
+</script> -->
 
 <style scoped>
 .card {
