@@ -69,7 +69,6 @@
 import { defineProps, ref, onMounted, onUnmounted, defineEmits } from "vue";
 import { Client } from "../../types";
 import { useFilterStore } from "../../stores/filters";
-import { useToastStore } from "../../stores/toast";
 
 // Les props ne contiennent plus les filtres, juste la liste des clients
 defineProps<{
@@ -80,7 +79,6 @@ defineProps<{
 defineEmits(['download-summary']);
 
 const filterStore = useFilterStore();
-const toastStore = useToastStore();
 const customFilterPanel = ref<HTMLElement | null>(null);
 const componentContainer = ref<HTMLElement | null>(null);
 const filterByContainer = ref<HTMLElement | null>(null);
