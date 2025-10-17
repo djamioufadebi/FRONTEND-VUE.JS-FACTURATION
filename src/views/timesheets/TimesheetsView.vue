@@ -13,12 +13,10 @@
         <h3 class="text-lg font-medium text-gray-900 dark:text-white">
           Feuilles de temps
         </h3>
-
         <div v-if="showMonthlyInvoiceButton && selectedClientId">
           <button
             @click="openInvoiceModal"
-            class="btn-primary bg-blue-600 hover:bg-blue-700"
-          >
+            class="btn-primary bg-blue-600 hover:bg-blue-700">
             Facturer le mois
           </button>
         </div>
@@ -91,7 +89,9 @@
           <p class="mt-2 text-lg text-gray-900 dark:text-white">
             {{ !selectedClientId ? 'Choisissez un client ou créer feuille de temps' : 'Aucune feuille de temps' }}
           </p>
-          <button
+          <!-- si auto_timesheet du client est true on n'affiche pas le bouton -->
+           <button
+            v-if="selectedClient && !selectedClient.auto_timesheet"
             @click="navigateToCreate"
             class="mt-4 px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-md shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-150 ease-in-out"
             aria-label="Créer une feuille de temps"
@@ -446,6 +446,10 @@ const recalculateTotalHours = (timesheet: MappedTimesheet): number => {
     )
     .reduce((sum: number, entry: TimesheetEntry) => sum + (Number(entry.hours) || 0), 0)
 }
+
+const selectedClient = computed(() => {
+  return clientStore.clients.find(client => client.id === selectedClientId.value)
+})
 
 
 const weeklyTotalHours = computed(() => {
