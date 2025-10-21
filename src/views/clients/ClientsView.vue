@@ -16,13 +16,10 @@
         <div class="p-4 sm:p-6 border-t border-slate-200">
           <ClientFilters @update-filters="handleFilterUpdate" />
         </div>
-
-        <ClientTable
-          :filtered-clients="clientStore.clients"
-          :loading="clientStore.loading"
-          :error="clientStore.error"
-          @delete="deleteClient"
-        />
+        <div class="mb-10">
+          <ClientTable :filtered-clients="clientStore.clients" :loading="clientStore.loading" :error="clientStore.error"
+            @delete="deleteClient" />
+        </div>
 
         <div class="flex items-center justify-end gap-4 p-4 border-t border-slate-200"></div>
       </div>
@@ -69,10 +66,6 @@ const handleFilterUpdate = (newFilters: Partial<Filters>) => {
   fetchClients();
 };
 
-// const changePage = (page: number) => {
-//   currentPage.value = page;
-//   fetchClients();
-// };
 
 const deleteClient = async (client: any) => {
   if (confirm(`Êtes-vous sûr de vouloir supprimer le client "${client.name}" ?`)) {

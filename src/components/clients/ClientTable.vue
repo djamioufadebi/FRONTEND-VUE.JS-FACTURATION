@@ -1,5 +1,5 @@
 <template>
-  <div v-if="loading" class="card-body flex items-center justify-center py-2">
+  <div v-if="loading" class="card-body flex items-center justify-center py-2 mb-8">
     <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-600"></div>
     <span class="ml-1 text-[10px] text-gray-600">Chargement...</span>
   </div>
@@ -16,7 +16,6 @@
   <div v-else class="card-body dark:text-white dark:bg-gray-500">
     <table class="min-w-full divide-y divide-gray-100 bg-white rounded-lg shadow-sm dark:text-white dark:hover:text-gray-300 dark:bg-gray-500">
       <thead class="bg-gray-50">
-
         <tr>
             <th class="px-1 py-1 text-left text-[12px] font-sm text-blue-500 uppercase tracking-wide hidden sm:table-cell">
             Nom
@@ -78,10 +77,16 @@
             <div class="text-[12px] text-gray-500 text-right">{{ client.weekly_working_hours}}</div>
           </td>
           <td class="td hidden lg:table-cell text-center">
+            
+            <div v-if="!client.spontaneous">
              <ToggleSwitch 
                 :model-value="client.auto_timesheet" 
                 @update:model-value="toggleAutoTimesheet(client)"
              />
+            </div>
+            <div v-else>
+              <span class="text-[12px] text-gray-500 text-right">--</span>
+            </div>
           </td>
           <td class="px-1 py-1 whitespace-nowrap text-right">
             <DropdownButton

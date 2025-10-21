@@ -108,7 +108,7 @@
         <h2 class="text-lg font-semibold text-gray-900 mb-2 dark:text-white">Détails du Contrat</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
-            <label class="block text-sm font-medium text-gray-700 dark:text-white">Type</label>
+            <label class="block text-sm font-medium text-gray-700 dark:text-white">Spontané</label>
             <div class="mt-2 flex space-x-6">
               <label class="flex items-center space-x-2">
                 <input
@@ -118,7 +118,7 @@
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
                   aria-label="Type client spontané"
                 />
-                <span class="text-sm text-gray-700 dark:text-white">Spontané</span>
+                <span class="text-sm text-gray-700 dark:text-white">Oui</span>
               </label>
               <label class="flex items-center space-x-2">
                 <input
@@ -128,7 +128,7 @@
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
                   aria-label="Type client non spontané"
                 />
-                <span class="text-sm text-gray-700 dark:text-white">Non spontané</span>
+                <span class="text-sm text-gray-700 dark:text-white">Non</span>
               </label>
             </div>
             <p v-if="errors.spontaneous" id="spontaneous-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.spontaneous }}</p>
@@ -449,8 +449,6 @@ const validateForm = () => {
   return Object.keys(errors.value).length === 0;
 };
 
-
-
 // Gestion de la soumission du formulaire
 const handleSubmit = async () => {
   if (!validateForm()) return;
@@ -533,4 +531,5 @@ onMounted(async () => {
   }
   await Promise.all([fetchUsers(), fetchClient()]);
 });
+
 </script>
