@@ -68,7 +68,7 @@
       <span
         v-for="filter in filterStore.activeFilters"
         :key="filter.key"
-        class="flex items-center gap-2 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full"
+        class="flex items-center gap-2 bg-blue-500 text-white text-xs font-semibold px-3 py-1.5 rounded-full"
       >
         <span>
           <span class="font-bold">{{ filter.label }}:</span> {{ filter.value }}
