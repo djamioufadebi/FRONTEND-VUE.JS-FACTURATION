@@ -1,6 +1,6 @@
 <template>
   <div class="container mx-auto p-2" ref="componentContainer">
-    <div class="flex flex-wrap gap-6">
+    <div class="flex flex-wrap items-center gap-6">
       <div class="w-full lg:w-auto sm:w-auto md:w-auto xl:w-auto">
         <div class="relative" ref="filterByContainer">
           <select id="filter-by" v-model="filterStore.filterBy" class="form-select rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 w-full sm:w-48 lg:w-64 py-3"
@@ -10,7 +10,7 @@
             <option value="month">Mois en cours</option>
             <option value="custom">Personnalisé</option>
           </select>
-          <div v-if="filterStore.filterBy === 'custom'"
+          <div v-if="isCustomPanelOpen"
             class="absolute z-50 mt-2 bg-white border border-gray-200 rounded-lg shadow-lg p-4 w-80 lg:w-96"
             ref="customFilterPanel">
             <div class="grid grid-cols-2 gap-4">
@@ -62,47 +62,82 @@
         Télécharger ce résumé
       </button>
     </div>
+    
+    <div v-if="filterStore.activeFilters.length > 0" class="mt-4 flex flex-wrap items-center gap-2">
+      <span class="text-sm font-semibold text-gray-600">Filtres actifs:</span>
+      <span
+        v-for="filter in filterStore.activeFilters"
+        :key="filter.key"
+        class="flex items-center gap-2 bg-blue-600 text-white text-xs font-semibold px-3 py-1.5 rounded-full"
+      >
+        <span>
+          <span class="font-bold">{{ filter.label }}:</span> {{ filter.value }}
+        </span>
+        <button 
+          @click="filterStore.removeFilter(filter.key)" 
+          class="text-white hover:text-white focus:outline-none"
+          :aria-label="`Supprimer le filtre ${filter.label}`"
+        >
+          <i class="fas fa-times-circle"></i>
+        </button>
+      </span>
+      
+      <button 
+        @click="filterStore.reset()" 
+        class="text-sm text-red-500 hover:text-red-700 hover:underline font-semibold ml-2"
+        title="Réinitialiser tous les filtres"
+      >
+        Effacer
+      </button>
+    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { defineProps, ref, onMounted, onUnmounted, defineEmits } from "vue";
+import { defineProps, ref, onMounted, onUnmounted, defineEmits, watch } from "vue";
 import { Client } from "../../types";
 import { useFilterStore } from "../../stores/filters";
 
-// Les props ne contiennent plus les filtres, juste la liste des clients
 defineProps<{
   clients: Client[];
 }>();
 
-// L'emit sert uniquement pour le téléchargement
 defineEmits(['download-summary']);
 
 const filterStore = useFilterStore();
 const customFilterPanel = ref<HTMLElement | null>(null);
-const componentContainer = ref<HTMLElement | null>(null);
 const filterByContainer = ref<HTMLElement | null>(null);
 
+// NOUVEAU : État local pour gérer la visibilité du panneau de dates
+const isCustomPanelOpen = ref(false);
+
 const resetCustomFilters = () => {
-  // On utilise l'action du store pour réinitialiser les dates
   filterStore.setCustomDateRange({ startDate: "", endDate: "" });
 };
 
 const closeCustomFilter = () => {
-  // Si on ferme le panneau personnalisé, on revient au filtre par défaut 'mois'
-  filterStore.setFilterBy("month");
+  isCustomPanelOpen.value = false;
 };
-
-// Fermer le panneau des dates personnalisées en cliquant en dehors
 const handleClickOutside = (event: MouseEvent) => {
   if (
-    filterStore.filterBy === 'custom' &&
+    isCustomPanelOpen.value && // On vérifie si le panneau est ouvert
     filterByContainer.value &&
     !filterByContainer.value.contains(event.target as Node)
   ) {
-    closeCustomFilter();
+    isCustomPanelOpen.value = false; // On ferme le panneau
   }
 };
+
+// NOUVEAU : Un watcher pour synchroniser l'ouverture/fermeture du panneau
+// avec la sélection dans le menu déroulant.
+watch(() => filterStore.filterBy, (newFilterBy) => {
+  if (newFilterBy === 'custom') {
+    isCustomPanelOpen.value = true;
+  } else {
+    isCustomPanelOpen.value = false;
+  }
+});
 
 onMounted(() => {
   document.addEventListener("click", handleClickOutside, true);
