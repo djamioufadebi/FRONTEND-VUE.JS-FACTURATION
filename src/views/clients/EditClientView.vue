@@ -5,105 +5,79 @@
     </div>
 
     <form @submit.prevent="handleSubmit" class="space-y-4 dark:bg-gray-700 dark:text-white">
-      <!-- Section Informations Générales -->
       <div class="border-b border-gray-200 pb-3 dark:border-gray-600">
         <h2 class="text-lg font-semibold text-gray-900 mb-2 dark:text-white">Informations Générales</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label for="name" class="block text-sm font-medium text-gray-700 dark:text-white">Nom *</label>
-            <input
-              id="name"
-              v-model="form.name"
-              type="text"
+            <input id="name" v-model="form.name" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.name }"
-              aria-label="Nom du client"
-              :aria-describedby="errors.name ? 'name-error' : undefined"
-              required
-            />
-            <p v-if="errors.name" id="name-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.name }}</p>
+              :class="{ 'border-red-500': errors.name }" aria-label="Nom du client"
+              :aria-describedby="errors.name ? 'name-error' : undefined" />
+            <p v-if="errors.name" id="name-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.name }}
+            </p>
           </div>
           <div>
             <label class="block text-sm font-medium text-gray-700 dark:text-white">Statut</label>
             <div class="mt-2 flex space-x-6">
               <label class="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  v-model="form.status"
-                  value="active"
+                <input type="radio" v-model="form.status" value="active"
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
-                  aria-label="Statut actif"
-                />
+                  aria-label="Statut actif" />
                 <span class="text-sm text-gray-700 dark:text-white">Actif</span>
               </label>
               <label class="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  v-model="form.status"
-                  value="inactive"
+                <input type="radio" v-model="form.status" value="inactive"
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
-                  aria-label="Statut inactif"
-                />
+                  aria-label="Statut inactif" />
                 <span class="text-sm text-gray-700 dark:text-white">Inactif</span>
               </label>
             </div>
-            <p v-if="errors.status" id="status-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.status }}</p>
+            <p v-if="errors.status" id="status-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.status }}</p>
           </div>
           <div v-if="isAdmin">
-            <label for="user_id" class="block text-sm font-medium text-gray-700 dark:text-white">Utilisateur associé</label>
-            <select
-              id="user_id"
-              v-model="form.user_id"
+            <label for="user_id" class="block text-sm font-medium text-gray-700 dark:text-white">Utilisateur
+              associé</label>
+            <select id="user_id" v-model="form.user_id"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.user_id }"
-              aria-label="Utilisateur associé au client"
-              :aria-describedby="errors.user_id ? 'user_id-error' : undefined"
-            >
+              :class="{ 'border-red-500': errors.user_id }" aria-label="Utilisateur associé au client"
+              :aria-describedby="errors.user_id ? 'user_id-error' : undefined">
               <option value="">Sélectionner un utilisateur</option>
               <option v-for="user in users" :key="user.id" :value="user.id">
                 {{ user.name }}
               </option>
             </select>
-            <p v-if="errors.user_id" id="user_id-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.user_id }}</p>
+            <p v-if="errors.user_id" id="user_id-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.user_id }}</p>
           </div>
         </div>
       </div>
 
-      <!-- Section Coordonnées -->
       <div class="border-b border-gray-200 pb-3 dark:border-gray-600">
         <h2 class="text-lg font-semibold text-gray-900 mb-2 dark:text-white">Coordonnées</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-white">Téléphone</label>
-            <input
-              id="phone"
-              v-model="form.phone"
-              type="tel"
+            <input id="phone" v-model="form.phone" type="tel"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.phone }"
-              aria-label="Téléphone du client"
-              :aria-describedby="errors.phone ? 'phone-error' : undefined"
-            />
-            <p v-if="errors.phone" id="phone-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.phone }}</p>
+              :class="{ 'border-red-500': errors.phone }" aria-label="Téléphone du client"
+              :aria-describedby="errors.phone ? 'phone-error' : undefined" />
+            <p v-if="errors.phone" id="phone-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.phone
+              }}</p>
           </div>
           <div>
             <label for="email" class="block text-sm font-medium text-gray-700 dark:text-white">Email *</label>
-            <input
-              id="email"
-              v-model="form.email"
-              type="email"
+            <input id="email" v-model="form.email" type="email"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.email }"
-              aria-label="Email du client"
-              :aria-describedby="errors.email ? 'email-error' : undefined"
-              required
-            />
-            <p v-if="errors.email" id="email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.email }}</p>
+              :class="{ 'border-red-500': errors.email }" aria-label="Email du client"
+              :aria-describedby="errors.email ? 'email-error' : undefined" />
+            <p v-if="errors.email" id="email-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.email
+              }}</p>
           </div>
         </div>
       </div>
 
-      <!-- Section Détails du Contrat -->
       <div class="border-b border-gray-200 pb-3 dark:border-gray-600">
         <h2 class="text-lg font-semibold text-gray-900 mb-2 dark:text-white">Détails du Contrat</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -111,169 +85,123 @@
             <label class="block text-sm font-medium text-gray-700 dark:text-white">Spontané</label>
             <div class="mt-2 flex space-x-6">
               <label class="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  v-model="form.spontaneous"
-                  :value="true"
+                <input type="radio" v-model="form.spontaneous" :value="true"
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
-                  aria-label="Type client spontané"
-                />
+                  aria-label="Type client spontané" />
                 <span class="text-sm text-gray-700 dark:text-white">Oui</span>
               </label>
               <label class="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  v-model="form.spontaneous"
-                  :value="false"
+                <input type="radio" v-model="form.spontaneous" :value="false"
                   class="h-5 w-5 text-primary-600 border-2 border-gray-300 focus:ring-2 focus:ring-primary-500 transition-all duration-200"
-                  aria-label="Type client non spontané"
-                />
+                  aria-label="Type client non spontané" />
                 <span class="text-sm text-gray-700 dark:text-white">Non</span>
               </label>
             </div>
-            <p v-if="errors.spontaneous" id="spontaneous-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.spontaneous }}</p>
+            <p v-if="errors.spontaneous" id="spontaneous-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.spontaneous }}</p>
           </div>
           <div v-if="!form.spontaneous">
-            <label for="hourly_rate" class="block text-sm font-medium text-gray-700 dark:text-white">Taux horaire *</label>
-            <input
-              id="hourly_rate"
-              v-model.number="form.hourly_rate"
-              type="number"
-              step="0.01"
-              min="0"
+            <label for="hourly_rate" class="block text-sm font-medium text-gray-700 dark:text-white">Taux horaire
+              *</label>
+            <input id="hourly_rate" v-model.number="form.hourly_rate" type="number" step="0.01" min="0"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.hourly_rate }"
-              aria-label="Taux horaire du client"
-              :aria-describedby="errors.hourly_rate ? 'hourly_rate-error' : undefined"
-              required
-            />
-            <p v-if="errors.hourly_rate" id="hourly_rate-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.hourly_rate }}</p>
+              :class="{ 'border-red-500': errors.hourly_rate }" aria-label="Taux horaire du client"
+              :aria-describedby="errors.hourly_rate ? 'hourly_rate-error' : undefined" />
+            <p v-if="errors.hourly_rate" id="hourly_rate-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.hourly_rate }}</p>
           </div>
           <div v-if="!form.spontaneous">
-            <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700 dark:text-white">Heures hebdomadaires *</label>
-            <input
-              id="weekly_working_hours"
-              v-model.number="form.weekly_working_hours"
-              type="number"
-              min="0"
-              max="168"
+            <label for="weekly_working_hours" class="block text-sm font-medium text-gray-700 dark:text-white">Heures
+              hebdomadaires *</label>
+            <input id="weekly_working_hours" v-model.number="form.weekly_working_hours" type="number" min="0" max="168"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.weekly_working_hours }"
-              aria-label="Horaires hebdomadaires"
-              :aria-describedby="errors.weekly_working_hours ? 'weekly_working_hours-error' : undefined"
-              required
-            />
-            <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.weekly_working_hours }}</p>
+              :class="{ 'border-red-500': errors.weekly_working_hours }" aria-label="Horaires hebdomadaires"
+              :aria-describedby="errors.weekly_working_hours ? 'weekly_working_hours-error' : undefined" />
+            <p v-if="errors.weekly_working_hours" id="weekly_working_hours-error"
+              class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.weekly_working_hours }}</p>
           </div>
           <div v-if="!form.spontaneous">
-            <label for="contract_start_date" class="block text-sm font-medium text-gray-700 dark:text-white">Date début contrat *</label>
-            <input
-              id="contract_start_date"
-              v-model="form.contract_start_date"
-              type="date"
+            <label for="contract_start_date" class="block text-sm font-medium text-gray-700 dark:text-white">Date début
+              contrat *</label>
+            <input id="contract_start_date" v-model="form.contract_start_date" type="date"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.contract_start_date }"
-              aria-label="Date de début de contrat"
-              :aria-describedby="errors.contract_start_date ? 'contract_start_date-error' : undefined"
-              required
-            />
-            <p v-if="errors.contract_start_date" id="contract_start_date-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.contract_start_date }}</p>
+              :class="{ 'border-red-500': errors.contract_start_date }" aria-label="Date de début de contrat"
+              :aria-describedby="errors.contract_start_date ? 'contract_start_date-error' : undefined" />
+            <p v-if="errors.contract_start_date" id="contract_start_date-error"
+              class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.contract_start_date }}</p>
           </div>
         </div>
       </div>
 
-      <!-- Section Adresse -->
       <div class="border-b border-gray-200 pb-3 dark:border-gray-600">
         <h2 class="text-lg font-semibold text-gray-900 mb-2 dark:text-white">Adresse</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div>
             <label for="address" class="block text-sm font-medium text-gray-700 dark:text-white">Adresse</label>
-            <input
-              id="address"
-              v-model="form.address"
-              type="text"
+            <input id="address" v-model="form.address" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.address }"
-              aria-label="Adresse du client"
-              :aria-describedby="errors.address ? 'address-error' : undefined"
-            />
-            <p v-if="errors.address" id="address-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.address }}</p>
+              :class="{ 'border-red-500': errors.address }" aria-label="Adresse du client"
+              :aria-describedby="errors.address ? 'address-error' : undefined" />
+            <p v-if="errors.address" id="address-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.address }}</p>
           </div>
           <div>
-            <label for="house_number" class="block text-sm font-medium text-gray-700 dark:text-white">Numéro de maison</label>
-            <input
-              id="house_number"
-              v-model="form.house_number"
-              type="text"
+            <label for="house_number" class="block text-sm font-medium text-gray-700 dark:text-white">Numéro de
+              maison</label>
+            <input id="house_number" v-model="form.house_number" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.house_number }"
-              aria-label="Numéro de maison"
-              :aria-describedby="errors.house_number ? 'house_number-error' : undefined"
-            />
-            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Entrez le numéro de maison ou complément d'adresse</p>
-            <p v-if="errors.house_number" id="house_number-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.house_number }}</p>
+              :class="{ 'border-red-500': errors.house_number }" aria-label="Numéro de maison"
+              :aria-describedby="errors.house_number ? 'house_number-error' : undefined" />
+            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">Entrez le numéro de maison ou complément d'adresse
+            </p>
+            <p v-if="errors.house_number" id="house_number-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.house_number }}</p>
           </div>
           <div>
             <label for="city" class="block text-sm font-medium text-gray-700 dark:text-white">Ville</label>
-            <input
-              id="city"
-              v-model="form.city"
-              type="text"
+            <input id="city" v-model="form.city" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.city }"
-              aria-label="Ville du client"
-              :aria-describedby="errors.city ? 'city-error' : undefined"
-            />
-            <p v-if="errors.city" id="city-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.city }}</p>
+              :class="{ 'border-red-500': errors.city }" aria-label="Ville du client"
+              :aria-describedby="errors.city ? 'city-error' : undefined" />
+            <p v-if="errors.city" id="city-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.city }}
+            </p>
           </div>
           <div>
             <label for="postal_code" class="block text-sm font-medium text-gray-700 dark:text-white">Code postal</label>
-            <input
-              id="postal_code"
-              v-model="form.postal_code"
-              type="text"
+            <input id="postal_code" v-model="form.postal_code" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.postal_code }"
-              aria-label="Code postal du client"
-              :aria-describedby="errors.postal_code ? 'postal_code-error' : undefined"
-            />
-            <p v-if="errors.postal_code" id="postal_code-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.postal_code }}</p>
+              :class="{ 'border-red-500': errors.postal_code }" aria-label="Code postal du client"
+              :aria-describedby="errors.postal_code ? 'postal_code-error' : undefined" />
+            <p v-if="errors.postal_code" id="postal_code-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.postal_code }}</p>
           </div>
           <div>
             <label for="country" class="block text-sm font-medium text-gray-700 dark:text-white">Pays</label>
-            <input
-              id="country"
-              v-model="form.country"
-              type="text"
+            <input id="country" v-model="form.country" type="text"
               class="mt-2 block w-full rounded-lg border-2 border-gray-200 shadow-lg focus:border-primary-600 focus:ring-2 focus:ring-primary-200 transition-all duration-200 py-3 sm:text-sm bg-white dark:bg-gray-600 dark:text-white"
-              :class="{ 'border-red-500': errors.country }"
-              aria-label="Pays du client"
-              :aria-describedby="errors.country ? 'country-error' : undefined"
-            />
-            <p v-if="errors.country" id="country-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{ errors.country }}</p>
+              :class="{ 'border-red-500': errors.country }" aria-label="Pays du client"
+              :aria-describedby="errors.country ? 'country-error' : undefined" />
+            <p v-if="errors.country" id="country-error" class="mt-1 text-sm text-red-600 dark:text-red-400">{{
+              errors.country }}</p>
           </div>
         </div>
       </div>
 
-      <!-- Message d'erreur global -->
-      <div v-if="clientStore.error" class="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-900 dark:border-red-700" aria-live="polite">
+      <div v-if="clientStore.error"
+        class="bg-red-50 border border-red-200 rounded-lg p-4 dark:bg-red-900 dark:border-red-700" aria-live="polite">
         <p class="text-sm text-red-600 dark:text-red-400">{{ clientStore.error }}</p>
       </div>
 
-      <!-- Boutons d'action -->
       <div class="flex items-center justify-end space-x-4 pt-4">
-        <router-link
-          to="/clients"
-          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500"
-        >
+        <router-link to="/clients"
+          class="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-200 hover:bg-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-500 dark:bg-gray-600 dark:text-white dark:hover:bg-gray-500">
           Annuler
         </router-link>
-        <button
-          type="submit"
+        <button type="submit"
           :disabled="loading || !form.name || !form.email || (!form.spontaneous && (form.hourly_rate === null || form.weekly_working_hours === null || form.contract_start_date === null))"
-          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          <svg v-if="loading" class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          class="px-4 py-2 text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed">
+          <svg v-if="loading" class="animate-spin h-5 w-5 mr-2" xmlns="http://www.w3.org/2000/svg" fill="none"
+            viewBox="0 0 24 24">
             <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
             <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
           </svg>
@@ -293,7 +221,7 @@ import { useUserStore } from '../../stores/users';
 import { useToastStore } from '../../stores/toast';
 import type { Client } from '../../types/client';
 
-// Initialisation des stores et router
+
 const router = useRouter();
 const route = useRoute();
 const clientStore = useClientStore();
@@ -301,7 +229,6 @@ const authStore = useAuthStore();
 const userStore = useUserStore();
 const toastStore = useToastStore();
 
-// État du formulaire
 const form = ref<Partial<Client>>({
   name: '',
   email: '',
@@ -320,7 +247,6 @@ const form = ref<Partial<Client>>({
   weekly_working_hours: null,
 });
 
-// Stocker les valeurs originales des champs de contrat
 const originalContractDetails = ref<{
   hourly_rate: number | null;
   weekly_working_hours: number | null;
@@ -331,12 +257,9 @@ const originalContractDetails = ref<{
   contract_start_date: null,
 });
 
-// Gestion des erreurs et état de chargement
 const errors = ref<{ [key: string]: string }>({});
 const users = ref<{ id: number; name: string }[]>([]);
 const loading = ref(false);
-
-// Vérification si l'utilisateur est admin
 const isAdmin = computed(() => {
   if (!authStore.isInitialized) return false;
   return authStore.getUserRoles.includes('admin');
@@ -432,14 +355,31 @@ const validateForm = () => {
   if (typeof form.value.spontaneous !== 'boolean') {
     errors.value.spontaneous = 'Le type de client doit être spécifié';
   }
+
+  if (form.value.spontaneous === false) {
+    if (form.value.hourly_rate === null || form.value.hourly_rate === undefined || form.value.hourly_rate < 0) {
+      errors.value.hourly_rate = 'Le taux horaire est requis pour un client non spontané et doit être positif.';
+    }
+    if (form.value.weekly_working_hours === null || form.value.weekly_working_hours === undefined || form.value.weekly_working_hours < 0 || form.value.weekly_working_hours > 168) {
+      errors.value.weekly_working_hours = 'Les heures hebdomadaires sont requises pour un client non spontané (0-168).';
+    }
+    if (!form.value.contract_start_date) {
+      errors.value.contract_start_date = 'La date de début de contrat est requise pour un client non spontané.';
+    } 
+    else if (!isValidDate(form.value.contract_start_date)) {
+      errors.value.contract_start_date = 'La date de début du contrat doit être valide.';
+    }
+  }
+
+  // ... autres validations ...
   if (!form.value.spontaneous) {
-    if (form.value.hourly_rate === null ) {
+    if (form.value.hourly_rate === null) {
       errors.value.hourly_rate = 'Le taux horaire est requis et doit être un nombre positif';
     }
-    if (form.value.weekly_working_hours === null ) {
+    if (form.value.weekly_working_hours === null) {
       errors.value.weekly_working_hours = 'Les heures hebdomadaires sont requises et doivent être entre 0 et 168';
     }
-    if (form.value.contract_start_date === null ) {
+    if (form.value.contract_start_date === null) {
       errors.value.contract_start_date = 'La date de début du contrat est requise et doit être valide';
     }
   }
@@ -447,6 +387,13 @@ const validateForm = () => {
     errors.value.user_id = "L'utilisateur associé est requis pour un admin";
   }
   return Object.keys(errors.value).length === 0;
+};
+
+// Vérification de la validité d'une date
+const isValidDate = (dateString: string | null | undefined): boolean => {
+  if (!dateString) return false;
+  const date = new Date(dateString);
+  return !isNaN(date.getTime());
 };
 
 // Gestion de la soumission du formulaire

@@ -56,8 +56,10 @@
                     <p class="text-gray-500 text-xs sm:text-sm">
                         Ajustez vos filtres ou créez une facture
                     </p>
-                    <router-link to="/invoices/create"
-                        class="mt-2 btn-primary bg-blue-600 hover:bg-blue-700 text-xs sm:text-sm">Ajouter</router-link>
+                    <button @click="invoicesStore.showAutomaticModal = true; isOpen = false"
+                        class="mt-2 btn-primary text-white cursor-pointer hover:bg-blue-300 text-xs sm:text-sm mr-2">Facture Automatique</button>
+                    <button @click="invoicesStore.showSpontaneousModal = true; isOpen = false"
+                        class="mt-2 btn-primary text-white cursor-pointer hover:bg-yellow-300 text-xs sm:text-sm mr-2">Facture Rapide</button>
                 </div>
             </div>
             <div v-else class="mb-2 pt-2">
