@@ -1,6 +1,6 @@
 <template>
-  <div class="space-y-6 p-4 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
-    <div v-if="loading" class="text-center py-20"></div>
+  <div class="space-y-6 p-1 sm:p-6 lg:p-8 bg-slate-50 min-h-screen">
+    <div v-if="loading" class="text-center py-8"></div>
     <div v-else>
       <div class="card bg-white rounded-xl shadow-sm border border-slate-200">
         <div class="card-header flex items-center justify-between p-4 sm:p-6">
