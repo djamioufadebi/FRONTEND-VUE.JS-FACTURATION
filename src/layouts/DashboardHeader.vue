@@ -140,7 +140,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { ref, computed, onMounted, onUnmounted, nextTick } from 'vue'
+import { ref, onMounted, onUnmounted, nextTick } from 'vue'
 
 import { useAuthStore } from '../stores/auth'
 import { useSettingsStore } from '../stores/settings'
