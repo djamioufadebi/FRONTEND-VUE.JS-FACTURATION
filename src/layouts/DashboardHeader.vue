@@ -33,7 +33,7 @@
         <LanguageSwitcher :show-label="false" class="hidden sm:block" />
 
         <!-- Notifications -->
-        <div class="relative">
+        <!-- <div class="relative">
           <button
             @click="showNotifications = !showNotifications"
             class="p-1 sm:p-2 text-gray-400 hover:text-gray-500 dark:hover:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors relative"
@@ -44,7 +44,6 @@
             </span>
           </button>
 
-          <!-- Notifications Dropdown -->
           <div v-if="showNotifications" class="absolute right-0 mt-2 w-64 sm:w-80 bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 py-1 z-50">
             <div class="px-2 sm:px-4 py-2 sm:py-3 border-b border-gray-200 dark:border-gray-700">
               <h3 class="text-xs sm:text-sm font-medium text-gray-900 dark:text-white">Notifications</h3>
@@ -78,7 +77,7 @@
               </button>
             </div>
           </div>
-        </div>
+        </div> -->
 
         <!-- User Menu -->
         <div class="relative">
@@ -148,7 +147,7 @@ import { useSettingsStore } from '../stores/settings'
 import { Bars3Icon } from '@heroicons/vue/24/outline'
 import { SunIcon } from '@heroicons/vue/24/outline'
 import { MoonIcon } from '@heroicons/vue/24/outline'
-import { BellIcon } from '@heroicons/vue/24/outline'
+// import { BellIcon } from '@heroicons/vue/24/outline'
 import { ChevronDownIcon } from '@heroicons/vue/24/outline'
 import { CogIcon } from '@heroicons/vue/24/outline'
 import { ArrowRightOnRectangleIcon } from '@heroicons/vue/24/outline'
@@ -169,29 +168,29 @@ const authStore = useAuthStore()
 const settingsStore = useSettingsStore()
 
 const showUserMenu = ref(false)
-const showNotifications = ref(false)
+// const showNotifications = ref(false)
 const userMenuRef = ref<HTMLElement | null>(null)
 
-const notifications = ref([
-  {
-    id: 1,
-    title: 'Nouvelle facture',
-    message: 'Facture FAC-001 créée avec succès',
-    created_at: new Date(),
-    read: false
-  },
-  {
-    id: 2,
-    title: 'Paiement reçu',
-    message: 'Paiement de 1,500$ reçu pour FAC-002',
-    created_at: new Date(Date.now() - 2 * 60 * 60 * 1000),
-    read: true
-  }
-])
+// const notifications = ref([
+//   {
+//     id: 1,
+//     title: 'Nouvelle facture',
+//     message: 'Facture FAC-001 créée avec succès',
+//     created_at: new Date(),
+//     read: false
+//   },
+//   {
+//     id: 2,
+//     title: 'Paiement reçu',
+//     message: 'Paiement de 1,500$ reçu pour FAC-002',
+//     created_at: new Date(Date.now() - 2 * 60 * 60 * 1000),
+//     read: true
+//   }
+// ])
 
-const unreadNotifications = computed(() =>
-  notifications.value.filter(n => !n.read).length
-)
+// const unreadNotifications = computed(() =>
+//   notifications.value.filter(n => !n.read).length
+// )
 
 const toggleTheme = () => {
   const newMode = settingsStore.isDarkMode ? 'light' : 'dark'
@@ -204,18 +203,18 @@ const handleLogout = () => {
   closeUserMenu()
 }
 
-const formatNotificationTime = (date: Date) => {
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const minutes = Math.floor(diff / 60000)
-  const hours = Math.floor(minutes / 60)
-  const days = Math.floor(hours / 24)
+// const formatNotificationTime = (date: Date) => {
+//   const now = new Date()
+//   const diff = now.getTime() - date.getTime()
+//   const minutes = Math.floor(diff / 60000)
+//   const hours = Math.floor(minutes / 60)
+//   const days = Math.floor(hours / 24)
 
-  if (days > 0) return `Il y a ${days} jour${days > 1 ? 's' : ''}`
-  if (hours > 0) return `Il y a ${hours} heure${hours > 1 ? 's' : ''}`
-  if (minutes > 0) return `Il y a ${minutes} minute${minutes > 1 ? 's' : ''}`
-  return 'À l\'instant'
-}
+//   if (days > 0) return `Il y a ${days} jour${days > 1 ? 's' : ''}`
+//   if (hours > 0) return `Il y a ${hours} heure${hours > 1 ? 's' : ''}`
+//   if (minutes > 0) return `Il y a ${minutes} minute${minutes > 1 ? 's' : ''}`
+//   return 'À l\'instant'
+// }
 
 const toggleUserMenu = async () => {
   showUserMenu.value = !showUserMenu.value
