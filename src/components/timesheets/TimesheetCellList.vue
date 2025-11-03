@@ -1,53 +1,29 @@
 <template>
   <div
-    class="timesheet-cell relative min-h-[40px] p-1 border border-gray-200 bg-white rounded hover:bg-gray-50 transition-all duration-200 dark:bg-gray-800 dark:border-gray-600"
-  >
+    class="timesheet-cell relative min-h-[40px] p-1 border border-gray-200 bg-white rounded hover:bg-gray-50 transition-all duration-200 dark:bg-gray-800 dark:border-gray-600">
     <!-- MODE AFFICHAGE -->
-    <div
-      v-if="!isEditing"
-      class="entry-display flex items-center justify-center h-full cursor-pointer"
-      @click="startEditing"
-    >
-      <span
-        class="text-xs font-medium text-blue-600 dark:text-blue-400"
-      >
+    <div v-if="!isEditing" class="entry-display flex items-center justify-center h-full cursor-pointer"
+      @click="startEditing">
+      <span class="text-xs font-medium text-blue-600 dark:text-blue-400">
         {{ (entry?.hours ?? 0) }}h
       </span>
 
-      <span
-        v-if="isInvoiced && (entry?.hours ?? 0) > 0"
-        class="ml-1 text-xs text-gray-400 dark:text-gray-500"
-      >
+      <span v-if="isInvoiced && (entry?.hours ?? 0) > 0" class="ml-1 text-xs text-gray-400 dark:text-gray-500">
         (Facturé)
       </span>
     </div>
 
     <!-- MODE EDITION -->
-    <div
-      v-else
-      class="entry-form p-1 bg-gray-50 rounded space-y-1 dark:bg-gray-700"
-    >
+    <div v-else class="entry-form p-1 bg-gray-50 rounded space-y-1 dark:bg-gray-700">
       <div class="form-group">
-        <input
-          v-model.number="form.hours"
-          type="number"
-          step="0.25"
-          min="0"
-          max="24"
+        <input v-model.number="form.hours" type="number" step="0.25" min="0" max="24"
           class="w-full px-2 py-1 text-xs border border-gray-300 rounded focus:ring-2 focus:ring-blue-500 focus:border-blue-500 dark:bg-gray-600 dark:border-gray-500 dark:text-white"
-          @blur="handleUpdate"
-          @keyup.enter="handleUpdate"
-          :disabled="isUpdating || isSubmitting"
-        />
+          @blur="handleUpdate" @keyup.enter="handleUpdate" :disabled="isUpdating || isSubmitting" />
       </div>
 
-      <div
-        v-if="isUpdating || isSubmitting"
-        class="absolute inset-0 flex items-center justify-center bg-gray-100 bg-opacity-50 rounded"
-      >
-        <div
-          class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"
-        ></div>
+      <div v-if="isUpdating || isSubmitting"
+        class="absolute inset-0 flex items-center justify-center bg-gray-100 bg-opacity-50 rounded">
+        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-600"></div>
       </div>
     </div>
   </div>
@@ -91,9 +67,7 @@ const form = reactive<Partial<TimesheetEntry>>({
   timesheet_id: props.timesheetId,
 })
 
-/**
- * Sync local form quand la prop entry change
- */
+
 watch(
   () => props.entry,
   newEntry => {
@@ -138,7 +112,7 @@ const calculateTotal = () => {
 const startEditing = () => {
   if (props.isInvoiced) {
     toastStore.showToast(
-      'Cette entrée est déjà facturée. Pense à mettre à jour la facture après modification.',
+      'Cette entrée est déjà facturée. Pensez à mettre à jour la facture après modification.',
       'info'
     )
   }

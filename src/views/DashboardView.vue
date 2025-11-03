@@ -6,40 +6,76 @@
         @download-summary="downloadSummary"
       />
     </div>
-    <button v-if="!showDashboardActions" @click="showDashboardActions = true"
+
+    <button
+      v-if="!showDashboardActions"
+      @click="showDashboardActions = true"
       class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
       title="Afficher les actions">
       <i class="fas fa-plus text-white"></i>
     </button>
+
     <div v-if="showDashboardSummary">
-      <DashboardSummary :total-hours-this-week="timesheetStore.totalHoursThisWeek"
-        :total-billable-hours-this-week="timesheetStore.totalBillableHoursThisWeek"
-        :total-amount-this-week="timesheetStore.totalAmountThisWeek" :total-revenue="invoiceStore.totalRevenue"
-        :total-expenses="expenseStore.totalExpenses" :profit="profit" :profit-after-taxes="profitAfterTaxes"
-        :total-taxes="totalTaxes" :total-revenue-without-tax="totalRevenueWithoutTax" :TOTAL_TAX_RATE="TOTAL_TAX_RATE"
-        :format-currency="formatCurrency" :total-clients="clientStore.clientsCount"
-        :invoices-count="invoiceStore.invoicesCount" :margin="margin" :tps="tps" :tvq="tvq" />
+      <DashboardSummary
+        :total-hours-this-week="dashTotalHours"
+        :total-billable-hours-this-week="dashTotalBillable"
+        :total-amount-this-week="dashTotalAmount"
+        :total-revenue="invoiceStore.totalRevenue"
+        :total-expenses="expenseStore.totalExpenses"
+        :profit="profit"
+        :profit-after-taxes="profitAfterTaxes"
+        :total-taxes="totalTaxes"
+        :total-revenue-without-tax="totalRevenueWithoutTax"
+        :TOTAL_TAX_RATE="TOTAL_TAX_RATE"
+        :format-currency="formatCurrency"
+        :total-clients="clientStore.clientsCount"
+        :invoices-count="invoiceStore.invoicesCount"
+        :margin="margin"
+        :tps="tps"
+        :tvq="tvq"
+      />
     </div>
-    <button v-if="!showDashboardSummary" @click="showDashboardSummary = true"
+
+    <button
+      v-if="!showDashboardSummary"
+      @click="showDashboardSummary = true"
       class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
       title="Afficher le résumé">
       <i class="fas fa-clipboard-list text-white"></i>
     </button>
+
     <div v-if="showDashboardCharts">
-      <DashboardCharts :initialize-charts="initializeCharts" :format-currency="formatCurrency"
-        :client="filterStore.client" :clients="clientStore.clients" :currency="filterStore.currency"
-        :filter-by="filterStore.filterBy" :total-clients="clientStore.clientsCount"
-        :invoices-count="invoiceStore.invoicesCount" :total-expenses="expenseStore.totalExpenses"
-        :total-revenue="invoiceStore.totalRevenue" />
+      <DashboardCharts
+        :initialize-charts="initializeCharts"
+        :format-currency="formatCurrency"
+        :client="filterStore.client"
+        :clients="clientStore.clients"
+        :currency="filterStore.currency"
+        :filter-by="filterStore.filterBy"
+        :total-clients="clientStore.clientsCount"
+        :invoices-count="invoiceStore.invoicesCount"
+        :total-expenses="expenseStore.totalExpenses"
+        :total-revenue="invoiceStore.totalRevenue"
+      />
     </div>
-    <button v-if="!showDashboardCharts" @click="showDashboardCharts = true; initializeCharts()"
+
+    <button
+      v-if="!showDashboardCharts"
+      @click="showDashboardCharts = true; initializeCharts()"
       class="mt-2 p-2 bg-blue-600 text-white rounded-full hover:bg-blue-700 flex items-center justify-center w-8 h-8"
       title="Afficher les graphiques">
       <i class="fas fa-chart-bar text-white"></i>
     </button>
-    <DashboardQuickInvoiceModal v-if="clientStore.clients.length > 0" :show="showQuickInvoiceModal"
-      :clients="clientStore.clients" :loading="invoiceStore.loading" @close="showQuickInvoiceModal = false"
-      @create="handleInvoiceCreate" @addClient="handleAddClient" />
+
+    <DashboardQuickInvoiceModal
+      v-if="clientStore.clients.length > 0"
+      :show="showQuickInvoiceModal"
+      :clients="clientStore.clients"
+      :loading="invoiceStore.loading"
+      @close="showQuickInvoiceModal = false"
+      @create="handleInvoiceCreate"
+      @addClient="handleAddClient"
+    />
   </div>
 </template>
 
@@ -49,7 +85,7 @@ import { debounce } from "lodash";
 import { useClientStore } from "../stores/clients";
 import { useInvoiceStore } from "../stores/invoices";
 import { useExpenseStore } from "../stores/expenses";
-import { useTimesheetStore } from "../stores/timesheets";
+import { useTimesheetStore, type Timesheet } from "../stores/timesheets";
 import DashboardActions from "../components/dashboard/DashboardActions.vue";
 import DashboardSummary from "../components/dashboard/DashboardSummary.vue";
 import DashboardCharts from "../components/dashboard/DashboardCharts.vue";
@@ -64,6 +100,7 @@ const invoiceStore = useInvoiceStore();
 const expenseStore = useExpenseStore();
 const timesheetStore = useTimesheetStore();
 const filterStore = useFilterStore();
+
 const showQuickInvoiceModal = ref(false);
 const showDashboardSummary = ref(true);
 const showDashboardCharts = ref(true);
@@ -72,32 +109,39 @@ const showDashboardActions = ref(true);
 const loading = ref(true);
 const chartKey = ref(0);
 
+// Jeu de données SCOPÉ au dashboard (pour éviter la pollution par d’autres vues)
+const dashboardTimesheets = ref<Timesheet[]>([]);
+
 const TPS_RATE = 5;
 const TVQ_RATE = 9.975;
 const TOTAL_TAX_RATE = TPS_RATE + TVQ_RATE;
 
-
 const profit = computed(() => invoiceStore.totalRevenue - expenseStore.totalExpenses);
-const profitAfterTaxes = computed(() => {
-  const totalTaxes = (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100;
-  return profit.value - totalTaxes;
-});
-
+const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
+const profitAfterTaxes = computed(() => profit.value - totalTaxes.value);
 const tps = computed(() => (invoiceStore.totalRevenue * TPS_RATE) / 100);
 const tvq = computed(() => (invoiceStore.totalRevenue * TVQ_RATE) / 100);
 
 const margin = computed(() => {
-  if (invoiceStore.totalRevenue === 0) {
-    return 0; 
-  }
+  if (invoiceStore.totalRevenue === 0) return 0;
   return profit.value / invoiceStore.totalRevenue;
 });
 
-const totalTaxes = computed(() => (invoiceStore.totalRevenue * TOTAL_TAX_RATE) / 100);
 const totalRevenueWithoutTax = computed(() => invoiceStore.totalRevenueWithoutTax);
-const formatCurrency = (amount: number) => {
-  return new Intl.NumberFormat("fr-CA", { style: "currency", currency: filterStore.currency }).format(amount);
-};
+
+const formatCurrency = (amount: number) =>
+  new Intl.NumberFormat("fr-CA", { style: "currency", currency: filterStore.currency }).format(amount);
+
+// ⬇️ Agrégations basées sur la liste SCOPÉE (pas le store global)
+const dashTotalHours = computed(() =>
+  dashboardTimesheets.value.reduce((sum, t) => sum + (t.total_hours || 0), 0)
+);
+const dashTotalBillable = computed(() =>
+  dashboardTimesheets.value.reduce((sum, t) => sum + (t.is_billable ? t.total_hours : 0), 0)
+);
+const dashTotalAmount = computed(() =>
+  dashboardTimesheets.value.reduce((sum, t) => sum + (t.total_amount || 0), 0)
+);
 
 const initializeCharts = async () => {
   await nextTick();
@@ -133,11 +177,7 @@ const downloadSummary = async () => {
       end_date: endDate,
     };
 
-    const response = await api.get('/dashboard/summary', {
-      params,
-      responseType: 'blob',
-    });
-
+    const response = await api.get('/dashboard/summary', { params, responseType: 'blob' });
     const blob = new Blob([response.data], { type: 'application/pdf' });
     const url = window.URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -157,21 +197,34 @@ const downloadSummary = async () => {
 // Fonction centrale pour rafraîchir toutes les données du dashboard
 const refreshDataBasedOnFilters = async () => {
   loading.value = true;
-  
+
   const { startDate, endDate } = filterStore.dateRange;
-  
-  // MODIFICATION ICI : On mappe "startDate" et "endDate" vers "date_from" et "date_to"
+  const clientId = filterStore.client ? parseInt(filterStore.client) : undefined;
+
+  // Mapping commun
   const apiFilters = {
-    client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
-    date_from: startDate, 
+    client_id: clientId,
+    date_from: startDate,
     date_to: endDate,
   };
+
+  // ⬇️ IMPORTANT : si filtre = "all", on N’ENVOIE PAS de plages de dates au store des timesheets
+  const noDate = filterStore.filterBy === 'all';
+
+  // Récupérer les timesheets **sans écraser** les autres vues
+  const fetched = await timesheetStore.fetchTimesheets(
+    apiFilters,
+    {
+      noDate,
+      context: 'dashboard',
+      replaceGlobal: false,
+    }
+  );
+  dashboardTimesheets.value = fetched;
 
   await Promise.all([
     invoiceStore.fetchInvoices(apiFilters),
     expenseStore.fetchExpenses(apiFilters),
-    // Le store timesheet est aussi mis à jour avec les bonnes dates
-    timesheetStore.fetchTimesheets(apiFilters),
   ]);
 
   await initializeCharts();
