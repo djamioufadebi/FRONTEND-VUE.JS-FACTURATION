@@ -86,8 +86,6 @@ const profitAfterTaxes = computed(() => {
 const tps = computed(() => (invoiceStore.totalRevenue * TPS_RATE) / 100);
 const tvq = computed(() => (invoiceStore.totalRevenue * TVQ_RATE) / 100);
 
-// const margin = computed(() => (profit.value / invoiceStore.totalRevenue));
-
 const margin = computed(() => {
   if (invoiceStore.totalRevenue === 0) {
     return 0; 
@@ -165,8 +163,8 @@ const refreshDataBasedOnFilters = async () => {
   // MODIFICATION ICI : On mappe "startDate" et "endDate" vers "date_from" et "date_to"
   const apiFilters = {
     client_id: filterStore.client ? parseInt(filterStore.client) : undefined,
-    date_from: startDate, // Mapping de startDate vers date_from
-    date_to: endDate,     // Mapping de endDate vers date_to
+    date_from: startDate, 
+    date_to: endDate,
   };
 
   await Promise.all([

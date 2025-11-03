@@ -74,6 +74,10 @@
                                     </th>
                                     <th scope="col"
                                         class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                        Echéance
+                                    </th>
+                                    <th scope="col"
+                                        class="px-4 py-2 text-left text-xxs sm:text-xs font-medium text-gray-500 uppercase tracking-wider">
                                         Type
                                     </th>
                                     <th scope="col"
@@ -107,7 +111,12 @@
                                             {{ invoice.invoice_number }}
                                         </router-link>
                                         <div class="text-xs sm:text-sm text-gray-500">
-                                            Échéance: {{ formatDate(invoice.due_date) }}
+                                            Créée le : {{ formatDate(invoice.created_at) }}
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-1 whitespace-nowrap">
+                                        <div class="text-xs sm:text-sm text-gray-900 font-medium">
+                                            {{ formatDate(invoice.due_date) }}
                                         </div>
                                     </td>
                                     <td class="px-4 py-3 whitespace-nowrap">
