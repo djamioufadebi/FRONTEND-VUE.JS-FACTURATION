@@ -20,7 +20,6 @@
           <ClientTable :filtered-clients="clientStore.clients" :loading="clientStore.loading" :error="clientStore.error"
             @delete="deleteClient" />
         </div>
-
         <div class="flex items-center justify-end gap-4 p-4 border-t border-slate-200"></div>
       </div>
     </div>

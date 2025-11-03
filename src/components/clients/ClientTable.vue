@@ -1,4 +1,4 @@
-<template>
+<!-- <template>
   <div v-if="loading" class="card-body flex items-center justify-center py-2 mb-8">
     <div class="animate-spin rounded-full h-5 w-5 border-b-2 border-primary-600"></div>
     <span class="ml-1 text-[10px] text-gray-600">Chargement...</span>
@@ -180,4 +180,227 @@ tr:hover .dropdown-button {
     @apply text-right;
   }
 }
-</style>
+</style> -->
+
+<!-- <template>
+  <DataTable :items="filteredClients" :columns="columns" :loading="loading" :error="error" row-key="id" @sort="onSort">
+    <template #empty>
+      <div class="card-body text-center py-3 dark:text-white dark:bg-gray-500">
+        <UsersIcon class="mx-auto h-6 w-6 text-gray-400" />
+        <p class="mt-1 text-[12px] text-gray-900">Aucun client trouvé</p>
+        <p class="text-[10px] text-gray-500">Ajoutez un client. Erreur: {{ error || 'Aucune erreur spécifique' }}</p>
+        <router-link to="/clients/create" class="mt-1 btn-primary text-[10px] px-2 py-1 inline-block">
+          Ajouter un client
+        </router-link>
+      </div>
+    </template>
+
+    <template #cell-name="{ item }">
+      <div class="flex items-center space-x-1">
+        <div class="h-6 w-6 bg-primary-500 rounded-full flex items-center justify-center">
+          <span class="text-white text-[10px] font-medium">{{ item.name ? item.name.charAt(0) : '?' }}</span>
+        </div>
+        <router-link :to="`/clients/${item.id}/show`"
+          class="text-blue-600 text-[12px] hover:text-blue-800 hover:underline transition-colors">
+          {{ item.name }}
+        </router-link>
+      </div>
+    </template>
+
+    <template #cell-contact="{ item }">
+      <div class="text-[12px] text-gray-900">{{ item.email || 'N/A' }}</div>
+      <div class="text-[10px] text-gray-500">{{ item.phone || 'N/A' }}</div>
+    </template>
+    <template #cell-address="{ item }">
+      <div class="text-[12px] text-gray-900 truncate max-w-[80px]">{{ item.address || 'N/A' }}</div>
+    </template>
+
+    <template #cell-hourly_rate="{ item }">
+      <div class="text-[12px] text-gray-500 text-right">
+        {{ item.hourly_rate ? `${item.hourly_rate} ${item.currency || ''}` : 'N/A' }}
+      </div>
+    </template>
+
+    <template #cell-weekly_working_hours="{ item }">
+      <div class="text-[12px] text-gray-500 text-right">{{ item.weekly_working_hours }}</div>
+    </template>
+    <template #cell-auto_timesheet="{ item }">
+      <div v-if="!item.spontaneous" class="flex justify-center">
+        <ToggleSwitch :model-value="item.auto_timesheet" @update:model-value="() => toggleAutoTimesheet(item)" />
+      </div>
+      <div v-else class="text-[12px] text-gray-500 text-center">--</div>
+    </template>
+
+    <template #cell-actions="{ item }">
+      <DropdownButton class="text-[10px] px-1 py-0.5 bg-gray-100 rounded dropdown-button" button-text="Actions" :items="[
+        { label: 'Voir', type: 'router-link', to: `/clients/${item.id}/show`, colorClass: 'text-primary-600 hover:text-primary-800' },
+        { label: 'Modifier', type: 'router-link', to: `/clients/${item.id}/edit`, colorClass: 'text-yellow-600 hover:text-yellow-800' },
+        { label: 'Supprimer', action: () => item && $emit('delete', item), colorClass: 'text-red-600 hover:text-red-800' }
+      ]" />
+    </template>
+  </DataTable>
+</template>
+
+<script setup lang="ts">
+import { computed } from 'vue';
+import { UsersIcon } from '@heroicons/vue/24/outline';
+import DataTable, { type DataTableColumn } from '../ui/DataTable.vue';
+import DropdownButton from '../ui/DropdownButton.vue';
+import ToggleSwitch from '../ui/ToggleSwitch.vue';
+import type { Client } from '../../stores/clients';
+import { useClientStore } from '../../stores/clients';
+import { useToastStore } from '../../stores/toast';
+import console from 'console';
+
+const props = defineProps<{
+  filteredClients: Client[];
+  loading: boolean;
+  error: string | null;
+}>();
+const emit = defineEmits(['delete']);
+
+const toastStore = useToastStore();
+const clientStore = useClientStore();
+
+const columns = computed<DataTableColumn[]>(() => [
+  { key: 'name', label: 'Nom', hiddenBelow: 'sm', truncate: false, sortable: true },
+  { key: 'contact', label: 'Contact', hiddenBelow: 'sm' },
+  { key: 'address', label: 'Adresse', hiddenBelow: 'md', truncate: true },
+  { key: 'hourly_rate', label: 'Taux Horaire', hiddenBelow: 'lg', align: 'right', sortable: true },
+  { key: 'weekly_working_hours', label: 'H/hebdo', hiddenBelow: 'lg', align: 'right', sortable: true },
+  { key: 'auto_timesheet', label: 'FDT Auto', hiddenBelow: 'lg', align: 'center' },
+  { key: 'actions', label: 'Actions', align: 'right' },
+]);
+
+// gestion du toast & store comme avant
+const toggleAutoTimesheet = (client: Client) => {
+  clientStore.toggleAutomaticTimesheet(client.id, client.auto_timesheet);
+  toastStore.showToast(client.auto_timesheet ? 'Feuille de temps automatique activée' : 'Feuille de temps automatique desactivée');
+};
+
+function onSort({ sortBy, sortDir }: { sortBy: string; sortDir: 'asc' | 'desc' }) {
+  console.log('sort request', sortBy, sortDir);
+}
+</script>
+
+<style scoped>
+.dropdown-button {
+  @apply opacity-0 group-hover:opacity-100 transition-all duration-200 transform scale-95 group-hover:scale-100;
+}
+</style> -->
+
+<!-- components/clients/ClientTable.vue -->
+<template>
+  <DataTablePro
+    :items="filteredClients"
+    :columns="columns"
+    :loading="loading"
+    :error="error"
+    row-key="id"
+    :per-page-options="[10,25,50,100]"
+    :server-side="false"      
+    v-model:page="page"
+    v-model:perPage="perPage"
+    v-model:search="search"
+    @sort="onSort"
+  >
+    <!-- Cells comme avant -->
+    <template #cell-name="{ item }">
+      <div class="flex items-center gap-2">
+        <div class="h-6 w-6 bg-primary-500 rounded-full flex items-center justify-center">
+          <span class="text-white text-[10px] font-medium">{{ item.name?.charAt(0) ?? '?' }}</span>
+        </div>
+        <router-link
+          :to="`/clients/${item.id}/show`"
+          class="text-blue-600 text-[12px] hover:underline"
+        >
+          {{ item.name }}
+        </router-link>
+      </div>
+    </template>
+
+    <template #cell-contact="{ item }">
+      <div class="text-[12px]">{{ item.email || 'N/A' }}</div>
+      <div class="text-[11px] text-slate-500">{{ item.phone || 'N/A' }}</div>
+    </template>
+
+    <template #cell-address="{ item }">
+      <div class="truncate max-w-[140px]">{{ item.address || 'N/A' }}</div>
+    </template>
+
+    <template #cell-hourly_rate="{ item }">
+      <div class="text-right">{{ item.hourly_rate ? `${item.hourly_rate} ${item.currency || ''}` : 'N/A' }}</div>
+    </template>
+
+    <template #cell-weekly_working_hours="{ item }">
+      <div class="text-right">{{ item.weekly_working_hours }}</div>
+    </template>
+
+    <template #cell-auto_timesheet="{ item }">
+      <div v-if="!item.spontaneous" class="flex justify-center">
+        <ToggleSwitch
+          :model-value="item.auto_timesheet"
+          @update:model-value="() => toggleAutoTimesheet(item)"
+        />
+      </div>
+      <div v-else class="text-center text-slate-500">--</div>
+    </template>
+
+    <template #cell-actions="{ item }">
+      <DropdownButton
+        class="text-[10px] px-1 py-0.5 bg-gray-100 rounded"
+        button-text="Actions"
+        :items="[
+          { label: 'Voir', type: 'router-link', to: `/clients/${item.id}/show`, colorClass: 'text-primary-600 hover:text-primary-800' },
+          { label: 'Modifier', type: 'router-link', to: `/clients/${item.id}/edit`, colorClass: 'text-yellow-600 hover:text-yellow-800' },
+          { label: 'Supprimer', action: () => item && $emit('delete', item), colorClass: 'text-red-600 hover:text-red-800' }
+        ]"
+      />
+    </template>
+  </DataTablePro>
+</template>
+
+<script setup lang="ts">
+import { ref, computed } from 'vue';
+import DataTablePro, { type DataTableColumn } from '../ui/DataTablePro.vue';
+import ToggleSwitch from '../ui/ToggleSwitch.vue';
+import DropdownButton from '../ui/DropdownButton.vue';
+import type { Client } from '../../stores/clients';
+import { useClientStore } from '../../stores/clients';
+import { useToastStore } from '../../stores/toast';
+
+const props = defineProps<{
+  filteredClients: Client[];
+  loading: boolean;
+  error: string | null;
+}>();
+const emit = defineEmits(['delete']);
+
+const toastStore = useToastStore();
+const clientStore = useClientStore();
+
+const page = ref(1);
+const perPage = ref(10);
+const search = ref('');
+
+const columns = computed<DataTableColumn[]>(() => [
+  { key: 'name',                  label: 'Name',        hiddenBelow: 'sm', sortable: true },
+  { key: 'position',              label: 'Position',    hiddenBelow: 'sm' },        // si tu as la donnée
+  { key: 'address',               label: 'Adresse',     hiddenBelow: 'md', truncate: true },
+  { key: 'hourly_rate',           label: 'Taux horaire',hiddenBelow: 'lg', align:'right', sortable: true },
+  { key: 'weekly_working_hours',  label: 'H/hebdo',     hiddenBelow: 'lg', align:'right', sortable: true },
+  { key: 'auto_timesheet',        label: 'FDT Auto',    hiddenBelow: 'lg', align:'center' },
+  { key: 'actions',               label: 'Actions',     align:'right' },
+]);
+
+const toggleAutoTimesheet = (client: Client) => {
+  clientStore.toggleAutomaticTimesheet(client.id, client.auto_timesheet);
+  toastStore.showToast(client.auto_timesheet ? 'Feuille de temps automatique activée' : 'Feuille de temps automatique désactivée');
+};
+
+function onSort({ sortBy, sortDir }: { sortBy: string; sortDir: 'asc' | 'desc' }) {
+  // Passer en serverSide=true si tu veux brancher le tri/filtre/pagination au store
+   clientStore.fetchClients(page.value, perPage.value, { sortBy, sortDir, search: search.value });
+}
+</script>
+
